@@ -135,13 +135,13 @@ function installSteps(product,form,fields,controls,choices,accept){
   function validate(all){
     const bad=[...controls.values(),form.elements.qty].find(c=>!c.disabled && !c.validity.valid && (all || Number(c.closest('[data-phase]')?.dataset.phase)===stages[current].i));
     if(!bad)return true;
-    const i=stages.findIndex(s=>s.i===Number(bad.closest('[data-phase]')?.dataset.phase));if(all&&i>=0)show(i,false);
+    const i=bad===form.elements.qty?stages.length-1:stages.findIndex(s=>s.i===Number(bad.closest('[data-phase]')?.dataset.phase));if(all&&i>=0)show(i,false);
     const f=fields.find(f=>f.key===bad.name);
     const message=bad.validity.customError?bad.validationMessage:bad.validity.valueMissing?'Vul dit veld in.':f?.min && f?.max?'Kies een maat tussen '+f.min+' en '+f.max+' mm.':'Vul een geldig aantal in.';
     error.textContent=(f?.label||'Aantal')+' · '+message;bad.focus();bad.setAttribute('aria-invalid','true');return false;
   }
   form.addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');error.textContent='';});
   back.onclick=()=>show(current-1,true);next.onclick=()=>{if(!validate(false))return;const target=editingReview?stages.length-1:current+1;editingReview=false;show(target,true);};
-  form.onsubmit=e=>{e.preventDefault();if(!allFields && current<stages.length-1){next.click();return;}if(validate(true))accept(error);};
+  form.onsubmit=e=>{e.preventDefault();if(e.submitter?.id!=='stickyPurchase' && !allFields && current<stages.length-1){next.click();return;}if(validate(true))accept(error);};
   show(0,false);
 }

@@ -239,6 +239,23 @@ function assortment(){
   $('sort').value=query.get('sort')||'';
   $('sort').onchange=()=>{query.set('sort',$('sort').value);location.search=query;};
 }
+function installPurchaseBar(product,action){
+  const bar=document.createElement('aside');
+  bar.className='purchaseBar';bar.hidden=true;bar.setAttribute('aria-label','Prijs en bestellen');
+  bar.innerHTML='<div class="wrap purchaseInner"><span class="purchaseName"></span><div class="purchaseAmount"><small></small><strong></strong></div><button class="cta" id="stickyPurchase" type="submit" form="orderForm"></button></div>';
+  bar.querySelector('.purchaseName').textContent=product.name;
+  const button=bar.querySelector('button'),label=bar.querySelector('small'),price=bar.querySelector('strong');
+  button.textContent=action;
+  document.body.append(bar);
+  document.body.classList.add('withPurchaseBar');
+  function visibility(){bar.hidden=window.scrollY<32;}
+  window.addEventListener('scroll',visibility,{passive:true});
+  window.addEventListener('pageshow',visibility);
+  visibility();
+  return (amount,caption,disabled=false)=>{
+    price.textContent=amount;label.textContent=caption;button.disabled=disabled;
+  };
+}
 function product(){
   const p=byId(query.get('id'));
   if(!p){screen.innerHTML='<h1>Product niet gevonden</h1><a href="assortiment.html">Naar alle producten →</a>';return;}
@@ -248,7 +265,12 @@ function product(){
   screen.innerHTML=crumbs(p.name,p.cat)+'<div class="productLayout"><figure class="productPhoto"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></figure><section><h1>'+escapeText(p.name)+'</h1><p class="price">'+money(p.price)+'</p>'+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button></form>':'<p>Voor dit model kunt u de uitvoering rechtstreeks met Rura bespreken.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura ↗</a>')+'</section></div>';
   if(accessory){
     const quantity=$('orderForm').elements.qty;
-    const showTierPrice=()=>screen.querySelector('.price').textContent=money(unitPrice({id:p.id,qty:quantity.valueAsNumber}))+' per stuk incl. btw';
+    const updateBar=installPurchaseBar(p,'In winkelwagen');
+    const showTierPrice=()=>{
+      const count=quantity.valueAsNumber,unit=unitPrice({id:p.id,qty:count});
+      screen.querySelector('.price').textContent=money(unit)+' per stuk incl. btw';
+      updateBar(quantity.validity.valid?money(unit*count):'Controleer het aantal',count>1?count+' stuks · incl. btw':'Per stuk · incl. btw');
+    };
     quantity.oninput=showTierPrice;showTierPrice();
     quantity.closest('label').insertAdjacentHTML('afterend','<p>Vanaf 10 stuks '+money(unitPrice({id:p.id,qty:10}))+' per stuk.</p>');
   }

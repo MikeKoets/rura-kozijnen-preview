@@ -37,10 +37,15 @@ function configureModel(p){
       button.onclick=()=>{help.hidden=!help.hidden;button.setAttribute('aria-expanded',String(!help.hidden));};
     }
   }
-  $('minus').onclick=()=>form.elements.qty.stepDown();
-  $('plus').onclick=()=>form.elements.qty.stepUp();
+  function changeQuantity(direction){
+    if(direction>0)form.elements.qty.stepUp();else form.elements.qty.stepDown();
+    updatePurchase();
+  }
+  $('minus').onclick=()=>changeQuantity(-1);
+  $('plus').onclick=()=>changeQuantity(1);
   const paintModel=productViewer(p,controls);
   let quoteVersion=0,priceTimer,unitCents=null,quotePending=false,submitWhenReady=false;
+  const updateBar=installPurchaseBar(p,editing?'Wijzigingen bewaren':'In winkelwagen');
   const localPrice=location.hostname==='127.0.0.1' && location.port==='8786';
   function val(k){return controls.get(k)?.value||'';}
   function code(k){const c=controls.get(k);return c?.selectedOptions?.[0]?.dataset.code||c?.value||'';}
@@ -81,15 +86,26 @@ function configureModel(p){
       glass.setCustomValidity(limit && w*h>limit*1e6?'Deze glassamenstelling is geschikt tot '+limit+' m². Kies ander glas of pas de maten aan.':'');
     }
   }
+  function updatePurchase(){
+    const qty=form.elements.qty.valueAsNumber;
+    const caption=(qty>1?qty+' stuks':'Per stuk')+' · incl. btw';
+    if(!form.elements.qty.validity.valid){updateBar('Controleer het aantal',caption);return;}
+    if(!localPrice){updateBar('Vanaf '+money(p.price*qty),'Catalogusprijs · '+caption);return;}
+    if(quotePending){updateBar('Prijs ophalen…',caption,true);return;}
+    if(unitCents!==null){updateBar(money(unitCents*qty),caption);return;}
+    const unavailable=$('quotePrice').textContent==='Prijs niet beschikbaar';
+    updateBar(unavailable?'Prijs niet beschikbaar':'Controleer uw invoer',caption,unavailable);
+  }
   function scheduleQuote(){
-    if(!localPrice){$('quoteInfo').textContent='Catalogusprijs per stuk incl. btw, '+money(Math.round(p.price/1.21))+' excl. btw. Uw maatwerkprijs wordt in deze online demo niet berekend. Levertijd indicatief 4–6 weken.';return;}
+    if(!localPrice){updatePurchase();$('quoteInfo').textContent='Catalogusprijs per stuk incl. btw, '+money(Math.round(p.price/1.21))+' excl. btw. Uw maatwerkprijs wordt in deze online demo niet berekend. Levertijd indicatief 4–6 weken.';return;}
     const version=++quoteVersion;clearTimeout(priceTimer);unitCents=null;
+    submitWhenReady=false;$('next').disabled=false;
     quotePending=false;
     $('quotePrice').textContent='Vanaf '+money(p.price);
     if([...controls.values()].some(c=>!c.disabled && !c.validity.valid)){
-      $('quoteInfo').textContent='Controleer de gekozen maten en opties.';return;
+      $('quoteInfo').textContent='Controleer de gekozen maten en opties.';updatePurchase();return;
     }
-    quotePending=true;
+    quotePending=true;updatePurchase();
     $('quoteInfo').textContent='Maatwerkprijs ophalen…';
     priceTimer=setTimeout(async()=>{
       try{
@@ -100,7 +116,7 @@ function configureModel(p){
         if(!Number.isSafeInteger(result.cents)||result.cents<=0)throw Error('Geen prijs ontvangen');
         unitCents=result.cents;$('quotePrice').textContent=money(unitCents)+' incl. btw';$('quoteInfo').textContent=money(result.exCents)+' excl. btw per stuk'+(result.discount?' · '+result.discount+'% korting verwerkt':'')+(result.lead?' · Verwachte levering '+result.lead:'');
       }catch{if(version===quoteVersion){$('quotePrice').textContent='Prijs niet beschikbaar';$('quoteInfo').textContent='Rura kan deze combinatie nu niet prijzen. Pas een keuze aan of bel 010 303 00 05.';}}
-      finally{if(version===quoteVersion){quotePending=false;$('next').disabled=false;if(submitWhenReady){submitWhenReady=false;if(unitCents!==null)form.requestSubmit();}}}
+      finally{if(version===quoteVersion){quotePending=false;updatePurchase();$('next').disabled=false;if(submitWhenReady){submitWhenReady=false;if(unitCents!==null)form.requestSubmit();}}}
     },350);
   }
   const priceCard=document.createElement('section');
@@ -116,7 +132,7 @@ function configureModel(p){
   for(const el of [$('quotePrice'),$('quoteInfo')])priceObserver.observe(el,{childList:true});
   syncPrice();
   form.noValidate=true;
-  form.oninput=event=>{refresh(event.target);if(event.target.name!=='qty')scheduleQuote();};
+  form.oninput=event=>{refresh(event.target);if(event.target.name==='qty')updatePurchase();else scheduleQuote();};
   installSteps(p,form,fields,controls,choices,error=>{
     if(quotePending){submitWhenReady=true;$('next').disabled=true;return;}
     if(localPrice && unitCents===null){error.textContent='Er is nog geen maatwerkprijs. De prijs wordt opnieuw opgehaald.';scheduleQuote();return;}
