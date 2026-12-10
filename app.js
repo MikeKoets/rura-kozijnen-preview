@@ -83,26 +83,35 @@ function crumbs(name,cat,section){
   return '<div class="crumb"><a href="index.html">Home</a> / '+parent+child+escapeText(name)+'</div>';
 }
 const categoryLinks=Object.entries(groups).map(([key,title])=>'<a href="'+catUrl(key)+'">'+title+'</a>').join('');
-function categoryMenu(cat){
-  return '<details class="categoryMenu"><summary>'+groups[cat]+'</summary><div class="categoryChildren"><a href="'+catUrl(cat)+'">Bekijk alle '+groups[cat].toLowerCase()+' →</a>'+sectionLinks(cat)+'</div></details>';
+function categoryMenu(cat,nav){
+  const panelId=nav+'-'+cat;
+  return '<div class="categoryMenu"><a href="'+catUrl(cat)+'">'+groups[cat]+'</a><button type="button" class="subToggle" aria-expanded="false" aria-controls="'+panelId+'" aria-label="Subcategorieën '+groups[cat]+'"><span aria-hidden="true">⌄</span></button><div class="categoryChildren" id="'+panelId+'" hidden>'+sectionLinks(cat)+'</div></div>';
 }
-$('desktopNav').innerHTML='<a href="assortiment.html">Assortiment</a>'+Object.keys(groups).map(categoryMenu).join('')+'<a href="advies.html">Contact</a>';
-$('mobileCats').innerHTML=Object.keys(groups).map(categoryMenu).join('');
-for(const menu of document.querySelectorAll('.categoryMenu')){
-  menu.addEventListener('toggle',()=>{
-    if(menu.open)for(const sibling of menu.parentElement.querySelectorAll('.categoryMenu')){
-      if(sibling!==menu)sibling.open=false;
-    }
-  });
+for(const nav of ['desktopNav','mobileCats']){
+  const menu=$(nav);
+  const categories=Object.keys(groups).map(cat=>categoryMenu(cat,nav)).join('');
+  menu.innerHTML=nav==='mobileCats'?categories:categories+'<a href="assortiment.html">Assortiment</a><a href="advies.html">Contact</a>';
+}
+function closeSubmenus(){
+  for(const button of document.querySelectorAll('.subToggle[aria-expanded="true"]')){
+    button.setAttribute('aria-expanded','false');
+    $(button.getAttribute('aria-controls')).hidden=true;
+  }
 }
 document.addEventListener('click',event=>{
-  if(!event.target.closest('#desktopNav'))document.querySelectorAll('#desktopNav details[open]').forEach(menu=>menu.open=false);
+  const button=event.target.closest('.subToggle');
+  const opening=button?.getAttribute('aria-expanded')==='false';
+  closeSubmenus();
+  if(opening){
+    button.setAttribute('aria-expanded','true');
+    $(button.getAttribute('aria-controls')).hidden=false;
+  }
 });
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape'){
-    const menu=document.activeElement.closest('.categoryMenu[open]');
-    if(menu){menu.open=false;menu.querySelector('summary').focus();}
-  }
+  if(event.key!=='Escape')return;
+  const button=document.querySelector('.subToggle[aria-expanded="true"]');
+  if(button){closeSubmenus();button.focus();}
+  else if(!$('mobileMenu').hidden){$('openMenu').click();$('openMenu').focus();}
 });
 $('openMenu').onclick=()=>{
   const menu=$('mobileMenu');

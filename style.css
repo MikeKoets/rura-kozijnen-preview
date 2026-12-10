@@ -304,3 +304,15 @@ body{background:var(--paper);color:var(--ink);font-family:Poppins,"Helvetica Neu
 .guideChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.guideChoices>a{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:white}.guideChoices img{width:100%;height:220px;object-fit:contain;background:#ebe6db}.guideChoices a>div{padding:24px}.guideChoices h2{margin:0 0 8px}.guideChoices span{display:inline-block;margin-top:16px;font-weight:600}.adviceContact{margin-top:48px;display:grid;grid-template-columns:1fr auto;gap:40px;padding:32px;background:var(--sand)}.adviceContact h2{margin-top:0}.adviceContact p{max-width:62ch}.orderAmounts{margin:0;padding:16px 0}.orderAmounts>div{display:flex;justify-content:space-between;font-size:14px;gap:12px;padding:3px 0}.orderAmounts dd{margin:0}
 @media(max-width:720px){.guideChoices,.adviceContact{grid-template-columns:1fr}.guideChoices>a{display:grid;grid-template-columns:105px 1fr}.guideChoices img{height:100%;object-fit:cover}.guideChoices a>div{padding:16px}.adviceContact{gap:16px;padding:20px}.guideChoices h2{font-size:27px}}
 @media(min-width:721px){.architectureHero{grid-template-columns:45% 55%}.heroCopy{padding-inline:clamp(32px,4.2vw,72px);padding-block:clamp(64px,6.8vw,112px)}.architectureHero h1{font-size:clamp(44px,4.4vw,78px)}.facade{height:0;min-height:100%;max-height:none;align-self:stretch}}
+
+.categoryMenu{display:grid;grid-template-columns:1fr auto;align-items:center}
+.subToggle{display:grid;place-items:center;width:26px;height:32px;padding:0;border:0;border-radius:4px;background:transparent;color:#70572e;line-height:1}
+.subToggle:hover,.subToggle:focus-visible{background:#f2eee5}
+.subToggle[aria-expanded=true] span{transform:rotate(180deg)}
+.categoryChildren[hidden]{display:none}
+@media(max-width:720px){
+  #mobileCats .categoryMenu{border-bottom:1px solid #e6e8df}
+  #mobileCats .categoryMenu>a{padding:12px 4px;font-weight:600;border:0}
+  #mobileCats .subToggle{width:48px;height:48px;font-size:20px}
+  #mobileCats .categoryChildren{grid-column:1/-1;background:#f7f5ef}
+}
