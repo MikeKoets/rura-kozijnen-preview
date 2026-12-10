@@ -7,7 +7,7 @@ const products = [
       "Dubbel Glas"
     ],
     "price": 7246,
-    "img": "assets/catalogus/2981.webp",
+    "img": "assets/modellen/2981.webp",
     "url": "https://rurakozijnen.nl/product/hr-triple-glas/"
   },
   {
@@ -18,7 +18,7 @@ const products = [
       "Dubbel Glas"
     ],
     "price": 4313,
-    "img": "assets/catalogus/2979.webp",
+    "img": "assets/modellen/2979.webp",
     "url": "https://rurakozijnen.nl/product/hr-isolatieglas/"
   },
   {
@@ -29,7 +29,7 @@ const products = [
       "Enkel Glas"
     ],
     "price": 2174,
-    "img": "assets/catalogus/2974.webp",
+    "img": "assets/modellen/2974.webp",
     "url": "https://rurakozijnen.nl/product/enkel-glas-gelaagd/"
   },
   {
@@ -40,7 +40,7 @@ const products = [
       "Enkel Glas"
     ],
     "price": 1329,
-    "img": "assets/catalogus/2730.webp",
+    "img": "assets/modellen/2730.webp",
     "url": "https://rurakozijnen.nl/product/enkel-glas/"
   },
   {
@@ -52,7 +52,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 39287,
-    "img": "assets/catalogus/1701.webp",
+    "img": "assets/modellen/1701.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-vast-kozijn/"
   },
   {
@@ -64,7 +64,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 75597,
-    "img": "assets/catalogus/1719.webp",
+    "img": "assets/modellen/1719.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-draai-kiep-kozijn/"
   },
   {
@@ -76,7 +76,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 104125,
-    "img": "assets/catalogus/1742.webp",
+    "img": "assets/modellen/1742.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-draai-kiep-bovenlicht-vast-kozijn/"
   },
   {
@@ -88,7 +88,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 71762,
-    "img": "assets/catalogus/1741.webp",
+    "img": "assets/modellen/1741.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-kiep-kozijn/"
   },
   {
@@ -100,7 +100,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 20000,
-    "img": "assets/catalogus/2446.webp",
+    "img": "assets/modellen/2446.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-vast-vast-kozijn-horizontaal/"
   },
   {
@@ -112,7 +112,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 45089,
-    "img": "assets/catalogus/2451.webp",
+    "img": "assets/modellen/2451.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-vast-vast-kozijn/"
   },
   {
@@ -124,7 +124,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 86846,
-    "img": "assets/catalogus/1720.webp",
+    "img": "assets/modellen/1720.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-draai-kiep-vast-kozijn/"
   },
   {
@@ -136,7 +136,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 122534,
-    "img": "assets/catalogus/2414.webp",
+    "img": "assets/modellen/2414.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-draai-kiep-draai-kiep-kozijn/"
   },
   {
@@ -148,7 +148,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 113102,
-    "img": "assets/catalogus/1745.webp",
+    "img": "assets/modellen/1745.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-draai-kiep-draai-stolp-kozijn/"
   },
   {
@@ -160,7 +160,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 94404,
-    "img": "assets/catalogus/1743.webp",
+    "img": "assets/modellen/1743.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-draai-kiep-13-vast-raam-23-aluminium-kozijn/"
   },
   {
@@ -172,7 +172,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 61738,
-    "img": "assets/catalogus/2441.webp",
+    "img": "assets/modellen/2441.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-vast-vast-vast-kozijn/"
   },
   {
@@ -184,7 +184,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 132690,
-    "img": "assets/catalogus/1740.webp",
+    "img": "assets/modellen/1740.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-draai-kiep-vast-draai-kiep-kozijn/"
   },
   {
@@ -196,7 +196,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 100305,
-    "img": "assets/catalogus/1744.webp",
+    "img": "assets/modellen/1744.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-vast-draai-kiep-vast-kozijn/"
   },
   {
@@ -208,7 +208,7 @@ const products = [
       "Aluminium ramen"
     ],
     "price": 163050,
-    "img": "assets/catalogus/2442.webp",
+    "img": "assets/modellen/2442.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-draai-kiep-draai-kiep-draai-kiep-kozijn/"
   },
   {
@@ -220,7 +220,7 @@ const products = [
       "Voordeuren met kozijn"
     ],
     "price": 161126,
-    "img": "assets/catalogus/1845.webp",
+    "img": "assets/modellen/1845.webp",
     "url": "https://rurakozijnen.nl/product/deur-buren/"
   },
   {
@@ -232,7 +232,7 @@ const products = [
       "Voordeur maatwerkkozijnen"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3621.webp",
+    "img": "assets/modellen/3621.webp",
     "url": "https://rurakozijnen.nl/product/voordeur-met-zijlicht/"
   },
   {
@@ -244,7 +244,7 @@ const products = [
       "Voordeur maatwerkkozijnen"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3794.webp",
+    "img": "assets/modellen/3794.webp",
     "url": "https://rurakozijnen.nl/product/voordeur-met-zijlicht-en-bovenlicht/"
   },
   {
@@ -256,7 +256,7 @@ const products = [
       "Voordeur maatwerkkozijnen"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3681.webp",
+    "img": "assets/modellen/3681.webp",
     "url": "https://rurakozijnen.nl/product/voordeur-met-bovenlicht/"
   },
   {
@@ -268,7 +268,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3664.webp",
+    "img": "assets/modellen/3664.webp",
     "url": "https://rurakozijnen.nl/product/enkele-deur-met-zijlichten/"
   },
   {
@@ -280,7 +280,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3791.webp",
+    "img": "assets/modellen/3791.webp",
     "url": "https://rurakozijnen.nl/product/deur-met-zijlicht-en-bovenlicht/"
   },
   {
@@ -292,7 +292,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3775.webp",
+    "img": "assets/modellen/3775.webp",
     "url": "https://rurakozijnen.nl/product/achterdeur-met-borstwering-en-bovenlicht/"
   },
   {
@@ -304,7 +304,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3657.webp",
+    "img": "assets/modellen/3657.webp",
     "url": "https://rurakozijnen.nl/product/deur-met-zijlicht/"
   },
   {
@@ -316,7 +316,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3737.webp",
+    "img": "assets/modellen/3737.webp",
     "url": "https://rurakozijnen.nl/product/achterdeur-met-borstwering/"
   },
   {
@@ -328,7 +328,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3518.webp",
+    "img": "assets/modellen/3518.webp",
     "url": "https://rurakozijnen.nl/product/dubbele-deur-met-zijlichten/"
   },
   {
@@ -340,7 +340,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3650.webp",
+    "img": "assets/modellen/3650.webp",
     "url": "https://rurakozijnen.nl/product/dubbele-deur-met-borstwering/"
   },
   {
@@ -352,7 +352,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3548.webp",
+    "img": "assets/modellen/3548.webp",
     "url": "https://rurakozijnen.nl/product/achterdeur/"
   },
   {
@@ -364,7 +364,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3799.webp",
+    "img": "assets/modellen/3799.webp",
     "url": "https://rurakozijnen.nl/product/achterdeur-met-bovenlicht/"
   },
   {
@@ -376,7 +376,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3807.webp",
+    "img": "assets/modellen/3807.webp",
     "url": "https://rurakozijnen.nl/product/dubbele-deur-met-zijlichten-en-bovenlichten/"
   },
   {
@@ -388,7 +388,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3810.webp",
+    "img": "assets/modellen/3810.webp",
     "url": "https://rurakozijnen.nl/product/dubbele-deur-met-zijlicht/"
   },
   {
@@ -400,7 +400,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3776.webp",
+    "img": "assets/modellen/3776.webp",
     "url": "https://rurakozijnen.nl/product/dubbele-deur-met-borstwering-en-bovenlicht/"
   },
   {
@@ -412,7 +412,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3803.webp",
+    "img": "assets/modellen/3803.webp",
     "url": "https://rurakozijnen.nl/product/dubbele-deur-met-bovenlicht/"
   },
   {
@@ -424,7 +424,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3754.webp",
+    "img": "assets/modellen/3754.webp",
     "url": "https://rurakozijnen.nl/product/deur-met-zijlicht-met-borstwering/"
   },
   {
@@ -436,7 +436,7 @@ const products = [
       "Kunststof deuren"
     ],
     "price": 21442,
-    "img": "assets/catalogus/3504.webp",
+    "img": "assets/modellen/3504.webp",
     "url": "https://rurakozijnen.nl/product/dubbele-deur/"
   },
   {
@@ -448,7 +448,7 @@ const products = [
       "Voordeuren met kozijn"
     ],
     "price": 161126,
-    "img": "assets/catalogus/1849.webp",
+    "img": "assets/modellen/1849.webp",
     "url": "https://rurakozijnen.nl/product/deur-hattem/"
   },
   {
@@ -460,7 +460,7 @@ const products = [
       "Voordeuren met kozijn"
     ],
     "price": 161126,
-    "img": "assets/catalogus/1789.webp",
+    "img": "assets/modellen/1789.webp",
     "url": "https://rurakozijnen.nl/product/deur-kampen/"
   },
   {
@@ -472,7 +472,7 @@ const products = [
       "Voordeuren met kozijn"
     ],
     "price": 161126,
-    "img": "assets/catalogus/1850.webp",
+    "img": "assets/modellen/1850.webp",
     "url": "https://rurakozijnen.nl/product/deur-meppel/"
   },
   {
@@ -484,7 +484,7 @@ const products = [
       "Voordeuren met kozijn"
     ],
     "price": 161126,
-    "img": "assets/catalogus/1847.webp",
+    "img": "assets/modellen/1847.webp",
     "url": "https://rurakozijnen.nl/product/deur-muiden/"
   },
   {
@@ -496,7 +496,7 @@ const products = [
       "Voordeuren met kozijn"
     ],
     "price": 161126,
-    "img": "assets/catalogus/1851.webp",
+    "img": "assets/modellen/1851.webp",
     "url": "https://rurakozijnen.nl/product/deur-urk/"
   },
   {
@@ -508,7 +508,7 @@ const products = [
       "Voordeuren met kozijn"
     ],
     "price": 161126,
-    "img": "assets/catalogus/1844.webp",
+    "img": "assets/modellen/1844.webp",
     "url": "https://rurakozijnen.nl/product/deur-workum/"
   },
   {
@@ -520,7 +520,7 @@ const products = [
       "Voordeuren met kozijn"
     ],
     "price": 161126,
-    "img": "assets/catalogus/1852.webp",
+    "img": "assets/modellen/1852.webp",
     "url": "https://rurakozijnen.nl/product/deur-zutphen/"
   },
   {
@@ -531,7 +531,7 @@ const products = [
       "Zaagbladen"
     ],
     "price": 180,
-    "img": "assets/catalogus/2298.webp",
+    "img": "assets/modellen/2298.webp",
     "url": "https://rurakozijnen.nl/product/reciprozaagblad-geschikt-voor-constructiehout-en-kunststof/"
   },
   {
@@ -542,7 +542,7 @@ const products = [
       "Zaagbladen"
     ],
     "price": 350,
-    "img": "assets/catalogus/2308.webp",
+    "img": "assets/modellen/2308.webp",
     "url": "https://rurakozijnen.nl/product/reciprozaagblad-geschikt-voor-constructiehout-met-spijkers-en-schroeven/"
   },
   {
@@ -553,7 +553,7 @@ const products = [
       "Zaagbladen"
     ],
     "price": 350,
-    "img": "assets/catalogus/2310.webp",
+    "img": "assets/modellen/2310.webp",
     "url": "https://rurakozijnen.nl/product/reciprozaagblad-geschikt-voor-metalen/"
   },
   {
@@ -565,7 +565,7 @@ const products = [
       "Aluminium schuifpuien"
     ],
     "price": 334711,
-    "img": "assets/catalogus/2120.webp",
+    "img": "assets/modellen/2120.webp",
     "url": "https://rurakozijnen.nl/product/aluminium-schuifpui/"
   },
   {
@@ -576,7 +576,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 27298,
-    "img": "assets/catalogus/487.webp",
+    "img": "assets/modellen/487.webp",
     "url": "https://rurakozijnen.nl/product/vast-kozijn/"
   },
   {
@@ -587,7 +587,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 41269,
-    "img": "assets/catalogus/1181.webp",
+    "img": "assets/modellen/1181.webp",
     "url": "https://rurakozijnen.nl/product/draaikiep-kozijn/"
   },
   {
@@ -598,7 +598,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 39446,
-    "img": "assets/catalogus/1183.webp",
+    "img": "assets/modellen/1183.webp",
     "url": "https://rurakozijnen.nl/product/kiep-kozijn/"
   },
   {
@@ -609,7 +609,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 59134,
-    "img": "assets/catalogus/2673.webp",
+    "img": "assets/modellen/2673.webp",
     "url": "https://rurakozijnen.nl/product/klassiek-vast-raam-met-bovenlicht-val/"
   },
   {
@@ -620,7 +620,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3345.webp",
+    "img": "assets/modellen/3345.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-bovenlicht-kiep-kozijn/"
   },
   {
@@ -631,7 +631,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3445.webp",
+    "img": "assets/modellen/3445.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-borstwering-vast-kozijn/"
   },
   {
@@ -642,7 +642,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3297.webp",
+    "img": "assets/modellen/3297.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-bovenlicht-vast-kozijn/"
   },
   {
@@ -653,7 +653,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3476.webp",
+    "img": "assets/modellen/3476.webp",
     "url": "https://rurakozijnen.nl/product/vast-vast-raam-horizontaal-product-329/"
   },
   {
@@ -664,7 +664,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 30442,
-    "img": "assets/catalogus/1056.webp",
+    "img": "assets/modellen/1056.webp",
     "url": "https://rurakozijnen.nl/product/vast-vast-kozijn/"
   },
   {
@@ -675,7 +675,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 67076,
-    "img": "assets/catalogus/1177.webp",
+    "img": "assets/modellen/1177.webp",
     "url": "https://rurakozijnen.nl/product/draaikiep-vast-kozijn/"
   },
   {
@@ -686,7 +686,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 78308,
-    "img": "assets/catalogus/1230.webp",
+    "img": "assets/modellen/1230.webp",
     "url": "https://rurakozijnen.nl/product/stolp-kozijn/"
   },
   {
@@ -697,7 +697,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3396.webp",
+    "img": "assets/modellen/3396.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-vast-kozijn-met-bovenlichten-vast/"
   },
   {
@@ -708,7 +708,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3262.webp",
+    "img": "assets/modellen/3262.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-13-vast-raam-23/"
   },
   {
@@ -719,7 +719,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3382.webp",
+    "img": "assets/modellen/3382.webp",
     "url": "https://rurakozijnen.nl/product/kiep-kiep-kozijn/"
   },
   {
@@ -730,7 +730,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3309.webp",
+    "img": "assets/modellen/3309.webp",
     "url": "https://rurakozijnen.nl/product/val-vast-kozijn/"
   },
   {
@@ -741,7 +741,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3416.webp",
+    "img": "assets/modellen/3416.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-draai-stolp-kozijn-met-bovenlicht-vast/"
   },
   {
@@ -752,7 +752,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3424.webp",
+    "img": "assets/modellen/3424.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-met-bovenlicht-kiep-vast-kozijn/"
   },
   {
@@ -763,7 +763,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3325.webp",
+    "img": "assets/modellen/3325.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-met-bovenlicht-vast-vast-kozijn/"
   },
   {
@@ -774,7 +774,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3317.webp",
+    "img": "assets/modellen/3317.webp",
     "url": "https://rurakozijnen.nl/product/vast-met-bovenlicht-kiep-vast-kozijn/"
   },
   {
@@ -785,7 +785,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 39555,
-    "img": "assets/catalogus/1167.webp",
+    "img": "assets/modellen/1167.webp",
     "url": "https://rurakozijnen.nl/product/vast-vast-vast-kozijn/"
   },
   {
@@ -796,7 +796,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 77987,
-    "img": "assets/catalogus/1244.webp",
+    "img": "assets/modellen/1244.webp",
     "url": "https://rurakozijnen.nl/product/draaikiep-vast-draaikiep-kozijn/"
   },
   {
@@ -807,7 +807,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 68782,
-    "img": "assets/catalogus/1262.webp",
+    "img": "assets/modellen/1262.webp",
     "url": "https://rurakozijnen.nl/product/vast-draaikiep-vast-kozijn/"
   },
   {
@@ -818,7 +818,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3369.webp",
+    "img": "assets/modellen/3369.webp",
     "url": "https://rurakozijnen.nl/product/vast-draai-kiep-vast-kozijn-met-bovenlichten-vast/"
   },
   {
@@ -829,7 +829,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3359.webp",
+    "img": "assets/modellen/3359.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-vast-draai-kiep-kozijn-met-bovenlichten-vast/"
   },
   {
@@ -840,7 +840,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3276.webp",
+    "img": "assets/modellen/3276.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-vast-vast-kozijn/"
   },
   {
@@ -851,7 +851,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3253.webp",
+    "img": "assets/modellen/3253.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-draai-kiep-kozijn/"
   },
   {
@@ -862,7 +862,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3337.webp",
+    "img": "assets/modellen/3337.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-draai-kiep-draai-kiep-kozijn/"
   },
   {
@@ -873,7 +873,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 103370,
-    "img": "assets/catalogus/2567.webp",
+    "img": "assets/modellen/2567.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-vast-vast-draai-kiep-kozijn/"
   },
   {
@@ -884,7 +884,7 @@ const products = [
       "Kunststof kozijnen"
     ],
     "price": 5000,
-    "img": "assets/catalogus/3289.webp",
+    "img": "assets/modellen/3289.webp",
     "url": "https://rurakozijnen.nl/product/draai-kiep-draai-kiep-draai-kiep-draai-kiep-kozijn/"
   },
   {
@@ -897,7 +897,7 @@ const products = [
       "schuifpuien"
     ],
     "price": 276520,
-    "img": "assets/catalogus/1325.webp",
+    "img": "assets/modellen/1325.webp",
     "url": "https://rurakozijnen.nl/product/maatwerk-schuifpui/"
   },
   {
@@ -910,7 +910,7 @@ const products = [
       "schuifpuien"
     ],
     "price": 405428,
-    "img": "assets/catalogus/1331.webp",
+    "img": "assets/modellen/1331.webp",
     "url": "https://rurakozijnen.nl/product/maatwerk-dubbele-schuifpui/"
   }
 ];

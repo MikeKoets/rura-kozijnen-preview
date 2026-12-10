@@ -90,6 +90,18 @@ $('openMenu').onclick=()=>{
 };
 $('count').textContent=basket().reduce((n,row)=>n+row.qty,0);
 const screen=$('shop');
+const photoUrl=category=>'assets/sfeer/'+category+'.jpg';
+const photoDescriptions={
+  kozijnen:'Licht kunststof raamprofiel in een gemetselde gevel',
+  deuren:'Groene voordeur met zijlicht in een bakstenen entree',
+  schuifpuien:'Brede schuifpui tussen een woonkamer en het terras',
+  aluminium:'Slanke donkere profielen van een aluminium hoekraam',
+  glas:'Detail van de glaslagen en afstandhouders',
+  zaagbladen:'Detail van de tanden van reciprozaagbladen'
+};
+function categoryPhoto(cat){
+  return '<figure class="inspiration"><img src="'+photoUrl(cat)+'" alt="'+photoDescriptions[cat]+'"><figcaption>Sfeerbeeld · '+groups[cat]+'</figcaption></figure>';
+}
 function card(p){
   return '<a class="model" href="'+itemUrl(p.id)+'"><img loading="lazy" src="'+p.img+'" alt=""><div><small>'+groups[p.cat]+'</small><h3>'+escapeText(p.name)+'</h3><span>Vanaf <b>'+money(p.price)+'</b></span><i aria-hidden="true">→</i></div></a>';
 }
@@ -106,7 +118,8 @@ function assortment(){
   else if(query.get('sort')==='hoog')matches.sort((a,b)=>b.price-a.price);
   document.title=title+' | Rura Kozijnen';
   const shelves=current ? '<div class="shelves">'+sectionLinks(current,true)+'</div>' : '';
-  screen.innerHTML=crumbs(section?.[1]||groups[current]||'Assortiment',section?current:null)+'<h1>'+escapeText(title)+'</h1><div class="chips"><a href="assortiment.html">Alles</a>'+categoryLinks+'</div>'+shelves+'<div class="listingHead"><b>'+matches.length+' producten</b><label>Sorteer op<select id="sort"><option value="">Standaard</option><option value="laag">Prijs oplopend</option><option value="hoog">Prijs aflopend</option></select></label></div><div class="grid">'+matches.map(card).join('')+'</div>'+(!matches.length?'<p>Geen producten gevonden. <a href="assortiment.html">Bekijk het assortiment</a>.</p>':'');
+  const heading=current ? '<div class="collectionBanner"><img src="'+photoUrl(current)+'" alt=""><h1>'+escapeText(title)+'</h1></div>' : '<h1>'+escapeText(title)+'</h1>';
+  screen.innerHTML=crumbs(section?.[1]||groups[current]||'Assortiment',section?current:null)+heading+'<div class="chips"><a href="assortiment.html">Alles</a>'+categoryLinks+'</div>'+shelves+'<div class="listingHead"><b>'+matches.length+' producten</b><label>Sorteer op<select id="sort"><option value="">Standaard</option><option value="laag">Prijs oplopend</option><option value="hoog">Prijs aflopend</option></select></label></div><div class="grid">'+matches.map(card).join('')+'</div>'+(!matches.length?'<p>Geen producten gevonden. <a href="assortiment.html">Bekijk het assortiment</a>.</p>':'');
   if(current)screen.querySelector('.chips a[href="'+catUrl(current)+'"]').setAttribute('aria-current','page');
   if(section)screen.querySelector('.shelves a[href="'+sectionUrl(current,section)+'"]').setAttribute('aria-current','page');
   $('sort').value=query.get('sort')||'';
@@ -117,7 +130,7 @@ function product(){
   if(!p){screen.innerHTML='<h1>Product niet gevonden</h1><a href="assortiment.html">Naar alle producten →</a>';return;}
   document.title=p.name+' | Rura Kozijnen';
   const sized=p.cat!=='zaagbladen',profile=sized && p.cat!=='glas';
-  screen.innerHTML=crumbs(p.name,p.cat,sections[p.cat].find(entry=>belongs(p,entry)))+'<div class="productLayout"><div class="productPhoto"><img src="'+p.img+'" alt="'+escapeText(p.name)+'"></div><section><small>'+groups[p.cat]+'</small><h1>'+escapeText(p.name)+'</h1><p class="price">Vanaf '+money(p.price)+'</p><form id="orderForm">'+(sized?'<fieldset><legend>Afmetingen</legend><div class="pair"><label>Breedte (mm)<input type="number" min="1" max="99999" name="width" placeholder="Breedte" required></label><label>Hoogte (mm)<input type="number" min="1" max="99999" name="height" placeholder="Hoogte" required></label></div></fieldset>':'')+(profile?'<div class="pair"><label>Profielkleur<select name="color"><option>Wit</option><option>Antraciet</option><option>Crème</option></select></label><label>Beglazing<select name="glass"><option>HR++ dubbelglas</option><option>HR+++ triple glas</option></select></label></div>':'')+'<label class="qty">Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button><p class="hint">De preview rekent met de basisprijs. Bekijk de definitieve prijs en beschikbare uitvoeringen bij Rura.</p><a class="textLink" href="'+escapeText(p.url)+'">Configureer en bestel bij Rura ↗</a></form></section></div><h2>Meer uit deze categorie</h2><div class="grid">'+products.filter(i=>i.cat===p.cat&&i.id!==p.id).slice(0,3).map(card).join('')+'</div>';
+  screen.innerHTML=crumbs(p.name,p.cat,sections[p.cat].find(entry=>belongs(p,entry)))+'<div class="productLayout"><div class="productGallery"><figure class="productPhoto"><img src="'+p.img+'" alt="'+escapeText(p.name)+'"><figcaption>Modelaanzicht · '+escapeText(p.name)+'</figcaption></figure><details class="galleryExtra"><summary>Sfeerbeeld van deze categorie</summary>'+categoryPhoto(p.cat)+'</details></div><section><small>'+groups[p.cat]+'</small><h1>'+escapeText(p.name)+'</h1><p class="price">Vanaf '+money(p.price)+'</p><form id="orderForm">'+(sized?'<fieldset><legend>Afmetingen</legend><div class="pair"><label>Breedte (mm)<input type="number" min="1" max="99999" name="width" placeholder="Breedte" required></label><label>Hoogte (mm)<input type="number" min="1" max="99999" name="height" placeholder="Hoogte" required></label></div></fieldset>':'')+(profile?'<div class="pair"><label>Profielkleur<select name="color"><option>Wit</option><option>Antraciet</option><option>Crème</option></select></label><label>Beglazing<select name="glass"><option>HR++ dubbelglas</option><option>HR+++ triple glas</option></select></label></div>':'')+'<label class="qty">Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button><p class="hint">De preview rekent met de basisprijs. Bekijk de definitieve prijs en beschikbare uitvoeringen bij Rura.</p><a class="textLink" href="'+escapeText(p.url)+'">Configureer en bestel bij Rura ↗</a></form></section></div><h2>Meer uit deze categorie</h2><div class="grid">'+products.filter(i=>i.cat===p.cat&&i.id!==p.id).slice(0,3).map(card).join('')+'</div>';
   $('orderForm').onsubmit=e=>{
     e.preventDefault();
     const f=new FormData(e.target);
@@ -152,8 +165,7 @@ function receipt(){
   screen.innerHTML=crumbs('Bevestiging')+(order?'<h1>Uw testbestelling is afgerond</h1><p>Bestelnummer '+escapeText(order.number)+'</p>'+summary(order.rows)+order.rows.map(r=>'<p>'+r.qty+' × '+escapeText(byId(r.id).name)+'<br>'+configText(r)+'</p>').join('')+'</aside>':'<h1>Geen testbestelling gevonden</h1>')+'<a class="textLink" href="assortiment.html">Terug naar de webshop →</a>';
 }
 if(page==='index'){
-  const pictures={kozijnen:'assets/raamkozijnen.jpg',deuren:'assets/deurkozijnen.jpg',schuifpuien:'assets/schuifpuien.jpg'};
-  $('cards').innerHTML=Object.entries(groups).map(([cat,title])=>'<a class="card" href="'+catUrl(cat)+'"><img loading="lazy" src="'+(pictures[cat]||products.find(p=>p.cat===cat).img)+'" alt=""><div>'+title+'<span>↗</span></div></a>').join('');
+  $('cards').innerHTML=Object.entries(groups).map(([cat,title])=>'<a class="card collection" href="'+catUrl(cat)+'"><img loading="lazy" src="'+photoUrl(cat)+'" alt=""><div>'+title+'<span aria-hidden="true">↗</span></div></a>').join('');
 }
 if(page==='assortiment')assortment();
 if(page==='product')product();

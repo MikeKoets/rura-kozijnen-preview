@@ -102,3 +102,21 @@ legend{font-weight:bold}
  .shelves{grid-template-columns:repeat(2,minmax(0,1fr))}
  .shelves a{flex-wrap:wrap;gap:4px}.shelves img{width:100%;height:45px}
 }
+.collection{position:relative;background:#202722}
+.collection img{aspect-ratio:1.55;object-fit:cover;background:#d9d3c7}
+.collection div{position:absolute;inset:auto 0 0;padding:40px 18px 15px;color:white;background:linear-gradient(transparent,#13201de6)}
+.collection span{color:white}
+.collectionBanner{position:relative;overflow:hidden;border-radius:8px;margin-bottom:20px;isolation:isolate;background:#263029}
+.collectionBanner img{width:100%;height:clamp(170px,20vw,265px);object-fit:cover;display:block}
+.collectionBanner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#122119d9,transparent 90%)}
+.shop .collectionBanner h1{position:absolute;left:4%;bottom:16%;margin:0;color:white;z-index:1;max-width:90%}
+.model>img,.productPhoto{background:#f3f2ee}
+.model>img{object-fit:contain;padding:22px;mix-blend-mode:multiply;background:white}
+.model{background:#f3f2ee}.model>div{background:white;flex:1}
+.productPhoto{margin:0;padding:24px 24px 12px}
+.productPhoto img{mix-blend-mode:multiply}
+.productGallery figcaption{font-size:13px;color:#4b544d;text-align:left;padding-top:8px}
+.galleryExtra{margin-top:8px;border-block:1px solid #d5d9d2}
+.galleryExtra summary{padding:12px 0;cursor:pointer;font-weight:600}
+.inspiration{margin:0 0 12px}.inspiration img{display:block;width:100%;max-height:390px;object-fit:cover;border-radius:6px}
+@media(max-width:720px){.collection img{aspect-ratio:1.85}.model>img{padding:12px}.productPhoto{padding:14px}.shop .collectionBanner h1{font-size:36px}}
