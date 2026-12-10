@@ -19,7 +19,10 @@ function configureModel(p){
     if(f.kind==='select')for(const option of control.options){
       option.dataset.code=option.value;option.value=option.textContent.trim();
     }
+    const sizeParam=f.key===dimensions[0]?'breedte':f.key===dimensions[1]?'hoogte':null;
+    const requested=sizeParam?measurement(sizeParam):null;
     if(old[f.key]!=null)control.value=old[f.key];
+    else if(requested && requested>=Number(f.min) && requested<=Number(f.max))control.value=requested;
     else if(control.type==='number' && control.value){
       if(control.validity.rangeUnderflow)control.value=control.min;
       if(control.validity.rangeOverflow)control.value=control.max;
@@ -103,6 +106,18 @@ function configureModel(p){
       finally{if(version===quoteVersion){quotePending=false;$('next').disabled=false;if(submitWhenReady){submitWhenReady=false;if(unitCents!==null)form.requestSubmit();}}}
     },350);
   }
+  const priceCard=document.createElement('section');
+  priceCard.className='priceSnapshot';
+  priceCard.innerHTML='<span>Prijs per stuk</span><strong></strong><p></p>';
+  const gallery=form.parentElement.querySelector('.productGallery');
+  gallery.querySelector('.productPhoto').after(priceCard);
+  function syncPrice(){
+    priceCard.querySelector('strong').textContent=$('quotePrice').textContent;
+    priceCard.querySelector('p').textContent=$('quoteInfo').textContent;
+  }
+  const priceObserver=new MutationObserver(syncPrice);
+  for(const el of [$('quotePrice'),$('quoteInfo')])priceObserver.observe(el,{childList:true});
+  syncPrice();
   form.noValidate=true;
   form.oninput=event=>{refresh(event.target);if(event.target.name!=='qty')scheduleQuote();};
   installSteps(p,form,fields,controls,choices,error=>{
