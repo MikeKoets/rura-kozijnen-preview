@@ -32,56 +32,54 @@ function profileColor(label){
 function productViewer(product, controls){
   const fig=document.querySelector('.productPhoto'), drawing=fig.querySelector('.drawing');
   const root='assets/productstudio/'+product.id+'-';
-  const original=drawing.querySelector('img');
-  const configurableView=architecture(product);
-  const images={scene:photoUrl(product.cat),photo:productImage(product),facade:'assets/gevelmodellen/'+product.id+'.webp',plan:product.img};
-  const tabs=document.createElement('div');tabs.className='imageTabs galleryViews';
-  tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Productaanzicht kiezen');
-  const modes=[['photo','Studio-impressie','assets/kaartbeelden/'+product.id+'.webp'],['scene','Sfeerbeeld',images.scene]];
-  if(configurableView)modes.push(['facade','In de gevel',images.facade],['plan','Tekening',images.plan],['config','Mijn uitvoering',root+'model.webp']);
-  tabs.innerHTML=modes.map(([key,title,src])=>'<button type="button" data-view="'+key+'"><img loading="lazy" src="'+src+'" alt=""><span>'+title+'</span></button>').join('');
-  fig.append(tabs);
-  const stack=document.createElement('div');stack.className='modelStack';
-  const maskUrl=kind=>location.protocol==='file:'?'data:image/webp;base64,'+lokaleMaskers[product.id+'-'+kind]:root+kind+'.webp';
-  drawing.append(stack);
-  const surfaces=document.createElement('div');surfaces.className='imageTabs surfaces';
-  surfaces.innerHTML='<button type="button" data-side="exterior">Kleur buiten</button><button type="button" data-side="interior">Kleur binnen</button>';
-  fig.append(surfaces);
+  const caption=$('measures');
+  if(!architecture(product)){
+    caption.hidden=true;
+    return ()=>{};
+  }
   const inside=controls.get('prod_color_inside')||controls.get('aluminum_product_interior_color');
   const outside=controls.get('prod_color_profile_exterior')||controls.get('aluminum_product_extirior_color');
-  let mode=configurableView&&query.has('bewerken')?'config':'photo', side='exterior';
+  const moving=controls.get('prod_color_moving_part_profile_exterior');
+  const maskUrl=kind=>location.protocol==='file:'?'data:image/webp;base64,'+lokaleMaskers[product.id+'-'+kind]:root+kind+'.webp';
+  const views=[['exterior','Buiten'],['facade','In de gevel'],['interior','Binnen'],['config','Op maat']];
+  const tabs=document.createElement('div');
+  tabs.className='imageTabs galleryViews finishViews';
+  tabs.setAttribute('role','group');
+  tabs.setAttribute('aria-label','Productaanzicht kiezen');
+  tabs.innerHTML=views.map(([key,title])=>'<button type="button" data-view="'+key+'"><span class="viewImage" aria-hidden="true"></span><span>'+title+'</span></button>').join('');
+  fig.append(tabs);
+  const stack=document.createElement('div');
+  stack.className='modelStack';
+  drawing.querySelector('img').hidden=true;
+  drawing.append(stack);
+  let mode=query.has('bewerken')?'config':'exterior';
   function paint(){
-    const label=(side==='interior'?inside:outside)?.value||'Wit glad';
-    const color=profileColor(label);
-    if(configurableView)stack.innerHTML=modelAanzicht(product,controls,color||'#bebbb2',maskUrl);
-    stack.hidden=mode!=='config';original.hidden=mode==='config';
-    if(mode!=='config'){
-      original.src=images[mode];
-      original.alt=mode==='scene'?photoDescriptions[product.cat]:mode==='facade'?'Gevelimpressie van '+product.name:mode==='photo'?'Productimpressie van '+product.name:'Technische tekening van '+product.name;
+    function render(view,prefix){
+      const label=(view==='interior'?inside:outside)?.value||'Wit glad';
+      const frame=profileColor(label)||'#bebbb2';
+      const leafLabel=view==='interior'||!moving?label:moving.value;
+      const leaf=profileColor(leafLabel)||'#bebbb2';
+      return modelAanzicht(product,controls,frame,maskUrl,view,prefix,leaf,/houtnerf/i.test(label),/houtnerf/i.test(leafLabel));
     }
-    drawing.classList.toggle('studioPhoto',mode==='photo'||mode==='facade'||mode==='scene');
+    stack.innerHTML=render(mode,'main');
     drawing.dataset.view=mode;
-    surfaces.hidden=mode!=='config'||!inside||!outside;
-    for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.view===mode));
-    for(const button of surfaces.children)button.setAttribute('aria-pressed',String(button.dataset.side===side));
-    const w=controls.get('prod_external_width_in_mm')?.value,h=controls.get('prod_external_height_in_mm')?.value;
-    const size=w&&h?w+' × '+h+' mm · ':'';
-    const captions={
-      scene:'',
-      photo:configurableView?'AI-studio-impressie · voorbeeldafwerking':size+'Studio-impressie van de glasopbouw',
-      facade:'Gevelimpressie · voorbeeldafwerking',
-      plan:'Originele modeltekening',
-      config:size+(color?label:'Kleur op aanvraag')+' · schematische impressie'
-    };
-    $('measures').hidden=mode==='scene';
-    $('measures').textContent=captions[mode];
+    for(const button of tabs.children){
+      const key=button.dataset.view;
+      button.firstElementChild.innerHTML=render(key,'thumb-'+key);
+      button.setAttribute('aria-pressed',String(key===mode));
+    }
+    const label=(mode==='interior'?inside:outside)?.value||'';
+    const unsure=!profileColor(label)||(mode!=='interior'&&moving&&!profileColor(moving.value));
+    caption.hidden=!unsure;
+    caption.textContent=unsure?'De kleur op aanvraag wordt met u afgestemd.':'';
   }
-  tabs.onclick=e=>{const button=e.target.closest('button[data-view]');if(button){mode=button.dataset.view;paint();}};
-  surfaces.onclick=e=>{if(e.target.dataset.side){side=e.target.dataset.side;paint();}};
+  tabs.onclick=event=>{
+    const button=event.target.closest('button[data-view]');
+    if(button){mode=button.dataset.view;paint();}
+  };
   return field=>{
-    if(field && field.name!=='qty')mode=configurableView?'config':'photo';
-    if(field===inside && inside){side='interior';mode='config';}
-    if(field===outside && outside){side='exterior';mode='config';}
+    if(field===inside && inside)mode='interior';
+    if((field===outside||field===moving) && mode==='interior')mode='exterior';
     paint();
   };
 }
