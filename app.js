@@ -74,8 +74,11 @@ function sectionLinks(cat,withImages=false){
   return sections[cat].map(section=>{
     const members=products.filter(p=>p.cat===cat && belongs(p,section) && (!withImages||fitsModel(p,measurement('breedte'),measurement('hoogte'))));
     if(!members.length)return '';
-    const image=withImages ? '<img alt="" src="'+productImage(members[0])+'">' : '';
-    return '<a href="'+sectionUrl(cat,section)+'">'+image+'<span>'+section[1]+'</span><b>'+members.length+'</b></a>';
+    if(withImages){
+      const product=members[0],src=hasMaterialImage(product)?'assets/kaartbeelden/'+product.id+'.webp':product.img;
+      return '<a href="'+sectionUrl(cat,section)+'"><img alt="" width="80" height="80" src="'+src+'"><span>'+section[1]+'<small>'+members.length+(members.length===1?' model':' modellen')+'</small></span></a>';
+    }
+    return '<a href="'+sectionUrl(cat,section)+'"><span>'+section[1]+'</span><b>'+members.length+'</b></a>';
   }).join('');
 }
 function crumbs(name,cat,section){
@@ -183,6 +186,35 @@ function matchesSearch(product,terms){
   const words=searchWords([product.name,groups[product.cat],...product.tags,...labels].join(' '));
   return terms.every(term=>words.some(word=>term.startsWith('hr+')?word===term:word.includes(term)));
 }
+function setupCategoryCarousel(track){
+  const cards=Array.from(track.children);
+  const buttons=track.parentElement.querySelector('.shelfControls');
+  const [prev,next]=buttons.children;
+  function refresh(){
+    const end=track.scrollWidth-track.clientWidth;
+    buttons.hidden=end<2;
+    prev.disabled=track.scrollLeft<2;
+    next.disabled=track.scrollLeft>=end-2;
+  }
+  function offset(card){return card.getBoundingClientRect().left-cards[0].getBoundingClientRect().left;}
+  function move(direction){
+    const target=direction>0?cards.find(card=>offset(card)>track.scrollLeft+2):cards.slice().reverse().find(card=>offset(card)<track.scrollLeft-2);
+    if(target)track.scrollTo({left:offset(target),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+  prev.onclick=()=>move(-1);next.onclick=()=>move(1);
+  track.onkeydown=event=>{
+    const i=cards.indexOf(event.target);
+    if(i<0||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    const target=event.key==='Home'?0:event.key==='End'?cards.length-1:i+(event.key==='ArrowRight'?1:-1);
+    cards[Math.max(0,Math.min(cards.length-1,target))].focus();
+  };
+  const selected=track.querySelector('[aria-current]');
+  if(selected)track.scrollLeft=offset(selected);
+  track.addEventListener('scroll',refresh,{passive:true});
+  new ResizeObserver(refresh).observe(track);
+  refresh();
+}
 function assortment(){
   const cat=query.get('cat');
   const current=Object.hasOwn(groups,cat)?cat:'';
@@ -201,11 +233,12 @@ function assortment(){
   reset.delete('breedte');reset.delete('hoogte');
   const resetLink='<a class="textLink" href="assortiment.html?'+escapeText(reset.toString())+'">Wis de maatfilter</a>';
   const subcategories=current?sectionLinks(current,true):'';
-  const shelves=subcategories?'<div class="shelves">'+subcategories+'</div>':'';
+  const shelves=subcategories?'<section class="categoryCarousel" aria-label="Subcategorieën"><h2>Kies uw type</h2><div class="shelfControls" hidden><button type="button" aria-label="Vorige subcategorie" aria-controls="subcategories">←</button><button type="button" aria-label="Volgende subcategorie" aria-controls="subcategories">→</button></div><div class="shelves" id="subcategories">'+subcategories+'</div></section>':'';
   const heading=current ? '<div class="collectionBanner"><img src="'+photoUrl(current)+'" alt=""><h1>'+escapeText(title)+'</h1></div>' : '<h1>'+escapeText(title)+'</h1>';
   screen.innerHTML=crumbs(section?.[1]||groups[current]||'Assortiment',section?current:null)+heading+(current?'':'<div class="chips"><a href="assortiment.html">Alles</a>'+categoryLinks+'</div>')+shelves+(current==='zaagbladen'?'':'<details class="sizePanel"'+(measurement('breedte')||measurement('hoogte')?' open':'')+'><summary>Filter op buitenwerkse maat</summary>'+finderForm()+(sizeFilter?resetLink:'')+'</details>')+'<div class="listingHead"><b>'+matches.length+(matches.length===1?' product':' producten')+'<small>Vanafprijzen incl. btw</small></b><label>Sorteer op<select id="sort"><option value="">Standaard</option><option value="laag">Prijs oplopend</option><option value="hoog">Prijs aflopend</option></select></label></div><div class="grid">'+matches.map(card).join('')+'</div>'+(!matches.length?'<div class="emptyResults"><h2>Geen passend model gevonden</h2><p>'+(sizeFilter?'Controleer de maten of verwijder de maatfilter om meer modellen te zien.':'Probeer een kortere zoekterm, zoals ‘kozijn’ of ‘schuifpui’.')+'</p><a class="textLink" href="'+(sizeFilter?'assortiment.html?'+escapeText(reset.toString()):'assortiment.html')+'">'+(sizeFilter?'Toon modellen zonder maatfilter':'Bekijk alle producten')+' →</a></div>':'');
   if(section)screen.querySelector('.shelves a[href="'+sectionUrl(current,section)+'"]')?.setAttribute('aria-current','page');
   for(const a of screen.querySelectorAll('.chips a,.shelves a'))if(!a.href.includes('cat=zaagbladen'))a.href=carrySize(a.getAttribute('href'));
+  if(subcategories)setupCategoryCarousel($('subcategories'));
   $('sort').value=query.get('sort')||'';
   $('sort').onchange=()=>{query.set('sort',$('sort').value);location.search=query;};
 }

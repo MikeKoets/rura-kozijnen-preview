@@ -415,10 +415,20 @@ body{background:var(--paper);color:var(--ink);font-family:Poppins,"Helvetica Neu
 .collectionBanner img{grid-area:1/2;width:100%;height:100%;min-height:0;aspect-ratio:1.55;object-fit:cover}
 .shop .collectionBanner h1{grid-area:1/1;position:static;align-self:center;max-width:none;padding:clamp(16px,3vw,44px);color:var(--ink);font-size:clamp(27px,4vw,62px);overflow-wrap:anywhere;line-height:1.06}
 @media(max-width:720px){.shop .collectionBanner h1{padding:16px;font-size:clamp(24px,6vw,36px)}}
+
+.categoryCarousel{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin-block:20px;min-width:0}
+.categoryCarousel h2{margin:0;font-size:clamp(23px,2.1vw,32px)}
+.shelfControls{display:flex;gap:6px}.shelfControls[hidden]{display:none}
+.shelfControls button{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:20px;line-height:1}
+.shelfControls button:disabled{opacity:.35;cursor:default}
+.shop .categoryCarousel .shelves{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;margin:0;padding:3px;scroll-padding-inline:3px;scrollbar-width:thin;scrollbar-color:#bdb7aa transparent}
+.categoryCarousel .shelves a{position:relative;display:flex;flex-flow:row nowrap;flex:1 0 min(74%,218px);align-items:center;gap:14px;padding:8px;border-radius:8px;scroll-snap-align:start}
+.categoryCarousel .shelves a:focus-visible{outline-offset:0}
+.categoryCarousel .shelves a[aria-current]{box-shadow:inset 0 0 0 1px #846321}
+.categoryCarousel .shelves a img{width:clamp(60px,8vw,82px);height:auto;aspect-ratio:1;object-fit:contain;flex:none;border-radius:5px}
+.categoryCarousel .shelves a span{line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.categoryCarousel .shelves a small{display:block;color:var(--muted);font-size:12px;letter-spacing:0;text-transform:none;font-weight:400;margin-top:4px}
 @media(max-width:720px){
-  .shop .shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .shelves a{display:grid;grid-template-columns:32px 1fr;grid-template-areas:"thumb count" "label label";align-content:start;gap:6px;padding:8px 10px}
-  .shelves a img{grid-area:thumb}
-  .shelves a span{grid-area:label;line-height:1.3;overflow-wrap:anywhere}
-  .shelves a b{grid-area:count;align-self:start}
+  .categoryCarousel .shelves a{flex:0 0 min(77%,290px)}
+  .categoryCarousel .shelves a img{width:72px}
 }
