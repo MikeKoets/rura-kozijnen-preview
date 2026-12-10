@@ -141,3 +141,18 @@ legend{font-weight:bold}
 .configurator .drawing img{width:calc(min(100cqw,100cqh)*var(--ratio-width,1));height:calc(min(100cqw,100cqh)*var(--ratio-height,1));object-fit:fill;max-width:100%;max-height:100%}
 .stepButtons button:disabled{opacity:.55}
 @media(max-width:720px){.configurator .drawing{height:145px}}
+.model.studioCard>img{object-fit:contain;background:#e6ded2;padding:0;mix-blend-mode:normal}
+.model.renderCard>img{background:radial-gradient(ellipse at 40% 40%,#faf8f3,#ddd8cf);mix-blend-mode:normal}
+.productPhoto .drawing{background:radial-gradient(ellipse at 35% 38%,#fbfaf6,#e6e1d8);border-radius:4px}
+.modelStack{position:relative;width:calc(min(94cqw,94cqh)*var(--ratio-width,1));height:calc(min(94cqw,94cqh)*var(--ratio-height,1));filter:drop-shadow(3px 4px 3px #312c2240)}
+.modelStack i,.configurator .drawing .modelStack img{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:normal}
+.modelCoat{background:var(--coat);mask:var(--coat-mask) center/100% 100%}
+.grain .modelCoat{background:repeating-linear-gradient(86deg,transparent 0 2px,#ffffff14 3px,transparent 5px),var(--coat)}
+.modelPane{background:var(--pane-color);opacity:var(--pane-opacity);mask:var(--pane-mask) center/100% 100%}
+.productPhoto .imageTabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.imageTabs button{background:transparent;color:#4f5650;border:1px solid #ccc9be;padding:7px 10px;border-radius:4px;font-size:13px;font-weight:600}
+.imageTabs button[aria-pressed=true]{background:#29352f;color:#fff;border-color:#29352f}
+.productPhoto .surfaces button{font-size:12px;padding:5px 8px}
+.productPhoto .drawing [hidden],.productPhoto .surfaces[hidden]{display:none}
+.configurator .studioPhoto>img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal}
+@media(max-width:720px){.configurator .drawing:has(.modelStack){height:190px}}

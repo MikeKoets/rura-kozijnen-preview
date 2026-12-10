@@ -24,6 +24,7 @@ function configureModel(p){
   screen.innerHTML=crumbs(p.name,p.cat,sections[p.cat].find(s=>belongs(p,s)))+'<div class="configTitle"><small>'+groups[p.cat]+'</small><h1>'+escapeText(p.name)+' samenstellen</h1></div><div class="productLayout configurator"><aside class="productGallery"><figure class="productPhoto"><div class="drawing"><img src="'+p.img+'" alt="'+escapeText(p.name)+'"></div><figcaption id="measures"></figcaption></figure><div class="quote"><strong id="quotePrice">Vanaf '+money(p.price)+'</strong><p id="quoteInfo">Catalogusprijs. De definitieve maatwerkprijs wordt bij Rura berekend.</p></div><details class="galleryExtra"><summary>Sfeerbeeld van deze categorie</summary>'+categoryPhoto(p.cat)+'</details></aside><form id="orderForm"><div class="progressHead"><span id="stageCount"></span><progress id="progress" max="'+stages.length+'"></progress></div>'+forms+'<div class="stepButtons"><button id="prev" type="button">Terug</button><button class="cta" id="next" type="submit"></button></div><a class="textLink" href="'+escapeText(p.url)+'">Open dit model bij Rura ↗</a></form></div>';
   const form=$('orderForm'), panels=[...form.querySelectorAll('fieldset')];
   for(const f of fields)controls.set(f.key,form.elements.namedItem(f.key));
+  const paintModel=architecture(p)?productViewer(p,controls):null;
   let step=0,quoteVersion=0,priceTimer,unitCents=null,quotePending=false;
   const localPrice=location.hostname==='127.0.0.1' && location.port==='8786';
   function val(k){return controls.get(k)?.value||'';}
@@ -35,7 +36,7 @@ function configureModel(p){
     const c=controls.get(key);
     if(c){c.disabled=!enabled;c.closest('label').hidden=!enabled;}
   }
-  function refresh(){
+  function refresh(field){
     const w=Number(val(dimensions[0])), h=Number(val(dimensions[1]));
     const image=form.parentElement.querySelector('.productPhoto img');
     if(w>0 && h>0){
@@ -43,6 +44,11 @@ function configureModel(p){
       image.style.setProperty('--ratio-height',Math.min(1,h/w));
     }
     $('measures').textContent=(w&&h?w+' × '+h+' mm · ':'')+'Modelaanzicht, schematisch';
+    if(paintModel){
+      image.parentElement.style.setProperty('--ratio-width',Math.min(1,w/h)||1);
+      image.parentElement.style.setProperty('--ratio-height',Math.min(1,h/w)||1);
+      paintModel(field);
+    }
     const grille=code('ventilation_grille_for_glass_products');
     conditional('ventilation_grille_ral_color',grille.includes('_ral_'));
     for(const k of ['stangbediening_rooster','u_rubber_rooster'])conditional(k,!!grille && grille!=='nee');
@@ -96,7 +102,7 @@ function configureModel(p){
     },350);
   }
   form.noValidate=true;
-  form.oninput=event=>{refresh();if(event.target.name!=='qty')scheduleQuote();};
+  form.oninput=event=>{refresh(event.target);if(event.target.name!=='qty')scheduleQuote();};
   $('prev').onclick=()=>showStep(step-1,true);
   form.onsubmit=e=>{
     e.preventDefault();
