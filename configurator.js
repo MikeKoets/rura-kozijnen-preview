@@ -11,7 +11,7 @@ function configureModel(p){
     const range=field.key===dimensions[1]?'<div class="ruraLimits">'+fields.filter(f=>dimensions.includes(f.key)).map(f=>(f.key===dimensions[0]?'Breedte':'Hoogte')+' · '+f.min+' – '+f.max+' mm').join('<br>')+'</div>':'';
     return '<div class="originalRow">'+ruraOriginal.html[html]+hint+range+'</div>';
   }).join('');
-  screen.innerHTML=crumbs(p.name,p.cat,sections[p.cat].find(s=>belongs(p,s)))+'<div class="configTitle"><small>'+groups[p.cat]+'</small><h1>'+escapeText(p.name)+'</h1><a class="toConfig" href="#orderForm">Start met samenstellen</a></div><div class="productLayout configurator"><aside class="productGallery"><figure class="productPhoto"><div class="drawing'+(p.cat==='glas'?' studioPhoto':'')+'"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></div><figcaption id="measures"></figcaption></figure></aside><form id="orderForm" class="originalConfig">'+rowsHtml+'<div class="orderBottom"><div class="quantityControls"><button type="button" id="minus" aria-label="Aantal verlagen">−</button><input type="number" aria-label="Productaantal" name="qty" value="'+(editing?.qty||1)+'" min="1" max="99" required><button type="button" id="plus" aria-label="Aantal verhogen">+</button></div><strong id="quotePrice">Vanaf '+money(p.price)+'</strong></div><p id="quoteInfo">Catalogusprijs. De definitieve maatwerkprijs wordt bij Rura berekend.</p><button class="cta" id="next" type="submit">'+(editing?'Wijzigingen bewaren':'In winkelwagen')+'</button><p class="montage">Montage nodig? <a href="https://rurakozijnen.nl/montage-formulier/">Vul dit formulier in</a></p></form></div>';
+  screen.innerHTML=crumbs(p.name,p.cat,sections[p.cat].find(s=>belongs(p,s)))+'<div class="configTitle"><small>'+groups[p.cat]+'</small><h1>'+escapeText(p.name)+'</h1><a class="toConfig" href="#orderForm">Start met samenstellen</a></div><div class="productLayout configurator"><aside class="productGallery"><figure class="productPhoto"><div class="drawing'+(p.cat==='glas'?' studioPhoto':'')+'"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></div><figcaption id="measures"></figcaption></figure></aside><form id="orderForm" class="originalConfig">'+rowsHtml+'<div class="orderBottom"><div class="quantityControls"><button type="button" id="minus" aria-label="Aantal verlagen">−</button><input type="number" aria-label="Productaantal" name="qty" value="'+(editing?.qty||1)+'" min="1" max="99" required><button type="button" id="plus" aria-label="Aantal verhogen">+</button></div><strong id="quotePrice">Vanaf '+money(p.price)+'</strong></div><div id="quoteDelivery" aria-live="polite"></div><p id="quoteInfo">Catalogusprijs. De definitieve maatwerkprijs wordt bij Rura berekend.</p><button class="cta" id="next" type="submit">'+(editing?'Wijzigingen bewaren':'In winkelwagen')+'</button><p class="montage">Montage nodig? <a href="https://rurakozijnen.nl/montage-formulier/">Vul dit formulier in</a></p></form></div>';
   const form=$('orderForm');
   for(const [index,f] of fields.entries()){
     const control=form.elements.namedItem(f.key);
@@ -44,6 +44,7 @@ function configureModel(p){
   $('minus').onclick=()=>changeQuantity(-1);
   $('plus').onclick=()=>changeQuantity(1);
   const paintModel=productViewer(p,controls);
+  let delivery=null;
   let quoteVersion=0,priceTimer,unitCents=null,quotePending=false,submitWhenReady=false;
   const updateBar=installPurchaseBar(p,editing?'Wijzigingen bewaren':'In winkelwagen');
   const localPrice=location.hostname==='127.0.0.1' && location.port==='8786';
@@ -100,18 +101,25 @@ function configureModel(p){
     const unavailable=$('quotePrice').textContent==='Prijs niet beschikbaar';
     updateBar(unavailable?'Prijs niet beschikbaar':'Controleer uw invoer',caption,unavailable);
   }
+  function showDelivery(value){
+    delivery=value;
+    $('quoteDelivery').innerHTML=deliveryLine(value);
+    priceCard.querySelector('.priceDelivery').innerHTML=deliveryLine(value);
+  }
   function scheduleQuote(changedField){
     const values=Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,code(f.key)]));
     if(!localPrice){
       const recorded=(bronPrijzen[p.id]||[]).find(([input])=>
         input.length===Object.keys(values).length && input.every(([key,value])=>values[key]===value));
       unitCents=recorded?.[1]??null;
+      showDelivery(recorded?{period:recorded[3],date:recorded[4],checked:bronPrijsDatum}:null);
       $('quotePrice').textContent=recorded?money(unitCents)+' incl. btw':'Prijs op aanvraag';
       $('quoteInfo').textContent=recorded?'Bronprijs per stuk · '+money(Math.round(unitCents/1.21))+' excl. btw'+(recorded[2]?' · '+recorded[2]+'% korting verwerkt':''):
         'Voor deze combinatie berekent Rura de prijs op maat. U kunt uw uitvoering bewaren in de winkelwagen.';
       updatePurchase();return;
     }
     const version=++quoteVersion;clearTimeout(priceTimer);unitCents=null;
+    showDelivery(null);
     submitWhenReady=false;$('next').disabled=false;
     quotePending=false;
     $('quotePrice').textContent='Vanaf '+money(p.price);
@@ -126,14 +134,15 @@ function configureModel(p){
         if(!response.ok)throw Error();
         const result=await response.json();if(version!==quoteVersion)return;
         if(!Number.isSafeInteger(result.cents)||result.cents<=0)throw Error('Geen prijs ontvangen');
-        unitCents=result.cents;$('quotePrice').textContent=money(unitCents)+' incl. btw';$('quoteInfo').textContent=money(result.exCents)+' excl. btw per stuk'+(result.discount?' · '+result.discount+'% korting verwerkt':'')+(result.lead?' · Verwachte levering '+result.lead:'');
+        unitCents=result.cents;$('quotePrice').textContent=money(unitCents)+' incl. btw';$('quoteInfo').textContent=money(result.exCents)+' excl. btw per stuk'+(result.discount?' · '+result.discount+'% korting verwerkt':'');
+        showDelivery({period:result.lead,date:result.deliveryDate,checked:deliveryDay()});
       }catch{if(version===quoteVersion){$('quotePrice').textContent='Prijs niet beschikbaar';$('quoteInfo').textContent='Rura kan deze combinatie nu niet prijzen. Pas een keuze aan of bel 010 303 00 05.';}}
       finally{if(version===quoteVersion){quotePending=false;updatePurchase();$('next').disabled=false;if(submitWhenReady){submitWhenReady=false;if(unitCents!==null)form.requestSubmit();}}}
     },350);
   }
   const priceCard=document.createElement('section');
   priceCard.className='priceSnapshot';
-  priceCard.innerHTML='<span>Prijs per stuk</span><strong></strong><p></p>';
+  priceCard.innerHTML='<span>Prijs per stuk</span><strong></strong><p></p><div class="priceDelivery"></div>';
   const gallery=form.parentElement.querySelector('.productGallery');
   gallery.querySelector('.productPhoto').after(priceCard);
   function syncPrice(){
@@ -149,7 +158,7 @@ function configureModel(p){
     if(quotePending){submitWhenReady=true;$('next').disabled=true;return;}
     if(localPrice && unitCents===null){error.textContent='Er is nog geen maatwerkprijs. De prijs wordt opnieuw opgehaald.';scheduleQuote();return;}
     const rows=basket(), line=editing?.line || crypto.randomUUID();
-    const row={id:p.id,line,qty:Number(form.elements.qty.value),values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents};
+    const row={id:p.id,line,qty:Number(form.elements.qty.value),values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery};
     const at=rows.findIndex(r=>r.line===line);
     if(at>=0)rows[at]=row;else rows.push(row);
     if(writeCart(rows))location.href='winkelwagen.html';

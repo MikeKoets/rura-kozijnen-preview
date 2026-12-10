@@ -61,9 +61,11 @@ class Preview(SimpleHTTPRequestHandler):
             return self.send_quote({"unavailable": True})
         description = html.unescape(re.sub(r"<[^>]+>", " ", quote.get("woo_price", "")))
         lead = re.search(r"Verwachte levertijd\s*([^.<]+)", description, re.I)
+        date = re.search(r"Verwachte datum\s*:\s*(\d{1,2}\s+[a-z]+\s+\d{4})", description, re.I)
         discount = re.search(r"(\d+(?:[,.]\d+)?)%\s*korting", description, re.I)
         result=({"cents": cents, "exCents": int((Decimal(cents)/Decimal("1.21")).quantize(Decimal("1"))),
                          "discount": discount[1] if discount else "",
+                         "deliveryDate": date[1] if date else "",
                          "lead": lead[1].strip() if lead else ""})
         self.send_quote(result)
 

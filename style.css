@@ -536,3 +536,7 @@ html:has(.withPurchaseBar){scroll-padding-bottom:calc(80px + env(safe-area-inset
   .audienceChoices button{font-size:13px;padding-inline:16px}
   .businessAccess .wrap{display:block}
 }
+.deliveryLine{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;font-size:.875rem;line-height:1.5;color:#35443b}
+.priceDelivery .deliveryLine{padding-top:12px;border-top:1px solid var(--line);margin:12px 0 0}
+.deliveryLine b{font-weight:650}
+.catalogLead{display:block;color:var(--muted);font-size:.75rem;margin-top:8px}
