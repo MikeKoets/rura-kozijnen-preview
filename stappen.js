@@ -12,7 +12,7 @@ function installSteps(product,form,fields,controls,choices,accept){
   box.innerHTML='<div class="stepMeta"></div><div class="stepRail" aria-label="Configuratiestappen"></div><h2></h2>';
   form.prepend(box);
   const model=document.createElement('div');model.className='modelChoice';
-  model.innerHTML='<details><summary>Ander model kiezen</summary><label>Productfamilie<select></select></label><label>Model<select></select></label><p class="modelNote"></p><button type="button" class="changeModel">Open dit model →</button></details>';
+  model.innerHTML='<details><summary>Ander model kiezen</summary><label>Productfamilie<select></select></label><label>Model<select></select></label><p class="modelNote"></p><button type="button" class="changeModel">Open dit model</button></details>';
   box.after(model);
   const [family,modelSelect]=model.querySelectorAll('select');
   family.innerHTML=Object.entries(groups).filter(([id])=>id!=='zaagbladen').map(([id,title])=>'<option value="'+id+'">'+title+'</option>').join('');
@@ -125,7 +125,7 @@ function installSteps(product,form,fields,controls,choices,accept){
     if(last)updateReview();
     panel.querySelector('.quantityControls').hidden=!last;form.querySelector('.montage').hidden=!last;
     back.hidden=allFields||!index;next.hidden=last;submit.hidden=!last;
-    if(!last)next.textContent=editingReview?'Terug naar overzicht →':'Verder naar '+stages[index+1].name.toLowerCase()+' →';
+    if(!last)next.textContent=editingReview?'Terug naar overzicht':'Verder naar '+stages[index+1].name.toLowerCase();
     box.querySelector('.stepMeta').textContent='Stap '+(index+1)+' van '+stages.length;
     box.querySelector('h2').textContent=allFields?'Stel uw uitvoering samen':['Welk model en profiel wilt u?','Welke maten heeft u nodig?','Welke afwerking past bij uw woning?','Welke extra’s heeft u nodig?','Welk glas wilt u?','Klopt uw samenstelling?'][phase];
     [...rail.children].forEach((b,i)=>{b.disabled=i>index;b.classList.toggle('passed',i<=index);if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
