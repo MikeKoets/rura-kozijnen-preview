@@ -484,7 +484,8 @@ html:has(.withPurchaseBar){scroll-padding-bottom:calc(80px + env(safe-area-inset
 .catalogControls .filterTrigger[aria-expanded=true]{background:#edf1ed;border-color:#516456}
 .catalogSort{position:relative}
 .catalogSort svg{position:absolute;left:12px;pointer-events:none}
-.catalogSort select{width:100%;margin:0;padding:8px 8px 8px 38px;cursor:pointer}
+.catalogSort select{appearance:none;-webkit-appearance:none;align-self:stretch;width:100%;margin:0;padding:8px 24px 8px 36px;cursor:pointer}
+.catalogSort::after{content:"";position:absolute;right:12px;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
 .catalogFilterPanel{background:#f3f2ec;border-radius:8px;padding:16px;margin-top:8px}
 .catalogFilterPanel p{margin:0 0 12px;font-size:14px}
 .catalogFilterPanel form{max-width:620px}
