@@ -43,7 +43,10 @@ function cartConfiguration(row){
   const colors=[v.prod_color_inside||v.aluminum_product_interior_color,v.prod_color_profile_exterior||v.aluminum_product_extirior_color].filter(Boolean).join(' / ');
   return '<p>'+[size,colors].filter(Boolean).map(escapeText).join('<br>')+'</p><details class="cartSpecs"><summary>Volledige uitvoering</summary><p>'+configText(row)+'</p></details>';
 }
-function unitPrice(row){return Number.isSafeInteger(row.unitCents) && row.unitCents>0 ? row.unitCents : byId(row.id).price;}
+function unitPrice(row){
+  if(byId(row.id).cat==='zaagbladen' && row.qty>=10)return row.id===2298?150:300;
+  return Number.isSafeInteger(row.unitCents) && row.unitCents>0 ? row.unitCents : byId(row.id).price;
+}
 function total(rows){return rows.reduce((n,row)=>n+unitPrice(row)*row.qty,0);}
 // Use Rura's catalog tags where present. Model-based collections cover the remaining ranges.
 const sections = {
@@ -157,6 +160,12 @@ function product(){
   if(maatwerk.models[p.id]?.length){configureModel(p);return;}
   const accessory=p.cat==='zaagbladen';
   screen.innerHTML=crumbs(p.name,p.cat)+'<div class="productLayout"><figure class="productPhoto"><img src="'+p.img+'" alt="'+escapeText(p.name)+'"></figure><section><h1>'+escapeText(p.name)+'</h1><p class="price">'+money(p.price)+'</p>'+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button></form>':'<p>Voor dit model kunt u de uitvoering rechtstreeks met Rura bespreken.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura ↗</a>')+'</section></div>';
+  if(accessory){
+    const quantity=$('orderForm').elements.qty;
+    const showTierPrice=()=>screen.querySelector('.price').textContent=money(unitPrice({id:p.id,qty:quantity.valueAsNumber}))+' per stuk incl. btw';
+    quantity.oninput=showTierPrice;showTierPrice();
+    quantity.closest('label').insertAdjacentHTML('afterend','<p>Vanaf 10 stuks '+money(unitPrice({id:p.id,qty:10}))+' per stuk.</p>');
+  }
   if(accessory)$('orderForm').onsubmit=e=>{
     e.preventDefault();const rows=basket();rows.push({id:p.id,qty:Number(e.target.elements.qty.value)});
     if(writeCart(rows))location.href='winkelwagen.html';
