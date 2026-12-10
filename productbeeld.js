@@ -67,6 +67,47 @@ function productViewer(product,controls){
   const stack=document.createElement('div');stack.className='modelStack';
   drawing.querySelector('img').hidden=true;drawing.append(stack);
   let mode=arch?(query.has('bewerken')?'config':'exterior'):'photo';
+  stack.classList.add('galleryTrack');
+  stack.id='productImages';
+  stack.setAttribute('role','group');stack.setAttribute('aria-label','Productafbeeldingen');
+  stack.tabIndex=0;
+  const slides=views.map(([,title])=>{
+    const slide=document.createElement('div');slide.className='gallerySlide';slide.setAttribute('role','group');slide.setAttribute('aria-label',title);stack.append(slide);return slide;
+  });
+  const pager=document.createElement('div');pager.className='galleryPager';
+  pager.innerHTML='<button type="button" aria-controls="productImages" aria-label="Vorige afbeelding"></button><span aria-live="polite"></span><button type="button" aria-controls="productImages" aria-label="Volgende afbeelding"></button>';
+  tabs.before(pager);
+  const [previous,next]=pager.querySelectorAll('button');
+  let captions={};
+  function show(index,scroll=true){
+    mode=views[index][0];drawing.dataset.view=mode;
+    if(scroll)stack.scrollLeft=index*stack.clientWidth;
+    const active=tabs.children[index];
+    for(const [i,button] of Array.from(tabs.children).entries()){
+      button.setAttribute('aria-pressed',String(i===index));
+      slides[i].setAttribute('aria-hidden',String(i!==index));
+    }
+    const rect=active.getBoundingClientRect(),rail=tabs.getBoundingClientRect();
+    if(rect.left<rail.left)tabs.scrollLeft+=rect.left-rail.left-2;
+    else if(rect.right>rail.right)tabs.scrollLeft+=rect.right-rail.right+2;
+    previous.disabled=index===0;next.disabled=index===views.length-1;
+    pager.querySelector('span').textContent=(index+1)+' / '+views.length;
+    caption.textContent=captions[mode]||'';caption.hidden=!caption.textContent;
+  }
+  const current=()=>views.findIndex(([key])=>key===mode);
+  previous.onclick=()=>show(Math.max(0,current()-1));
+  next.onclick=()=>show(Math.min(views.length-1,current()+1));
+  stack.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    show(e.key==='Home'?0:e.key==='End'?views.length-1:Math.max(0,Math.min(views.length-1,current()+(e.key==='ArrowRight'?1:-1))));
+  };
+  stack.onscroll=()=>{
+    if(!stack.clientWidth)return;
+    const index=Math.max(0,Math.min(views.length-1,Math.round(stack.scrollLeft/stack.clientWidth)));
+    if(index!==current())show(index,false);
+  };
+  new ResizeObserver(()=>show(current())).observe(stack);
   function paint(){
     const door=controls.get('door_types')?.value;
     const donor=Object.hasOwn(doorPanels,door)?doorPanels[door]:product.id;
@@ -78,16 +119,18 @@ function productViewer(product,controls){
       }
       return configuredImage(product,controls,view,prefix);
     }
-    stack.innerHTML=render(mode,'main');drawing.dataset.view=mode;
-    for(const button of tabs.children){
-      const key=button.dataset.view;button.firstElementChild.innerHTML=render(key,'thumb-'+key);
-      button.setAttribute('aria-pressed',String(key===mode));
+    for(const [i,button] of Array.from(tabs.children).entries()){
+      const key=button.dataset.view;
+      slides[i].innerHTML=render(key,'slide-'+key);
+      button.firstElementChild.innerHTML=render(key,'thumb-'+key);
     }
-    const remarks={scene:'Sfeerbeeld · '+groups[product.cat],source:door?'Deurmodel '+door+' · Rura':'Modeldetail · '+product.name,section:[controls.get('type_of_glass')?.value,controls.get('spouwbreedte')?.value].filter(Boolean).join(' · ')};
-    const unknown=mode==='interior'?controls.get('prod_color_inside')?.value:[controls.get('prod_color_profile_exterior')?.value,controls.get('prod_color_moving_part_profile_exterior')?.value].join(' ');
-    caption.textContent=remarks[mode]||(/in overleg/i.test(unknown)?'De kleur op aanvraag wordt met u afgestemd.':'');caption.hidden=!caption.textContent;
+    captions={scene:'Sfeerbeeld · '+groups[product.cat],source:door?'Deurmodel '+door+' · Rura':'Modeldetail · '+product.name,section:[controls.get('type_of_glass')?.value,controls.get('spouwbreedte')?.value].filter(Boolean).join(' · ')};
+    const unknown='De kleur op aanvraag wordt met u afgestemd.';
+    if(/in overleg/i.test(controls.get('prod_color_inside')?.value||''))captions.interior=unknown;
+    if([controls.get('prod_color_profile_exterior'),controls.get('prod_color_moving_part_profile_exterior')].some(c=>/in overleg/i.test(c?.value)))for(const view of ['exterior','facade','config'])captions[view]=unknown;
+    show(current());
   }
-  tabs.onclick=event=>{const b=event.target.closest('button[data-view]');if(b){mode=b.dataset.view;paint();}};
+  tabs.onclick=event=>{const b=event.target.closest('button[data-view]');if(b)show(views.findIndex(([key])=>key===b.dataset.view));};
   return field=>{
     if(field&&field.name!=='qty'){
       if(!arch)mode='section';
