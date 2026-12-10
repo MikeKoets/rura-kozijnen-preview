@@ -316,3 +316,5 @@ body{background:var(--paper);color:var(--ink);font-family:Poppins,"Helvetica Neu
   #mobileCats .subToggle{width:48px;height:48px;font-size:20px}
   #mobileCats .categoryChildren{grid-column:1/-1;background:#f7f5ef}
 }
+
+.model.materialCard>img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;padding:0;mix-blend-mode:normal;background:#ebe8e3}

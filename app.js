@@ -135,7 +135,9 @@ function categoryPhoto(cat){
 }
 function architecture(p){return ['kozijnen','aluminium','deuren','schuifpuien'].includes(p.cat);}
 function hasStudio(p){return [487,1181,1845,1325,1177,3548,1331,1701].includes(p.id);}
+function hasMaterialImage(p){return p.cat==='glas'||p.id===1701||p.id===1719;}
 function productImage(p){
+  if(hasMaterialImage(p))return 'assets/materiaalstudio/'+p.id+'.webp';
   if(!architecture(p))return p.img;
   return 'assets/gevelmodellen/'+p.id+'.webp';
 }
@@ -165,7 +167,7 @@ function carrySize(url){
 function card(p){
   const [width,height]=modelLimits(p);
   const sizes=width&&height?'<p class="sizeRange">B '+width.min+'–'+width.max+' · H '+height.min+'–'+height.max+' mm</p>':'';
-  return '<a class="model '+(hasStudio(p)?'studioCard':architecture(p)?'renderCard':'')+'" href="'+carrySize(itemUrl(p.id))+'"><img loading="lazy" src="'+productImage(p)+'" alt=""><div><small>'+groups[p.cat]+'</small><h3>'+escapeText(p.name)+'</h3>'+sizes+'<span>Vanaf <b>'+money(p.price)+'</b></span><i aria-hidden="true">→</i></div></a>';
+  return '<a class="model '+(hasMaterialImage(p)?'materialCard':hasStudio(p)?'studioCard':architecture(p)?'renderCard':'')+'" href="'+carrySize(itemUrl(p.id))+'"><img loading="lazy" src="'+productImage(p)+'" alt=""><div><small>'+groups[p.cat]+'</small><h3>'+escapeText(p.name)+'</h3>'+sizes+'<span>Vanaf <b>'+money(p.price)+'</b></span><i aria-hidden="true">→</i></div></a>';
 }
 function assortment(){
   const cat=query.get('cat');

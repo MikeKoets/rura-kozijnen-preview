@@ -33,9 +33,12 @@ function productViewer(product, controls){
   const fig=document.querySelector('.productPhoto'), drawing=fig.querySelector('.drawing');
   const root='assets/productstudio/'+product.id+'-';
   const original=drawing.querySelector('img');
+  const materialImage=hasMaterialImage(product);
+  const studio=hasStudio(product);
+  const studioImage=materialImage?productImage(product):root+(studio?'studio.webp':'aanzicht.webp');
   const tabs=document.createElement('div');tabs.className='imageTabs';
   const modes=[['facade','In de gevel'],['config','Mijn uitvoering'],['plan','Tekening']];
-  modes.push(['photo',hasStudio(product)?'Studio-impressie':'Modelimpressie']);
+  modes.push(['photo',studio||materialImage?'Studio-impressie':'Modelimpressie']);
   tabs.innerHTML=modes.map(([key,title])=>'<button type="button" data-view="'+key+'">'+title+'</button>').join('');
   fig.append(tabs);
   const stack=document.createElement('div');stack.className='modelStack';
@@ -46,14 +49,14 @@ function productViewer(product, controls){
   fig.append(surfaces);
   const inside=controls.get('prod_color_inside')||controls.get('aluminum_product_interior_color');
   const outside=controls.get('prod_color_profile_exterior')||controls.get('aluminum_product_extirior_color');
-  let mode=query.has('bewerken')?'config':'facade', side='exterior';
+  let mode=query.has('bewerken')?'config':materialImage?'photo':'facade', side='exterior';
   function paint(){
     const label=(side==='interior'?inside:outside)?.value||'Wit glad';
     const color=profileColor(label);
     stack.innerHTML=modelAanzicht(product,controls,color||'#bebbb2',maskUrl);
     stack.hidden=mode!=='config';original.hidden=mode==='config';
     if(mode!=='config'){
-      original.src=mode==='facade'?productImage(product):mode==='photo'?root+(hasStudio(product)?'studio.webp':'aanzicht.webp'):product.img;
+      original.src=mode==='facade'?'assets/gevelmodellen/'+product.id+'.webp':mode==='photo'?studioImage:product.img;
       original.alt=mode==='facade'?'Gevelimpressie van '+product.name:mode==='photo'?'Productimpressie van '+product.name:'Technische tekening van '+product.name;
     }
     drawing.classList.toggle('studioPhoto',mode==='photo'||mode==='facade');
@@ -61,7 +64,7 @@ function productViewer(product, controls){
     for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.view===mode));
     for(const button of surfaces.children)button.setAttribute('aria-pressed',String(button.dataset.side===side));
     const w=controls.get('prod_external_width_in_mm')?.value,h=controls.get('prod_external_height_in_mm')?.value;
-    $('measures').textContent=mode==='facade'?'Gevelimpressie · voorbeeldafwerking':mode==='photo'?(hasStudio(product)?'AI-studio-impressie · standaarduitvoering':'Modelimpressie · standaarduitvoering'):mode==='plan'?'Originele modeltekening':(w&&h?w+' × '+h+' mm · ':'')+(color?label:'Kleur op aanvraag')+' · schematische impressie';
+    $('measures').textContent=mode==='facade'?'Gevelimpressie · voorbeeldafwerking':mode==='photo'?(studio||materialImage?'AI-studio-impressie · voorbeeldafwerking':'Modelimpressie · standaarduitvoering'):mode==='plan'?'Originele modeltekening':(w&&h?w+' × '+h+' mm · ':'')+(color?label:'Kleur op aanvraag')+' · schematische impressie';
   }
   tabs.onclick=e=>{if(e.target.dataset.view){mode=e.target.dataset.view;paint();}};
   surfaces.onclick=e=>{if(e.target.dataset.side){side=e.target.dataset.side;paint();}};
