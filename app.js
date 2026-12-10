@@ -23,9 +23,11 @@ function writeCart(rows){
   $('count').textContent=rows.reduce((n,row)=>n+row.qty,0);
 }
 function configText(row){
+  if(Array.isArray(row.choices))return row.choices.map(([label,value])=>escapeText(label)+' · '+escapeText(value)).join('<br>');
   return [row.width && row.height ? row.width+' × '+row.height+' mm':'',row.color,row.glass].filter(Boolean).map(escapeText).join(' · ');
 }
-function total(rows){return rows.reduce((n,row)=>n+byId(row.id).price*row.qty,0);}
+function unitPrice(row){return Number.isSafeInteger(row.unitCents) && row.unitCents>0 ? row.unitCents : byId(row.id).price;}
+function total(rows){return rows.reduce((n,row)=>n+unitPrice(row)*row.qty,0);}
 // Use Rura's catalog tags where present. Model-based collections cover the remaining ranges.
 const sections = {
   deuren: [
@@ -129,30 +131,28 @@ function product(){
   const p=byId(query.get('id'));
   if(!p){screen.innerHTML='<h1>Product niet gevonden</h1><a href="assortiment.html">Naar alle producten →</a>';return;}
   document.title=p.name+' | Rura Kozijnen';
-  const sized=p.cat!=='zaagbladen',profile=sized && p.cat!=='glas';
-  screen.innerHTML=crumbs(p.name,p.cat,sections[p.cat].find(entry=>belongs(p,entry)))+'<div class="productLayout"><div class="productGallery"><figure class="productPhoto"><img src="'+p.img+'" alt="'+escapeText(p.name)+'"><figcaption>Modelaanzicht · '+escapeText(p.name)+'</figcaption></figure><details class="galleryExtra"><summary>Sfeerbeeld van deze categorie</summary>'+categoryPhoto(p.cat)+'</details></div><section><small>'+groups[p.cat]+'</small><h1>'+escapeText(p.name)+'</h1><p class="price">Vanaf '+money(p.price)+'</p><form id="orderForm">'+(sized?'<fieldset><legend>Afmetingen</legend><div class="pair"><label>Breedte (mm)<input type="number" min="1" max="99999" name="width" placeholder="Breedte" required></label><label>Hoogte (mm)<input type="number" min="1" max="99999" name="height" placeholder="Hoogte" required></label></div></fieldset>':'')+(profile?'<div class="pair"><label>Profielkleur<select name="color"><option>Wit</option><option>Antraciet</option><option>Crème</option></select></label><label>Beglazing<select name="glass"><option>HR++ dubbelglas</option><option>HR+++ triple glas</option></select></label></div>':'')+'<label class="qty">Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button><p class="hint">De preview rekent met de basisprijs. Bekijk de definitieve prijs en beschikbare uitvoeringen bij Rura.</p><a class="textLink" href="'+escapeText(p.url)+'">Configureer en bestel bij Rura ↗</a></form></section></div><h2>Meer uit deze categorie</h2><div class="grid">'+products.filter(i=>i.cat===p.cat&&i.id!==p.id).slice(0,3).map(card).join('')+'</div>';
-  $('orderForm').onsubmit=e=>{
-    e.preventDefault();
-    const f=new FormData(e.target);
-    const row={id:p.id,width:f.get('width'),height:f.get('height'),color:f.get('color'),glass:f.get('glass'),qty:Number(f.get('qty'))};
-    const rows=basket();rows.push(row);
+  if(maatwerk.models[p.id]?.length){configureModel(p);return;}
+  const accessory=p.cat==='zaagbladen';
+  screen.innerHTML=crumbs(p.name,p.cat)+'<div class="productLayout"><figure class="productPhoto"><img src="'+p.img+'" alt="'+escapeText(p.name)+'"></figure><section><h1>'+escapeText(p.name)+'</h1><p class="price">'+money(p.price)+'</p>'+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button></form>':'<p>Voor dit model staan geen maatwerkopties op de Rura-productpagina.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura ↗</a>')+'</section></div>';
+  if(accessory)$('orderForm').onsubmit=e=>{
+    e.preventDefault();const rows=basket();rows.push({id:p.id,qty:Number(e.target.elements.qty.value)});
     writeCart(rows);location.href='winkelwagen.html';
   };
 }
 function empty(){return '<p>Uw winkelwagen is leeg.</p><a class="cta" href="assortiment.html">Bekijk het assortiment →</a>';}
 function summary(rows){
-  return '<aside class="summary"><h3>Besteloverzicht</h3><p>'+rows.reduce((n,r)=>n+r.qty,0)+' artikel(en)</p><div class="sum"><strong>Voorbeeldtotaal</strong><b>'+money(total(rows))+'</b></div><p class="hint">Op basis van catalogusprijzen. Maatwerktoeslagen en verzending zijn buiten dit voorbeeld gehouden.</p>';
+  return '<aside class="summary"><h3>Besteloverzicht</h3><p>'+rows.reduce((n,r)=>n+r.qty,0)+' artikel(en)</p><div class="sum"><strong>Voorbeeldtotaal</strong><b>'+money(total(rows))+'</b></div><p class="hint">Waar beschikbaar geldt de opgehaalde maatwerkprijs. Overige regels tonen de catalogusprijs. Exclusief eventuele verzendkosten.</p>';
 }
 function cart(){
   const rows=basket();
   screen.innerHTML=crumbs('Winkelwagen')+'<h1>Uw winkelwagen</h1>'+(rows.length?'<div class="checkoutLayout"><div>'+rows.map((row,i)=>{
     const p=byId(row.id);
-    return '<article class="cartLine"><img src="'+p.img+'" alt=""><div><a href="'+itemUrl(p.id)+'"><strong>'+escapeText(p.name)+'</strong></a><p>'+configText(row)+'</p><label>Aantal<input aria-label="Aantal '+escapeText(p.name)+'" data-qty="'+i+'" type="number" min="1" max="99" value="'+row.qty+'"></label><button data-remove="'+i+'">Verwijderen</button></div><b>'+money(row.qty*p.price)+'</b></article>';
+    return '<article class="cartLine"><img src="'+p.img+'" alt=""><div><a href="'+itemUrl(p.id)+'"><strong>'+escapeText(p.name)+'</strong></a><p>'+configText(row)+'</p>'+(row.line?'<a class="textLink" href="'+itemUrl(p.id)+'&bewerken='+encodeURIComponent(row.line)+'">Configuratie wijzigen</a>':'')+'<label>Aantal<input aria-label="Aantal '+escapeText(p.name)+'" data-qty="'+i+'" type="number" min="1" max="99" value="'+row.qty+'"></label><button data-remove="'+i+'">Verwijderen</button></div><b>'+money(row.qty*unitPrice(row))+'</b></article>';
   }).join('')+'<a class="textLink" href="assortiment.html">← Verder winkelen</a></div>'+summary(rows)+'<a class="cta" href="afrekenen.html">Naar afrekenen →</a></aside></div>':empty());
 }
 function checkout(){
   const rows=basket();
-  screen.innerHTML=crumbs('Afrekenen')+'<h1>Afrekenen</h1>'+(rows.length?'<div class="checkoutLayout"><form id="checkout"><h3>Voorbeeldbestelling</h3><p>Probeer de bestelroute met fictieve gegevens. Er wordt niets verzonden of afgeschreven.</p><label>Naam<input required value="Sam Voorbeeld" autocomplete="off"></label><label>E-mailadres<input type="email" required value="sam@example.com" autocomplete="off"></label><label>Straat en huisnummer<input required value="Voorbeeldstraat 1" autocomplete="off"></label><div class="pair"><label>Postcode<input required value="1234 AB"></label><label>Plaats<input required value="Voorbeeldstad"></label></div><button class="cta">Plaats testbestelling →</button></form>'+summary(rows)+rows.map(r=>'<p>'+r.qty+' × '+escapeText(byId(r.id).name)+'</p>').join('')+'</aside></div>':empty());
+  screen.innerHTML=crumbs('Afrekenen')+'<h1>Afrekenen</h1>'+(rows.length?'<div class="checkoutLayout"><form id="checkout"><h3>Voorbeeldbestelling</h3><p>Probeer de bestelroute met fictieve gegevens. Er wordt niets verzonden of afgeschreven.</p><label>Naam<input required value="Sam Voorbeeld" autocomplete="off"></label><label>E-mailadres<input type="email" required value="sam@example.com" autocomplete="off"></label><label>Straat en huisnummer<input required value="Voorbeeldstraat 1" autocomplete="off"></label><div class="pair"><label>Postcode<input required value="1234 AB"></label><label>Plaats<input required value="Voorbeeldstad"></label></div><button class="cta">Plaats testbestelling →</button></form>'+summary(rows)+rows.map(r=>'<p>'+r.qty+' × '+escapeText(byId(r.id).name)+'<br>'+configText(r)+'</p>').join('')+'</aside></div>':empty());
   if($('checkout'))$('checkout').onsubmit=e=>{
     e.preventDefault();const current=basket();
     if(JSON.stringify(current)!==JSON.stringify(rows)){location.href='winkelwagen.html';return;}

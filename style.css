@@ -120,3 +120,24 @@ legend{font-weight:bold}
 .galleryExtra summary{padding:12px 0;cursor:pointer;font-weight:600}
 .inspiration{margin:0 0 12px}.inspiration img{display:block;width:100%;max-height:390px;object-fit:cover;border-radius:6px}
 @media(max-width:720px){.collection img{aspect-ratio:1.85}.model>img{padding:12px}.productPhoto{padding:14px}.shop .collectionBanner h1{font-size:36px}}
+.configTitle h1{margin-bottom:20px}
+.configurator{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}
+.configurator .productGallery{position:sticky;top:15px}
+.configurator .productPhoto img{height:clamp(210px,25vw,335px)}
+.quote{background:#26332e;color:white;border-radius:6px;padding:13px 18px;margin-top:8px}
+.quote strong{font-size:23px}.quote p{font-size:13px}
+.progressHead{display:flex;align-items:center;gap:12px;color:#68604e;font-size:13px}
+.progressHead progress{width:95px;height:7px;accent-color:#927028}
+.configurator legend{font:normal 30px Georgia,serif;margin:12px 0}
+.configurator label{margin:13px 0}.configurator label[hidden],.stepButtons button[hidden]{display:none}
+.fieldHint{font-size:12px;color:#626a60;font-weight:400}
+.stepButtons{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px}
+.stepButtons>button:first-child{background:none;border:0;text-decoration:underline;padding:10px 0}
+.stepButtons .cta{margin-left:auto}
+#review{margin:0}#review div{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:7px 0;border-bottom:1px solid #ddd;font-size:14px}
+#review dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:720px){.configurator{grid-template-columns:minmax(0,1fr)}.configurator .productGallery{position:static}.configurator .productPhoto img{height:125px}.configurator .galleryExtra{display:block}.configurator select{max-width:100%;min-width:0}.configurator fieldset{min-width:0}.configurator .productPhoto{padding:10px}.configTitle h1{font-size:34px}}
+.configurator .drawing{height:clamp(220px,25vw,335px);display:grid;place-items:center;container-type:size}
+.configurator .drawing img{width:calc(min(100cqw,100cqh)*var(--ratio-width,1));height:calc(min(100cqw,100cqh)*var(--ratio-height,1));object-fit:fill;max-width:100%;max-height:100%}
+.stepButtons button:disabled{opacity:.55}
+@media(max-width:720px){.configurator .drawing{height:145px}}
