@@ -14,6 +14,23 @@ const cartKey = 'rura-winkelwagen-v1';
 function read(key,fallback){
   try{return JSON.parse(localStorage.getItem(key)) ?? fallback;}catch{return fallback;}
 }
+const customerButtons=document.querySelectorAll('[data-customer]');
+function setCustomerType(type){
+  const business=type==='zakelijk';
+  $('businessAccess').hidden=!business;
+  for(const button of customerButtons)button.setAttribute('aria-pressed',String(button.dataset.customer===(business?'zakelijk':'particulier')));
+}
+function restoreCustomerType(){
+  try{setCustomerType(sessionStorage.getItem('rura-klanttype'));}catch{setCustomerType('particulier');}
+}
+if(customerButtons.length){
+  restoreCustomerType();
+  for(const button of customerButtons)button.onclick=()=>{
+    setCustomerType(button.dataset.customer);
+    try{sessionStorage.setItem('rura-klanttype',button.dataset.customer);}catch{}
+  };
+  window.addEventListener('pageshow',event=>{if(event.persisted)restoreCustomerType();});
+}
 function basket(){
   const rows=read(cartKey,[]);
   return Array.isArray(rows)?rows.filter(row=>row && byId(row.id) && Number.isInteger(row.qty) && row.qty>0):[];
