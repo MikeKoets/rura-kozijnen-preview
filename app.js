@@ -58,3 +58,35 @@ $('query').oninput=search;
 $('query').onfocus=search;
 $('query').onkeydown=e=>{if(e.key==='Escape')$('results').hidden=true;if(e.key==='Enter'&&!$('results').hidden)$('results').querySelector('button')?.click();};
 count();
+
+const drawer = $('mobileMenu');
+const menuTrigger = $('openMenu');
+$('menuProducts').innerHTML = products.map((product, index) =>
+  '<button data-type="' + index + '"><img alt="" src="assets/' + product.image +
+  '.jpg">' + product.name + '<span aria-hidden="true">›</span></button>'
+).join('');
+
+function menuLevel(categories) {
+  $('menuHome').hidden = categories;
+  $('menuCategories').hidden = !categories;
+  $('menuHeading').textContent = categories ? 'Categorieën' : 'Menu';
+}
+menuTrigger.onclick = () => {
+  menuLevel(false);
+  $('results').hidden = true;
+  drawer.showModal();
+  menuTrigger.setAttribute('aria-expanded', 'true');
+};
+drawer.onclose = () => menuTrigger.setAttribute('aria-expanded', 'false');
+$('closeMenu').onclick = () => drawer.close();
+$('categories').onclick = () => { menuLevel(true); $('menuBack').focus(); };
+$('menuBack').onclick = () => { menuLevel(false); $('categories').focus(); };
+drawer.onclick = event => {
+  if (event.target.closest('a, [data-type]') ||
+      (event.target === drawer && event.clientX >= drawer.getBoundingClientRect().right)) {
+    drawer.close();
+  }
+};
+matchMedia('(max-width:720px)').addEventListener('change', event => {
+  if (!event.matches && drawer.open) drawer.close();
+});
