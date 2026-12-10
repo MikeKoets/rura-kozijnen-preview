@@ -508,3 +508,14 @@ html:has(.withPurchaseBar){scroll-padding-bottom:calc(80px + env(safe-area-inset
 .finishViews .viewImage{display:block;width:100%;aspect-ratio:1;background:radial-gradient(ellipse at 35% 38%,#fbfaf6,#e6e1d8)}
 .finishViews button>span:last-child{padding:0 2px;line-height:1.2}
 @media(max-width:350px){.productPhoto .finishViews{gap:4px;margin-inline:8px}}
+.productPhoto .finishViews{grid-template-columns:repeat(3,minmax(0,1fr))}
+.productPhoto .finishViews .galleryRaster,.configurator .drawing .modelStack .galleryRaster{display:block;position:static;width:100%;height:100%;max-height:none;object-fit:contain;mix-blend-mode:normal;background:#fff}
+.productPhoto .finishViews .galleryRaster.scene,.configurator .drawing .modelStack .galleryRaster.scene{object-fit:cover}
+.productPhoto .finishViews .viewImage{aspect-ratio:1.55}
+.productPhoto .finishViews .liveSvg{height:100%}
+.orderPreview{display:block;width:100%;aspect-ratio:1/1;align-self:start;background:#f3f0e9;border-radius:6px;overflow:hidden}
+.doorChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.doorChoices button{display:grid;justify-items:center;gap:4px;padding:8px 2px;background:#fff;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit;font-size:.8125rem}
+.doorChoices img{width:100%;height:64px;object-fit:contain}
+.doorChoices button[aria-pressed=true]{border-color:#344b3b;box-shadow:0 0 0 1px #344b3b}
+@media(max-width:350px){.doorChoices{grid-template-columns:repeat(3,minmax(0,1fr))}}

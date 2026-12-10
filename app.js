@@ -299,17 +299,26 @@ function summary(rows){
   return '<aside class="summary"><h3>Besteloverzicht</h3><p>'+items+(items===1?' artikel':' artikelen')+'</p><dl class="orderAmounts"><div><dt>Exclusief btw</dt><dd>'+money(net)+'</dd></div><div><dt>Btw (21%)</dt><dd>'+money(gross-net)+'</dd></div></dl><div class="sum"><strong>Totaal incl. btw</strong><b>'+money(gross)+'</b></div><p class="hint">Exclusief eventuele verzendkosten en montage. Dit is een testbestelling.</p>';
 
 }
+function cartImage(row,index){
+  const p=byId(row.id);
+  if(!row.values||!maatwerk.models[p.id]?.length)return '<img src="'+productImage(p)+'" alt="">';
+  const controls=new Map(maatwerk.models[p.id].map(i=>{
+    const f=maatwerk.fields[i];return [f.key,{value:String(row.values[f.key]||''),options:[{value:f.options?.[0]||''}]}];
+  }));
+  const image=architecture(p)?configuredImage(p,controls,'exterior','cart-'+index):glassSection(controls);
+  return '<span class="orderPreview">'+image+'</span>';
+}
 function cart(){
   const rows=basket();
   screen.innerHTML=crumbs('Winkelwagen')+'<h1>Uw winkelwagen</h1>'+(rows.length?'<div class="checkoutLayout"><div>'+rows.map((row,i)=>{
     const p=byId(row.id);
-    return '<article class="cartLine"><img src="'+productImage(p)+'" alt=""><div><a href="'+itemUrl(p.id)+'"><strong>'+escapeText(p.name)+'</strong></a>'+cartConfiguration(row)+(row.line?'<a class="textLink" href="'+itemUrl(p.id)+'&bewerken='+encodeURIComponent(row.line)+'">Configuratie wijzigen</a>':'')+'<label>Aantal<input aria-label="Aantal '+escapeText(p.name)+'" data-qty="'+i+'" type="number" required inputmode="numeric" min="1" max="99" value="'+row.qty+'"></label><button data-remove="'+i+'">Verwijderen</button></div><b>'+(unitPrice(row)===null?'Prijs op aanvraag':money(row.qty*unitPrice(row)))+'</b></article>';
+    return '<article class="cartLine">'+cartImage(row,i)+'<div><a href="'+itemUrl(p.id)+'"><strong>'+escapeText(p.name)+'</strong></a>'+cartConfiguration(row)+(row.line?'<a class="textLink" href="'+itemUrl(p.id)+'&bewerken='+encodeURIComponent(row.line)+'">Configuratie wijzigen</a>':'')+'<label>Aantal<input aria-label="Aantal '+escapeText(p.name)+'" data-qty="'+i+'" type="number" required inputmode="numeric" min="1" max="99" value="'+row.qty+'"></label><button data-remove="'+i+'">Verwijderen</button></div><b>'+(unitPrice(row)===null?'Prijs op aanvraag':money(row.qty*unitPrice(row)))+'</b></article>';
   }).join('')+'<a class="textLink" href="assortiment.html">Verder winkelen</a></div>'+summary(rows)+'<a class="cta" href="afrekenen.html">Naar afrekenen</a></aside></div>':empty());
 }
 function orderLines(rows){
-  return rows.map(row=>{
+  return rows.map((row,i)=>{
     const p=byId(row.id);
-    return '<article class="orderItem"><img src="'+productImage(p)+'" alt=""><div><h4>'+escapeText(p.name)+'</h4><p>'+row.qty+' × '+(unitPrice(row)===null?'prijs op aanvraag':money(unitPrice(row)))+'</p>'+cartConfiguration(row)+'</div></article>';
+    return '<article class="orderItem">'+cartImage(row,i)+'<div><h4>'+escapeText(p.name)+'</h4><p>'+row.qty+' × '+(unitPrice(row)===null?'prijs op aanvraag':money(unitPrice(row)))+'</p>'+cartConfiguration(row)+'</div></article>';
   }).join('');
 }
 function checkout(){

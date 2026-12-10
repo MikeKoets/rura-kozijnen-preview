@@ -42,17 +42,34 @@ function installSteps(product,form,fields,controls,choices,accept){
   for(const field of fields){
     const c=controls.get(field.key), row=c.closest('.originalRow');row.dataset.phase=stepOf(field.key);
     installFieldGuide(field,c,row,product);
+    if(field.key==='door_types'){
+      const models=document.createElement('div');models.className='doorChoices';
+      models.setAttribute('role','group');models.setAttribute('aria-label','Kies het deurmodel');
+      for(const option of c.options){
+        const id=Object.hasOwn(doorPanels,option.value)?doorPanels[option.value]:null;
+        if(!id)continue;
+        const b=document.createElement('button');b.type='button';b.dataset.model=option.value;
+        b.innerHTML='<img loading="lazy" src="assets/catalogus/'+id+'.webp" alt=""><span>'+escapeText(option.value)+'</span>';
+        b.onclick=()=>{c.value=option.value;c.dispatchEvent(new Event('input',{bubbles:true}));};
+        models.append(b);
+      }
+      const sync=()=>{for(const b of models.children)b.setAttribute('aria-pressed',String(b.dataset.model===c.value));};
+      c.addEventListener('input',sync);sync();row.append(models);
+    }
     if(stepOf(field.key)!==2 || !/color/.test(field.key) || !field.options)continue;
     const palette=document.createElement('div');palette.className='swatches';
     function paint(){
+      const samples={'antraciet-houtnerf': 'assets/origineel/cdc43fa21-rura-kleur-antraciet-houtnerf-300x300.jpg', 'zwart-glad': 'assets/origineel/a1669953c-rura-kleur-zwart-glad-300x300.jpg', 'wit-houtnerf': 'assets/origineel/5c40ca197-rura-kleur-wit-houtnerf-300x300.jpg', 'donkerblauw-houtnerf': 'assets/origineel/943f6329b-rura-kleur-donkerblauw-houtnerf-300x300.jpg', 'antraciet-glad': 'assets/origineel/c5dca0fe1-rura-kleur-antraciet-glad-300x300.jpg', 'donkergroen-houtnerf': 'assets/origineel/d365b6964-rura-kleur-donkergroen-houtnerf-300x300.jpg', 'creme-glad': 'assets/origineel/3c8673571-rura-kleur-creme-glad-300x300.jpg', 'wit-glad': 'assets/origineel/98c0f3e29-rura-kleur-wit-glad-300x300.jpg'};
+      const sample=value=>samples[value.toLowerCase().replace(/[()]/g,'').trim().replace(/ +/g,'-')];
       const selected=profileColor(c.value);
       palette.innerHTML='<span class="selectedColor" style="--swatch:'+(selected||'transparent')+'">'+escapeText(c.value)+'</span>';
+      if(sample(c.value))palette.firstElementChild.style.setProperty('--swatch','url("'+sample(c.value)+'") center/cover');
       const more=document.createElement('details');more.innerHTML='<summary>Alle kleurstalen</summary>';more.className='allColors';
       const paletteGrid=document.createElement('div');more.append(paletteGrid);
       const expanded=palette.dataset.expanded==='true';more.open=expanded;
       for(const [index,value] of field.options.entries()){
         const hue=profileColor(value);if(!hue)continue;
-        const b=document.createElement('button');b.type='button';b.title=value;b.setAttribute('aria-label',field.label+' · '+value);b.setAttribute('aria-pressed',String(c.value===value));b.style.setProperty('--swatch',hue);
+        const b=document.createElement('button');b.type='button';b.title=value;b.setAttribute('aria-label',field.label+' · '+value);b.setAttribute('aria-pressed',String(c.value===value));b.style.setProperty('--swatch',sample(value)?'url("'+sample(value)+'") center/cover':hue);
         b.onclick=()=>{c.value=value;c.dispatchEvent(new Event('input',{bubbles:true}));paint();};(index<10?palette:paletteGrid).append(b);
       }
       if(paletteGrid.children.length){
