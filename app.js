@@ -125,10 +125,10 @@ function categoryPhoto(cat){
   return '<figure class="inspiration"><img src="'+photoUrl(cat)+'" alt="'+photoDescriptions[cat]+'"><figcaption>Sfeerbeeld · '+groups[cat]+'</figcaption></figure>';
 }
 function architecture(p){return ['kozijnen','aluminium','deuren','schuifpuien'].includes(p.cat);}
-function hasStudio(p){return [487,1181,1845,1325].includes(p.id);}
+function hasStudio(p){return [487,1181,1845,1325,1177,3548,1331,1701].includes(p.id);}
 function productImage(p){
   if(!architecture(p))return p.img;
-  return 'assets/productstudio/'+p.id+(hasStudio(p)?'-studio.webp':'-model.webp');
+  return 'assets/productstudio/'+p.id+(hasStudio(p)?'-studio.webp':'-aanzicht.webp');
 }
 function card(p){
   return '<a class="model '+(hasStudio(p)?'studioCard':architecture(p)?'renderCard':'')+'" href="'+itemUrl(p.id)+'"><img loading="lazy" src="'+productImage(p)+'" alt=""><div><small>'+groups[p.cat]+'</small><h3>'+escapeText(p.name)+'</h3><span>Vanaf <b>'+money(p.price)+'</b></span><i aria-hidden="true">→</i></div></a>';

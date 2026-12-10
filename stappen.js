@@ -47,19 +47,33 @@ function installSteps(product,form,fields,controls,choices,accept){
   actions.innerHTML='<button type="button" class="backStep">Terug</button><button type="button" class="cta forwardStep"></button>';
   form.append(actions);const back=actions.firstElementChild,next=actions.lastElementChild;
   const submit=$('next');actions.append(submit);
-  let current=0;
+  let current=0,allFields=true;
+  const modeSwitch=document.createElement('div');modeSwitch.className='formModes';
+  modeSwitch.innerHTML='<button type="button">Alle opties</button><button type="button">Stap voor stap</button>';
+  box.prepend(modeSwitch);
+  function updateReview(){
+    review.innerHTML=choices().map(([k,v])=>'<div><dt>'+escapeText(k)+'</dt><dd>'+escapeText(v)+'</dd></div>').join('');
+  }
+  modeSwitch.firstElementChild.onclick=()=>{allFields=true;show(0,false);};
+  modeSwitch.lastElementChild.onclick=()=>{allFields=false;show(0,false);};
+  form.addEventListener('input',()=>{if(allFields)updateReview();});
+
   const rail=box.querySelector('.stepRail');
-  stages.forEach(({name},i)=>{const b=document.createElement('button');b.type='button';b.title=name;b.setAttribute('aria-label','Stap '+(i+1)+' · '+name);b.onclick=()=>{if(i<=current)show(i,true);};rail.append(b);});
+  stages.forEach(({name},i)=>{const b=document.createElement('button');b.type='button';b.title=name;b.textContent=name;b.setAttribute('aria-label','Stap '+(i+1)+' · '+name);b.onclick=()=>{if(i<=current)show(i,true);};rail.append(b);});
   function show(index,focus){
-    current=index;const phase=stages[index].i,last=phase===5;
-    for(const row of form.querySelectorAll('[data-phase]'))row.classList.toggle('otherStep',Number(row.dataset.phase)!==phase);
-    model.hidden=phase!==0;review.hidden=!last;
-    if(last)review.innerHTML=choices().map(([k,v])=>'<div><dt>'+escapeText(k)+'</dt><dd>'+escapeText(v)+'</dd></div>').join('');
+    current=index;const phase=stages[index].i,last=allFields||phase===5;
+    modeSwitch.firstElementChild.setAttribute('aria-pressed',String(allFields));
+    modeSwitch.lastElementChild.setAttribute('aria-pressed',String(!allFields));
+    box.classList.toggle('allFields',allFields);
+    
+    for(const row of form.querySelectorAll('[data-phase]'))row.classList.toggle('otherStep',!allFields && Number(row.dataset.phase)!==phase);
+    model.hidden=!allFields && phase!==0;review.hidden=!last;
+    if(last)updateReview();
     panel.querySelector('.quantityControls').hidden=!last;form.querySelector('.montage').hidden=!last;
-    back.hidden=!index;next.hidden=last;submit.hidden=!last;
+    back.hidden=allFields||!index;next.hidden=last;submit.hidden=!last;
     if(!last)next.textContent='Verder naar '+stages[index+1].name.toLowerCase()+' →';
     box.querySelector('.stepMeta').textContent='Stap '+(index+1)+' van '+stages.length;
-    box.querySelector('h2').textContent=stages[index].name;
+    box.querySelector('h2').textContent=allFields?'Stel uw uitvoering samen':stages[index].name;
     [...rail.children].forEach((b,i)=>{b.disabled=i>index;b.classList.toggle('passed',i<=index);if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
     error.textContent='';
     if(focus){box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true});box.scrollIntoView({block:'start'});}
@@ -74,6 +88,6 @@ function installSteps(product,form,fields,controls,choices,accept){
   }
   form.addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');error.textContent='';});
   back.onclick=()=>show(current-1,true);next.onclick=()=>{if(validate(false))show(current+1,true);};
-  form.onsubmit=e=>{e.preventDefault();if(current<stages.length-1){next.click();return;}if(validate(true))accept(error);};
+  form.onsubmit=e=>{e.preventDefault();if(!allFields && current<stages.length-1){next.click();return;}if(validate(true))accept(error);};
   show(0,false);
 }
