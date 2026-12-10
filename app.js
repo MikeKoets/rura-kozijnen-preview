@@ -18,9 +18,19 @@ function basket(){
   const rows=read(cartKey,[]);
   return Array.isArray(rows)?rows.filter(row=>row && byId(row.id) && Number.isInteger(row.qty) && row.qty>0):[];
 }
+function storeData(key,value){
+  try{localStorage.setItem(key,JSON.stringify(value));return true;}
+  catch{
+    let notice=document.getElementById('storageNotice');
+    if(!notice){notice=document.createElement('p');notice.id='storageNotice';notice.setAttribute('role','alert');document.querySelector('main').prepend(notice);}
+    notice.textContent='Uw browser kan de bestelling niet bewaren. Sta lokale opslag toe en probeer opnieuw.';
+    notice.scrollIntoView({block:'center'});return false;
+  }
+}
 function writeCart(rows){
-  localStorage.setItem(cartKey,JSON.stringify(rows));
+  if(!storeData(cartKey,rows))return false;
   $('count').textContent=rows.reduce((n,row)=>n+row.qty,0);
+  return true;
 }
 function configText(row){
   if(Array.isArray(row.choices))return row.choices.map(([label,value])=>escapeText(label)+' · '+escapeText(value)).join('<br>');
@@ -142,7 +152,7 @@ function product(){
   screen.innerHTML=crumbs(p.name,p.cat)+'<div class="productLayout"><figure class="productPhoto"><img src="'+p.img+'" alt="'+escapeText(p.name)+'"></figure><section><h1>'+escapeText(p.name)+'</h1><p class="price">'+money(p.price)+'</p>'+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button></form>':'<p>Voor dit model staan geen maatwerkopties op de Rura-productpagina.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura ↗</a>')+'</section></div>';
   if(accessory)$('orderForm').onsubmit=e=>{
     e.preventDefault();const rows=basket();rows.push({id:p.id,qty:Number(e.target.elements.qty.value)});
-    writeCart(rows);location.href='winkelwagen.html';
+    if(writeCart(rows))location.href='winkelwagen.html';
   };
 }
 function empty(){return '<p>Uw winkelwagen is leeg.</p><a class="cta" href="assortiment.html">Bekijk het assortiment →</a>';}
@@ -162,8 +172,8 @@ function checkout(){
   if($('checkout'))$('checkout').onsubmit=e=>{
     e.preventDefault();const current=basket();
     if(JSON.stringify(current)!==JSON.stringify(rows)){location.href='winkelwagen.html';return;}
-    localStorage.setItem('rura-testorder',JSON.stringify({number:'R-'+Date.now().toString(36).toUpperCase(),rows}));
-    writeCart([]);location.replace('bevestiging.html');
+    if(!storeData('rura-testorder',{number:'R-'+Date.now().toString(36).toUpperCase(),rows}))return;
+    if(writeCart([]))location.replace('bevestiging.html');
   };
 }
 function receipt(){

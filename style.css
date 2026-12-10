@@ -239,3 +239,10 @@ legend{font-weight:bold}
 .orderStrip{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;box-shadow:0 -2px 8px #0001;display:flex;align-items:center;justify-content:center;gap:40px;padding:8px 4%;font-size:14px}
 .orderStrip[hidden]{display:none}.orderStrip strong{display:block}.orderStrip button{border:0;border-radius:4px;background:#dda92b;padding:12px 20px;font-weight:650}
 @media(min-width:721px){.orderStrip{display:none}}
+.otherStep,[hidden].wizardActions,[hidden].modelChoice,.wizardActions [hidden],.orderBottom [hidden],#orderForm #next[hidden],.choiceReview[hidden]{display:none!important}
+.stepTop{scroll-margin-top:125px}.stepMeta{font-weight:600;color:#766846;font-size:13px}.stepRail{display:flex;gap:4px;margin:6px 0 16px}.stepRail button{min-width:0;flex:1;padding:8px 0;border:none;background:transparent}.stepRail button:after{content:"";display:block;height:4px;border-radius:4px;background:#dcdcd5}.stepRail .passed:after{background:#9e8245}
+.shop .stepTop h2{margin:0 0 16px;font-size:36px}.wizardActions{display:flex;align-items:center;gap:16px;margin-top:16px}.wizardActions .cta,.wizardActions #next{width:auto;margin-left:auto}.backStep{border:none;background:none;text-decoration:underline;padding:12px}
+.choiceReview>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 0;border-bottom:1px solid #e8e5de;font-size:14px}.choiceReview dd{margin:0;font-weight:600}
+.swatches{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:0 0 18px}.swatches button{border:1px solid #7778;background:var(--swatch);border-radius:50%;width:26px;height:26px}.swatches button[aria-pressed=true]{outline:2px solid #61563b;outline-offset:1px}.selectedColor{flex-basis:100%;font-size:13px}.selectedColor:before{content:"";margin-right:8px;display:inline-block;width:12px;height:12px;border:1px solid #aaa;border-radius:50%;background:var(--swatch)}
+.inputError:not(:empty),#storageNotice{background:#fcf1e7;color:#823c20;padding:12px;border-radius:4px}
+.configurator .drawing .modelStack{width:100%;height:100%;filter:none}.liveSvg{display:block;width:100%;height:100%;font-family:Arial,sans-serif}

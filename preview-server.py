@@ -1,4 +1,5 @@
 """Serveer de winkelpreview op de Mac met Rura's publieke maatwerkprijs."""
+import html
 import json
 import re
 from decimal import Decimal
@@ -55,7 +56,12 @@ class Preview(SimpleHTTPRequestHandler):
                 raise ValueError()
         except (OSError, KeyError, ValueError, ArithmeticError):
             return self.send_error(502)
-        body=json.dumps({"cents":cents}).encode()
+        description = html.unescape(re.sub(r"<[^>]+>", " ", quote.get("woo_price", "")))
+        lead = re.search(r"Verwachte levertijd\s*([^.<]+)", description, re.I)
+        discount = re.search(r"(\d+(?:[,.]\d+)?)%\s*korting", description, re.I)
+        body=json.dumps({"cents": cents, "exCents": int((Decimal(cents)/Decimal("1.21")).quantize(Decimal("1"))),
+                         "discount": discount[1] if discount else "",
+                         "lead": lead[1].strip() if lead else ""}).encode()
         self.send_response(200)
         self.send_header("Content-Type","application/json")
         self.send_header("Cache-Control","no-store")

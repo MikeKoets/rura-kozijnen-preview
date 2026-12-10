@@ -40,9 +40,6 @@ function productViewer(product, controls){
   fig.append(tabs);
   const stack=document.createElement('div');stack.className='modelStack';
   const maskUrl=kind=>location.protocol==='file:'?'data:image/webp;base64,'+lokaleMaskers[product.id+'-'+kind]:root+kind+'.webp';
-  stack.style.setProperty('--coat-mask','url("'+maskUrl('mask')+'")');
-  stack.style.setProperty('--pane-mask','url("'+maskUrl('pane')+'")');
-  stack.innerHTML='<i class="modelCoat"></i><img alt="" src="'+root+'light.webp"><i class="modelPane"></i>';
   drawing.append(stack);
   const surfaces=document.createElement('div');surfaces.className='imageTabs surfaces';
   surfaces.innerHTML='<button type="button" data-side="exterior">Kleur buiten</button><button type="button" data-side="interior">Kleur binnen</button>';
@@ -53,11 +50,7 @@ function productViewer(product, controls){
   function paint(){
     const label=(side==='interior'?inside:outside)?.value||'Wit glad';
     const color=profileColor(label);
-    stack.style.setProperty('--coat',color||'#bebbb2');
-    stack.classList.toggle('grain',label.toLowerCase().includes('houtnerf'));
-    const glass=controls.get('type_of_glass')?.value.toLowerCase()||'';
-    stack.style.setProperty('--pane-opacity',glass.includes('mat')?'.78':glass.includes('geen glas')?'1':'0');
-    stack.style.setProperty('--pane-color',glass.includes('geen glas')?'#e1ded6':'#e0e7e5');
+    stack.innerHTML=modelAanzicht(product,controls,color||'#bebbb2',maskUrl);
     stack.hidden=mode!=='config';original.hidden=mode==='config';
     if(mode!=='config'){
       original.src=mode==='photo'?root+'studio.webp':product.img;

@@ -1,0 +1,74 @@
+const stepNames=['Model','Afmetingen','Afwerking','Opties','Glas','Overzicht'];
+function stepOf(key){
+  if(['prod_profile_types','door_types'].includes(key))return 0;
+  if(/external_|verdeling|draairichting|positie_van|product_scale|hoogte_bovenlicht|hart_stijl/.test(key))return 1;
+  if(key!=='ventilation_grille_ral_color' && /color|type_lak/.test(key))return 2;
+  if(/type_of_glass|spouwbreedte/.test(key))return 4;
+  return 3;
+}
+function installSteps(product,form,fields,controls,choices,accept){
+  const panel=form.querySelector('.orderBottom');
+  const box=document.createElement('div');box.className='stepTop';
+  box.innerHTML='<div class="stepMeta"></div><div class="stepRail" aria-label="Configuratiestappen"></div><h2></h2>';
+  form.prepend(box);
+  const model=document.createElement('div');model.className='modelChoice';
+  model.innerHTML='<label>Productfamilie<select></select></label><label>Model<select></select></label>';
+  box.after(model);
+  const [family,modelSelect]=model.querySelectorAll('select');
+  family.innerHTML=Object.entries(groups).filter(([id])=>id!=='zaagbladen').map(([id,title])=>'<option value="'+id+'">'+title+'</option>').join('');
+  family.value=product.cat;
+  function showModels(){modelSelect.innerHTML=products.filter(p=>p.cat===family.value && maatwerk.models[p.id]?.length).map(p=>'<option value="'+p.id+'">'+escapeText(p.name)+'</option>').join('');}
+  showModels();modelSelect.value=product.id;
+  family.onchange=()=>{showModels();location.href=itemUrl(modelSelect.value);};modelSelect.onchange=()=>location.href=itemUrl(modelSelect.value);
+  for(const field of fields){
+    const c=controls.get(field.key), row=c.closest('.originalRow');row.dataset.phase=stepOf(field.key);
+    if(stepOf(field.key)!==2 || !/color/.test(field.key) || !field.options)continue;
+    const palette=document.createElement('div');palette.className='swatches';
+    function paint(){
+      const selected=profileColor(c.value);
+      palette.innerHTML='<span class="selectedColor" style="--swatch:'+(selected||'transparent')+'">'+escapeText(c.value)+'</span>';
+      for(const value of field.options.slice(0,10)){
+        const hue=profileColor(value);if(!hue)continue;
+        const b=document.createElement('button');b.type='button';b.title=value;b.setAttribute('aria-label',field.label+' · '+value);b.setAttribute('aria-pressed',String(c.value===value));b.style.setProperty('--swatch',hue);
+        b.onclick=()=>{c.value=value;c.dispatchEvent(new Event('input',{bubbles:true}));paint();};palette.append(b);
+      }
+    }
+    row.append(palette);c.addEventListener('input',paint);paint();
+  }
+  const stages=stepNames.map((name,i)=>({name,i})).filter(s=>s.i===0||s.i===5||fields.some(f=>stepOf(f.key)===s.i));
+  const review=document.createElement('dl');review.className='choiceReview';panel.before(review);
+  const error=document.createElement('p');error.className='inputError';error.setAttribute('role','alert');panel.before(error);
+  const actions=document.createElement('div');actions.className='wizardActions';
+  actions.innerHTML='<button type="button" class="backStep">Terug</button><button type="button" class="cta forwardStep"></button>';
+  form.append(actions);const back=actions.firstElementChild,next=actions.lastElementChild;
+  const submit=$('next');actions.append(submit);
+  let current=0;
+  const rail=box.querySelector('.stepRail');
+  stages.forEach(({name},i)=>{const b=document.createElement('button');b.type='button';b.title=name;b.setAttribute('aria-label','Stap '+(i+1)+' · '+name);b.onclick=()=>{if(i<=current)show(i,true);};rail.append(b);});
+  function show(index,focus){
+    current=index;const phase=stages[index].i,last=phase===5;
+    for(const row of form.querySelectorAll('[data-phase]'))row.classList.toggle('otherStep',Number(row.dataset.phase)!==phase);
+    model.hidden=phase!==0;review.hidden=!last;
+    if(last)review.innerHTML=choices().map(([k,v])=>'<div><dt>'+escapeText(k)+'</dt><dd>'+escapeText(v)+'</dd></div>').join('');
+    panel.querySelector('.quantityControls').hidden=!last;form.querySelector('.montage').hidden=!last;
+    back.hidden=!index;next.hidden=last;submit.hidden=!last;
+    if(!last)next.textContent='Verder naar '+stages[index+1].name.toLowerCase()+' →';
+    box.querySelector('.stepMeta').textContent='Stap '+(index+1)+' van '+stages.length;
+    box.querySelector('h2').textContent=stages[index].name;
+    [...rail.children].forEach((b,i)=>{b.disabled=i>index;b.classList.toggle('passed',i<=index);if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+    error.textContent='';
+    if(focus){box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true});box.scrollIntoView({block:'start'});}
+  }
+  function validate(all){
+    const bad=[...controls.values(),form.elements.qty].find(c=>!c.disabled && !c.validity.valid && (all || Number(c.closest('[data-phase]')?.dataset.phase)===stages[current].i));
+    if(!bad)return true;
+    const i=stages.findIndex(s=>s.i===Number(bad.closest('[data-phase]')?.dataset.phase));if(all&&i>=0)show(i,false);
+    const f=fields.find(f=>f.key===bad.name);
+    const message=bad.validity.customError?bad.validationMessage:bad.validity.valueMissing?'Vul dit veld in.':f?.min && f?.max?'Kies een maat tussen '+f.min+' en '+f.max+' mm.':'Vul een geldig aantal in.';
+    error.textContent=(f?.label||'Aantal')+' · '+message;bad.focus();bad.setAttribute('aria-invalid','true');return false;
+  }
+  form.addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');error.textContent='';});
+  back.onclick=()=>show(current-1,true);next.onclick=()=>{if(validate(false))show(current+1,true);};
+  form.onsubmit=e=>{e.preventDefault();if(current<stages.length-1){next.click();return;}if(validate(true))accept(error);};
+  show(0,false);
+}
