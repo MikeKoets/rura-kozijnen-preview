@@ -128,7 +128,7 @@ function architecture(p){return ['kozijnen','aluminium','deuren','schuifpuien'].
 function hasStudio(p){return [487,1181,1845,1325,1177,3548,1331,1701].includes(p.id);}
 function productImage(p){
   if(!architecture(p))return p.img;
-  return 'assets/productstudio/'+p.id+(hasStudio(p)?'-studio.webp':'-aanzicht.webp');
+  return 'assets/gevelmodellen/'+p.id+'.webp';
 }
 const dimensionKeys=['prod_external_width_in_mm','prod_external_height_in_mm'];
 function measurement(param){
@@ -189,7 +189,7 @@ function product(){
   document.title=p.name+' | Rura Kozijnen';
   if(maatwerk.models[p.id]?.length){configureModel(p);return;}
   const accessory=p.cat==='zaagbladen';
-  screen.innerHTML=crumbs(p.name,p.cat)+'<div class="productLayout"><figure class="productPhoto"><img src="'+p.img+'" alt="'+escapeText(p.name)+'"></figure><section><h1>'+escapeText(p.name)+'</h1><p class="price">'+money(p.price)+'</p>'+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button></form>':'<p>Voor dit model kunt u de uitvoering rechtstreeks met Rura bespreken.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura ↗</a>')+'</section></div>';
+  screen.innerHTML=crumbs(p.name,p.cat)+'<div class="productLayout"><figure class="productPhoto"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></figure><section><h1>'+escapeText(p.name)+'</h1><p class="price">'+money(p.price)+'</p>'+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button></form>':'<p>Voor dit model kunt u de uitvoering rechtstreeks met Rura bespreken.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura ↗</a>')+'</section></div>';
   if(accessory){
     const quantity=$('orderForm').elements.qty;
     const showTierPrice=()=>screen.querySelector('.price').textContent=money(unitPrice({id:p.id,qty:quantity.valueAsNumber}))+' per stuk incl. btw';
