@@ -27,11 +27,16 @@ function installSteps(product,form,fields,controls,choices,accept){
     function paint(){
       const selected=profileColor(c.value);
       palette.innerHTML='<span class="selectedColor" style="--swatch:'+(selected||'transparent')+'">'+escapeText(c.value)+'</span>';
-      for(const value of field.options.slice(0,10)){
+      const more=document.createElement('details');more.innerHTML='<summary>Alle kleurstalen</summary>';more.className='allColors';
+      const paletteGrid=document.createElement('div');more.append(paletteGrid);
+      const expanded=palette.dataset.expanded==='true';more.open=expanded;
+      more.ontoggle=()=>{palette.dataset.expanded=String(more.open);};
+      for(const [index,value] of field.options.entries()){
         const hue=profileColor(value);if(!hue)continue;
         const b=document.createElement('button');b.type='button';b.title=value;b.setAttribute('aria-label',field.label+' · '+value);b.setAttribute('aria-pressed',String(c.value===value));b.style.setProperty('--swatch',hue);
-        b.onclick=()=>{c.value=value;c.dispatchEvent(new Event('input',{bubbles:true}));paint();};palette.append(b);
+        b.onclick=()=>{c.value=value;c.dispatchEvent(new Event('input',{bubbles:true}));paint();};(index<10?palette:paletteGrid).append(b);
       }
+      if(paletteGrid.children.length)palette.append(more);
     }
     row.append(palette);c.addEventListener('input',paint);paint();
   }

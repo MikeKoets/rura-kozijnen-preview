@@ -97,8 +97,9 @@ function configureModel(p){
         const response=await fetch('/prijs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:p.id,values})});
         if(!response.ok)throw Error();
         const result=await response.json();if(version!==quoteVersion)return;
+        if(!Number.isSafeInteger(result.cents)||result.cents<=0)throw Error('Geen prijs ontvangen');
         unitCents=result.cents;$('quotePrice').textContent=money(unitCents)+' incl. btw';$('quoteInfo').textContent=money(result.exCents)+' excl. btw per stuk'+(result.discount?' · '+result.discount+'% korting verwerkt':'')+(result.lead?' · Verwachte levering '+result.lead:'');
-      }catch{if(version===quoteVersion)$('quoteInfo').textContent='Maatwerkprijs tijdelijk niet beschikbaar. Probeer de prijs opnieuw op te halen.';}
+      }catch{if(version===quoteVersion){$('quotePrice').textContent='Prijs niet beschikbaar';$('quoteInfo').textContent='Rura kan deze combinatie nu niet prijzen. Pas een keuze aan of bel 010 303 00 05.';}}
       finally{if(version===quoteVersion){quotePending=false;$('next').disabled=false;if(submitWhenReady){submitWhenReady=false;if(unitCents!==null)form.requestSubmit();}}}
     },350);
   }

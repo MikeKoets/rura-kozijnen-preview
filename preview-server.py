@@ -5,6 +5,7 @@ import re
 from decimal import Decimal
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import urlopen
 
@@ -55,13 +56,17 @@ class Preview(SimpleHTTPRequestHandler):
             if cents <= 0:
                 raise ValueError()
         except (OSError, KeyError, ValueError, ArithmeticError):
-            return self.send_error(502)
+            return self.send_quote({"unavailable": True})
         description = html.unescape(re.sub(r"<[^>]+>", " ", quote.get("woo_price", "")))
         lead = re.search(r"Verwachte levertijd\s*([^.<]+)", description, re.I)
         discount = re.search(r"(\d+(?:[,.]\d+)?)%\s*korting", description, re.I)
-        body=json.dumps({"cents": cents, "exCents": int((Decimal(cents)/Decimal("1.21")).quantize(Decimal("1"))),
+        result=({"cents": cents, "exCents": int((Decimal(cents)/Decimal("1.21")).quantize(Decimal("1"))),
                          "discount": discount[1] if discount else "",
-                         "lead": lead[1].strip() if lead else ""}).encode()
+                         "lead": lead[1].strip() if lead else ""})
+        self.send_quote(result)
+
+    def send_quote(self, result):
+        body=json.dumps(result).encode()
         self.send_response(200)
         self.send_header("Content-Type","application/json")
         self.send_header("Cache-Control","no-store")

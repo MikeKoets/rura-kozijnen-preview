@@ -36,6 +36,13 @@ function configText(row){
   if(Array.isArray(row.choices))return row.choices.map(([label,value])=>escapeText(label)+' · '+escapeText(value)).join('<br>');
   return [row.width && row.height ? row.width+' × '+row.height+' mm':'',row.color,row.glass].filter(Boolean).map(escapeText).join(' · ');
 }
+function cartConfiguration(row){
+  if(!row.choices || !row.values)return '<p>'+configText(row)+'</p>';
+  const v=row.values;
+  const size=v.prod_external_width_in_mm && v.prod_external_height_in_mm ? v.prod_external_width_in_mm+' × '+v.prod_external_height_in_mm+' mm' : '';
+  const colors=[v.prod_color_inside||v.aluminum_product_interior_color,v.prod_color_profile_exterior||v.aluminum_product_extirior_color].filter(Boolean).join(' / ');
+  return '<p>'+[size,colors].filter(Boolean).map(escapeText).join('<br>')+'</p><details class="cartSpecs"><summary>Volledige uitvoering</summary><p>'+configText(row)+'</p></details>';
+}
 function unitPrice(row){return Number.isSafeInteger(row.unitCents) && row.unitCents>0 ? row.unitCents : byId(row.id).price;}
 function total(rows){return rows.reduce((n,row)=>n+unitPrice(row)*row.qty,0);}
 // Use Rura's catalog tags where present. Model-based collections cover the remaining ranges.
@@ -163,7 +170,7 @@ function cart(){
   const rows=basket();
   screen.innerHTML=crumbs('Winkelwagen')+'<h1>Uw winkelwagen</h1>'+(rows.length?'<div class="checkoutLayout"><div>'+rows.map((row,i)=>{
     const p=byId(row.id);
-    return '<article class="cartLine"><img src="'+p.img+'" alt=""><div><a href="'+itemUrl(p.id)+'"><strong>'+escapeText(p.name)+'</strong></a><p>'+configText(row)+'</p>'+(row.line?'<a class="textLink" href="'+itemUrl(p.id)+'&bewerken='+encodeURIComponent(row.line)+'">Configuratie wijzigen</a>':'')+'<label>Aantal<input aria-label="Aantal '+escapeText(p.name)+'" data-qty="'+i+'" type="number" min="1" max="99" value="'+row.qty+'"></label><button data-remove="'+i+'">Verwijderen</button></div><b>'+money(row.qty*unitPrice(row))+'</b></article>';
+    return '<article class="cartLine"><img src="'+productImage(p)+'" alt=""><div><a href="'+itemUrl(p.id)+'"><strong>'+escapeText(p.name)+'</strong></a>'+cartConfiguration(row)+(row.line?'<a class="textLink" href="'+itemUrl(p.id)+'&bewerken='+encodeURIComponent(row.line)+'">Configuratie wijzigen</a>':'')+'<label>Aantal<input aria-label="Aantal '+escapeText(p.name)+'" data-qty="'+i+'" type="number" min="1" max="99" value="'+row.qty+'"></label><button data-remove="'+i+'">Verwijderen</button></div><b>'+money(row.qty*unitPrice(row))+'</b></article>';
   }).join('')+'<a class="textLink" href="assortiment.html">← Verder winkelen</a></div>'+summary(rows)+'<a class="cta" href="afrekenen.html">Naar afrekenen →</a></aside></div>':empty());
 }
 function checkout(){
