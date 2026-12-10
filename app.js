@@ -184,3 +184,15 @@ if(page==='afrekenen')checkout();
 if(page==='bevestiging')receipt();
 if(page==='advies')screen.innerHTML=crumbs('Advies & contact')+'<h1>Advies & contact</h1><div class="summary"><h3>Hulp bij uw maatwerk?</h3><p>Houd de breedte, hoogte en het gewenste model bij de hand. Bespreek de uitvoering en de montagematen met Rura voordat u bestelt.</p><a class="cta" href="tel:0103030005">Bel 010 303 00 05 ↗</a></div>';
 window.addEventListener('pageshow',event=>{if(event.persisted){if(page==='winkelwagen')cart();if(page==='afrekenen')checkout();$('count').textContent=basket().reduce((n,r)=>n+r.qty,0);}});
+
+const footerFrame=document.querySelector('.ruraFooter');
+if(footerFrame){
+  window.addEventListener('message',e=>{
+    if(e.source!==footerFrame.contentWindow)return;
+    const h=e.data?.ruraFooterHeight;
+    if(Number.isFinite(h)&&h>0)footerFrame.style.height=h+'px';
+  });
+  const measureFooter=()=>footerFrame.contentWindow.postMessage('measureFooter','*');
+  footerFrame.addEventListener('load',measureFooter);
+  measureFooter();
+}

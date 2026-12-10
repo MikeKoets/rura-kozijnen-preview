@@ -156,3 +156,86 @@ legend{font-weight:bold}
 .productPhoto .drawing [hidden],.productPhoto .surfaces[hidden]{display:none}
 .configurator .studioPhoto>img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal}
 @media(max-width:720px){.configurator .drawing:has(.modelStack){height:190px}}
+.ruraFooter{display:block;width:100%;height:440px;border:0}
+#orderForm.originalConfig{background:white;border:0;padding:16px;border-radius:0;color:#333}
+.originalConfig .info-msg{margin:0 0 18px;font-size:15px;font-weight:600}
+.originalRow .form-row{display:flex;align-items:center;gap:6px;margin:0 0 17px}
+.originalRow .form-row label{flex:1;display:block;margin:0;font-size:15px;line-height:1.35;font-weight:600}
+.originalRow .woocommerce-input-wrapper,.originalRow .form-row>select,.originalRow .form-row>input{width:50%;min-width:0}
+.originalRow input,.originalRow select{width:100%;padding:8px 10px;background:white;color:#222;border:1px solid #999;font-size:15px;border-radius:4px}
+.originalRow .required{color:#a63625}.originalRow .optional{font-size:.86em;font-weight:400}
+.originalConfig .fieldInfo{border:none;background:#737373;color:white;border-radius:50%;font:bold 12px Georgia;width:18px;height:18px;flex:none;padding:0}
+.fieldHelp,.ruraLimits{background:#f6f6f5;padding:12px 16px;margin:0 0 15px;font-size:14px}
+.fieldHelp{max-height:24em;overflow:auto}.fieldHelp h2{font-size:23px;margin:0 0 8px}.fieldHelp p{margin:0 0 8px}.fieldHelp img{max-width:100%;height:auto}.fieldHelp td{padding:5px}.fieldHelp table{width:100%}
+.orderBottom,.quantityControls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.quantityControls button,.quantityControls input{width:38px;height:36px;border:1px solid #777;background:white;border-radius:3px;text-align:center;padding:0}
+.quantityControls input{border:0}.orderBottom strong{font-size:20px}
+#quoteInfo,.montage{font-size:13px;margin:10px 0}.montage a{text-decoration:underline}
+.originalConfig #next{width:100%;justify-content:center;background:#dda92b;color:#222}
+@media(max-width:720px){#orderForm.originalConfig{padding:10px 0}.originalRow .form-row label{font-size:14px}.originalRow select{font-size:16px}.ruraFooter{height:950px}}
+
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 400;
+  src: url(assets/origineel/poppins-pxigyp8kv8jhgfvrjjluchta.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 600;
+  src: url(assets/origineel/poppins-pxidyp8kv8jhgfvrjjlmr19vf9eo.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: italic;
+  font-weight: 700;
+  src: url(assets/origineel/poppins-pxidyp8kv8jhgfvrjjlmy15vf9eo.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  src: url(assets/origineel/poppins-pxieyp8kv8jhgfvrjjfecg.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  src: url(assets/origineel/poppins-pxibyp8kv8jhgfvrlej6z1xlfq.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 700;
+  src: url(assets/origineel/poppins-pxibyp8kv8jhgfvrlcz7z1xlfq.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+#orderForm.originalConfig{font-family:Poppins,Arial,sans-serif;padding:20px 15px;box-shadow:0 6px 12px -2px #32325d40,0 3px 7px -3px #0005}
+.originalConfig .form-row select{font-family:inherit}
+#orderForm.originalConfig{font-family:-apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-size:16px;line-height:24px;font-weight:400;text-align:start;background-color:rgba(0, 0, 0, 0);color:rgb(51, 51, 51);border:0px none rgb(51, 51, 51);border-radius:0px;padding:20px 15px;box-shadow:rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px}
+.originalConfig .info-msg{font-family:-apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-size:16px;line-height:24px;font-weight:500;text-align:center;background-color:rgb(221, 169, 43);color:rgb(255, 255, 255);border:1px solid rgb(221, 169, 43);border-radius:3px;padding:0px;box-shadow:none}
+#orderForm.originalConfig .form-row label{font-family:-apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-size:15px;line-height:21px;font-weight:600;text-align:start;background-color:rgba(0, 0, 0, 0);color:rgb(51, 51, 51);border:0px none rgb(51, 51, 51);border-radius:0px;padding:0px 6px 0px 0px;box-shadow:none}
+.originalConfig .fieldInfo{font-family:-apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-size:15px;line-height:21px;font-weight:600;text-align:start;background-color:rgba(0, 0, 0, 0);color:rgb(51, 51, 51);border:0px none rgb(51, 51, 51);border-radius:0px;padding:0px;box-shadow:none}
+.originalConfig input.input-text{font-family:Poppins;font-size:16px;line-height:19px;font-weight:400;text-align:start;background-color:rgb(255, 255, 255);color:rgb(0, 0, 0);border:1px solid rgba(32, 7, 7, 0.8);border-radius:4px;padding:8px;box-shadow:none}
+.originalConfig .form-row select{font-family:Poppins;font-size:16px;line-height:19px;font-weight:400;text-align:start;background-color:rgba(0, 0, 0, 0);color:rgb(0, 0, 0);border:1px solid rgba(32, 7, 7, 0.8);border-radius:4px;padding:8px 48px 8px 8px;box-shadow:none}
+.originalConfig #next{font-family:Poppins;font-size:16px;line-height:16px;font-weight:500;text-align:center;background-color:rgb(221, 169, 43);color:rgb(255, 255, 255);border:1px solid rgb(221, 169, 43);border-radius:4px;padding:15px 30px;box-shadow:none}
+.originalConfig .montage{font-family:-apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-size:16px;line-height:24px;font-weight:500;text-align:start;background-color:rgba(0, 0, 0, 0);color:rgb(0, 0, 0);border:0px none rgb(0, 0, 0);border-radius:5px;padding:0px;box-shadow:none}
+@media(max-width:720px){
+#orderForm.originalConfig{font-family:-apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-size:16px;line-height:24px;font-weight:400;text-align:start;background-color:rgba(0, 0, 0, 0);color:rgb(51, 51, 51);border:0px none rgb(51, 51, 51);border-radius:0px;padding:20px 16px;box-shadow:rgba(50, 50, 93, 0.25) 0px 6px 12px -2px, rgba(0, 0, 0, 0.3) 0px 3px 7px -3px}
+.originalConfig .info-msg{font-family:-apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-size:16px;line-height:24px;font-weight:500;text-align:center;background-color:rgb(221, 169, 43);color:rgb(255, 255, 255);border:1px solid rgb(221, 169, 43);border-radius:3px;padding:0px;box-shadow:none}
+#orderForm.originalConfig .form-row label{font-family:-apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-size:14px;line-height:21px;font-weight:600;text-align:start;background-color:rgba(0, 0, 0, 0);color:rgb(51, 51, 51);border:0px none rgb(51, 51, 51);border-radius:0px;padding:0px 6px 0px 0px;box-shadow:none}
+.originalConfig .fieldInfo{font-family:-apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-size:15px;line-height:21px;font-weight:600;text-align:start;background-color:rgba(0, 0, 0, 0);color:rgb(51, 51, 51);border:0px none rgb(51, 51, 51);border-radius:0px;padding:0px;box-shadow:none}
+.originalConfig input.input-text{font-family:Poppins;font-size:16px;line-height:19px;font-weight:400;text-align:start;background-color:rgb(255, 255, 255);color:rgb(0, 0, 0);border:1px solid rgba(32, 7, 7, 0.8);border-radius:4px;padding:8px;box-shadow:none}
+.originalConfig .form-row select{font-family:Poppins;font-size:16px;line-height:19px;font-weight:400;text-align:start;background-color:rgba(0, 0, 0, 0);color:rgb(0, 0, 0);border:1px solid rgba(32, 7, 7, 0.8);border-radius:4px;padding:8px 48px 8px 8px;box-shadow:none}
+.originalConfig #next{font-family:Poppins;font-size:16px;line-height:16px;font-weight:500;text-align:center;background-color:rgb(221, 169, 43);color:rgb(255, 255, 255);border:1px solid rgb(221, 169, 43);border-radius:4px;padding:15px 30px;box-shadow:none}
+.originalConfig .montage{font-family:-apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-size:16px;line-height:24px;font-weight:500;text-align:start;background-color:rgba(0, 0, 0, 0);color:rgb(0, 0, 0);border:0px none rgb(0, 0, 0);border-radius:5px;padding:0px;box-shadow:none}
+}
+.orderStrip{position:fixed;z-index:5;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;box-shadow:0 -2px 8px #0001;display:flex;align-items:center;justify-content:center;gap:40px;padding:8px 4%;font-size:14px}
+.orderStrip[hidden]{display:none}.orderStrip strong{display:block}.orderStrip button{border:0;border-radius:4px;background:#dda92b;padding:12px 20px;font-weight:650}
+@media(min-width:721px){.orderStrip{display:none}}
