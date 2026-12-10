@@ -357,3 +357,8 @@ body{background:var(--paper);color:var(--ink);font-family:Poppins,"Helvetica Neu
   .stepRail button,.imageTabs button,.formModes button,.wishList button,.wishResults button,.reviewGroup button{min-height:44px}
   .originalConfig .wizardActions{gap:8px}
 }
+
+.configurator .drawing.squarePackshot{width:100%;height:auto;aspect-ratio:1;container-type:normal}
+.configurator .drawing.squarePackshot>img{display:block;width:100%;height:100%;object-fit:cover}
+
+.model .cardPrice{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:4px}

@@ -60,6 +60,7 @@ function productViewer(product, controls){
       original.alt=mode==='facade'?'Gevelimpressie van '+product.name:mode==='photo'?'Productimpressie van '+product.name:'Technische tekening van '+product.name;
     }
     drawing.classList.toggle('studioPhoto',mode==='photo'||mode==='facade');
+    drawing.classList.toggle('squarePackshot',mode==='photo'&&materialImage);
     surfaces.hidden=mode!=='config'||!inside||!outside;
     for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.view===mode));
     for(const button of surfaces.children)button.setAttribute('aria-pressed',String(button.dataset.side===side));
