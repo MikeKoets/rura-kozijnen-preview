@@ -6,6 +6,8 @@
 
 Open de lokale winkel op de Mac met **Start maatwerkpreview.command**. Kies **Kunststof kozijnen → Draaikiepkozijnen → Draaikiep-vast kozijn**.
 
+De productpagina opent met **Alle opties**. Kies **Stap voor stap** om de begeleide route te presenteren.
+
 De gecontroleerde uitvoering is 1850 × 1200 mm met een draaikiepdeel van 600 mm, de tweede draairichting, Antraciet (Glad) aan de binnenkant, Wit glad aan de buitenkant, mat dubbelglas en voorboren. Op het controlemoment gaf Rura € 782,39 inclusief btw per stuk, € 646,60 exclusief btw, 5% korting en 4–6 weken levertijd.
 
 ## Prijs en beschikbaarheid
