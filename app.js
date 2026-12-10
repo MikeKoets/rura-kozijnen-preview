@@ -158,7 +158,7 @@ function fitsModel(p,width,height){
 function finderForm(home=false){
   const family=home?'<label>Product<select name="cat">'+Object.entries(groups).filter(([id])=>id!=='zaagbladen').map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('')+'</select></label>':'';
   const keep=home?'':['cat','sub','sort','q'].filter(k=>query.get(k)).map(k=>'<input type="hidden" name="'+k+'" value="'+escapeText(query.get(k))+'">').join('');
-  return '<form class="sizeFinder" action="assortiment.html">'+family+keep+['breedte','hoogte'].map(k=>'<label>'+k[0].toUpperCase()+k.slice(1)+' (mm)<input type="number" inputmode="numeric" step="1" min="1" max="99999" name="'+k+'" value="'+(measurement(k)||'')+'" placeholder="Bijv. '+(k==='breedte'?'1200':'1000')+'"></label>').join('')+'<button class="cta" type="submit">Toon modellen</button></form>';
+  return '<form class="sizeFinder" action="assortiment.html'+(home?'':'#modellen')+'">'+family+keep+['breedte','hoogte'].map(k=>'<label>'+k[0].toUpperCase()+k.slice(1)+' (mm)<input type="number" inputmode="numeric" step="1" min="1" max="99999" name="'+k+'" value="'+(measurement(k)||'')+'" placeholder="Bijv. '+(k==='breedte'?'1200':'1000')+'"></label>').join('')+'<button class="cta" type="submit">Toon modellen</button></form>';
 }
 function carrySize(url){
   const params=new URLSearchParams();
@@ -228,16 +228,27 @@ function assortment(){
   const sizeFilter=measurement('breedte')||measurement('hoogte');
   const reset=new URLSearchParams(query);
   reset.delete('breedte');reset.delete('hoogte');
-  const resetLink='<a class="textLink" href="assortiment.html?'+escapeText(reset.toString())+'">Wis de maatfilter</a>';
+  const dimensions=['breedte','hoogte'].filter(key=>measurement(key)).map(key=>key+' '+measurement(key)+' mm');
+  const resetUrl='assortiment.html?'+escapeText(reset.toString())+'#modellen';
+  const resetLink=sizeFilter?'<a class="appliedSize" href="'+resetUrl+'" aria-label="Wis maatfilter, '+dimensions.join(', ')+'">'+dimensions.join(' · ')+'<span aria-hidden="true">×</span></a>':'';
+  const filter=current==='zaagbladen'?'':'<button type="button" class="filterTrigger" id="toggleSize" aria-controls="sizeOptions" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Filter op maat</button>';
+  const sort='<label class="catalogSort"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h12M4 18h7"/></svg><select id="sort" aria-label="Sorteer producten"><option value="">Sorteren</option><option value="laag">Laagste prijs</option><option value="hoog">Hoogste prijs</option></select></label>';
+  const panel=filter?'<div class="catalogFilterPanel" id="sizeOptions" hidden><p>Vul de buitenwerkse breedte, hoogte of beide in.</p>'+finderForm()+'</div>':'';
+  const toolbar='<div class="catalogTools" id="modellen"><div class="catalogControls">'+filter+sort+'</div>'+panel+resetLink+'<div class="catalogCount"><strong>'+matches.length+(matches.length===1?' product':' producten')+'</strong><span>Vanafprijzen incl. btw</span></div></div>';
   const subcategories=current?sectionLinks(current,true):'';
   const shelves=subcategories?'<section class="categoryCarousel" aria-label="Subcategorieën"><h2>Kies uw type</h2><div class="shelfControls" hidden><button type="button" aria-label="Vorige subcategorie" aria-controls="subcategories">Vorige</button><button type="button" aria-label="Volgende subcategorie" aria-controls="subcategories">Volgende</button></div><div class="shelves" id="subcategories">'+subcategories+'</div></section>':'';
   const heading=current ? '<div class="collectionBanner"><img src="'+photoUrl(current)+'" alt=""><h1>'+escapeText(title)+'</h1></div>' : '<h1>'+escapeText(title)+'</h1>';
-  screen.innerHTML=crumbs(section?.[1]||groups[current]||'Assortiment',section?current:null)+heading+(current?'':'<div class="chips"><a href="assortiment.html">Alles</a>'+categoryLinks+'</div>')+shelves+(current==='zaagbladen'?'':'<details class="sizePanel"'+(measurement('breedte')||measurement('hoogte')?' open':'')+'><summary>Filter op buitenwerkse maat</summary>'+finderForm()+(sizeFilter?resetLink:'')+'</details>')+'<div class="listingHead"><b>'+matches.length+(matches.length===1?' product':' producten')+'<small>Vanafprijzen incl. btw</small></b><label>Sorteer op<select id="sort"><option value="">Standaard</option><option value="laag">Prijs oplopend</option><option value="hoog">Prijs aflopend</option></select></label></div><div class="grid">'+matches.map(card).join('')+'</div>'+(!matches.length?'<div class="emptyResults"><h2>Geen passend model gevonden</h2><p>'+(sizeFilter?'Controleer de maten of verwijder de maatfilter om meer modellen te zien.':'Probeer een kortere zoekterm, zoals ‘kozijn’ of ‘schuifpui’.')+'</p><a class="textLink" href="'+(sizeFilter?'assortiment.html?'+escapeText(reset.toString()):'assortiment.html')+'">'+(sizeFilter?'Toon modellen zonder maatfilter':'Bekijk alle producten')+'</a></div>':'');
+  screen.innerHTML=crumbs(section?.[1]||groups[current]||'Assortiment',section?current:null)+heading+(current?'':'<div class="chips"><a href="assortiment.html">Alles</a>'+categoryLinks+'</div>')+shelves+toolbar+'<div class="grid">'+matches.map(card).join('')+'</div>'+(!matches.length?'<div class="emptyResults"><h2>Geen passend model gevonden</h2><p>'+(sizeFilter?'Controleer de maten of verwijder de maatfilter om meer modellen te zien.':'Probeer een kortere zoekterm, zoals ‘kozijn’ of ‘schuifpui’.')+'</p><a class="textLink" href="'+(sizeFilter?resetUrl:'assortiment.html')+'">'+(sizeFilter?'Toon modellen zonder maatfilter':'Bekijk alle producten')+'</a></div>':'');
   if(section)screen.querySelector('.shelves a[href="'+sectionUrl(current,section)+'"]')?.setAttribute('aria-current','page');
   for(const a of screen.querySelectorAll('.chips a,.shelves a'))if(!a.href.includes('cat=zaagbladen'))a.href=carrySize(a.getAttribute('href'));
   if(subcategories)setupCategoryCarousel($('subcategories'));
+  if(filter)$('toggleSize').onclick=()=>{
+    const options=$('sizeOptions');
+    options.hidden=!options.hidden;
+    $('toggleSize').setAttribute('aria-expanded',String(!options.hidden));
+  };
   $('sort').value=query.get('sort')||'';
-  $('sort').onchange=()=>{query.set('sort',$('sort').value);location.search=query;};
+  $('sort').onchange=()=>{query.set('sort',$('sort').value);location.href='assortiment.html?'+query+'#modellen';};
 }
 function installPurchaseBar(product,action){
   const bar=document.createElement('aside');
