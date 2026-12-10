@@ -6,7 +6,7 @@
 
 Open de lokale winkel op de Mac met **Start maatwerkpreview.command**. Klik op **Vind uw model**, vul bij kunststof kozijnen 1850 mm breedte en 1200 mm hoogte in en klik op **Toon modellen**. Kies vervolgens **Draaikiepkozijnen → Draaikiep-vast kozijn**. De maten staan al ingevuld op de productpagina.
 
-De productpagina opent met **Alle opties**. Kies **Stap voor stap** om de begeleide route te presenteren.
+De productpagina opent met **Stap voor stap** bij de maten. Kies bij Glas **Welk glas past bij mijn wensen? → Minder inkijk** om de matte uitvoeringen van dit model te vergelijken. Via **Wijzig** in het overzicht past u een keuze aan. **Alle opties** toont het volledige formulier.
 
 De gecontroleerde uitvoering is 1850 × 1200 mm met een draaikiepdeel van 600 mm, de tweede draairichting, Antraciet (Glad) aan de binnenkant, Wit glad aan de buitenkant, mat dubbelglas en voorboren. Op het controlemoment gaf Rura € 782,39 inclusief btw per stuk, € 646,60 exclusief btw, 5% korting en 4–6 weken levertijd.
 

@@ -22,6 +22,7 @@ function installSteps(product,form,fields,controls,choices,accept){
   family.onchange=()=>{showModels();location.href=itemUrl(modelSelect.value);};modelSelect.onchange=()=>location.href=itemUrl(modelSelect.value);
   for(const field of fields){
     const c=controls.get(field.key), row=c.closest('.originalRow');row.dataset.phase=stepOf(field.key);
+    installFieldGuide(field,c,row,product);
     if(stepOf(field.key)!==2 || !/color/.test(field.key) || !field.options)continue;
     const palette=document.createElement('div');palette.className='swatches';
     function paint(){
@@ -30,32 +31,66 @@ function installSteps(product,form,fields,controls,choices,accept){
       const more=document.createElement('details');more.innerHTML='<summary>Alle kleurstalen</summary>';more.className='allColors';
       const paletteGrid=document.createElement('div');more.append(paletteGrid);
       const expanded=palette.dataset.expanded==='true';more.open=expanded;
-      more.ontoggle=()=>{palette.dataset.expanded=String(more.open);};
       for(const [index,value] of field.options.entries()){
         const hue=profileColor(value);if(!hue)continue;
         const b=document.createElement('button');b.type='button';b.title=value;b.setAttribute('aria-label',field.label+' · '+value);b.setAttribute('aria-pressed',String(c.value===value));b.style.setProperty('--swatch',hue);
         b.onclick=()=>{c.value=value;c.dispatchEvent(new Event('input',{bubbles:true}));paint();};(index<10?palette:paletteGrid).append(b);
       }
-      if(paletteGrid.children.length)palette.append(more);
+      if(paletteGrid.children.length){
+        const search=document.createElement('input');search.type='search';search.placeholder='Zoek op kleurnaam of RAL-code';
+        search.setAttribute('aria-label','Zoek kleur voor '+field.label);
+        const status=document.createElement('small');status.setAttribute('role','status');
+        search.oninput=event=>{
+          event.stopPropagation();
+          const term=search.value.toLowerCase().trim();
+          let count=0;
+          for(const chip of palette.querySelectorAll('button')){
+            chip.hidden=!chip.title.toLowerCase().includes(term);
+            if(!chip.hidden)count++;
+          }
+          status.textContent=term?count+' kleurstalen gevonden':'';
+        };
+        search.onkeydown=event=>{if(event.key==='Enter')event.preventDefault();};
+        more.ontoggle=()=>{
+          palette.dataset.expanded=String(more.open);
+          if(!more.open){search.value='';search.dispatchEvent(new Event('input'));}
+        };
+        more.insertBefore(search,paletteGrid);more.append(status);palette.append(more);
+      }
     }
     row.append(palette);c.addEventListener('input',paint);paint();
   }
-  const stages=stepNames.map((name,i)=>({name,i})).filter(s=>s.i===0||s.i===5||fields.some(f=>stepOf(f.key)===s.i));
+  const stages=[1,0,2,4,3,5].map(i=>({name:stepNames[i],i})).filter(s=>s.i===5||fields.some(f=>stepOf(f.key)===s.i));
   const review=document.createElement('dl');review.className='choiceReview';panel.before(review);
   const error=document.createElement('p');error.className='inputError';error.setAttribute('role','alert');panel.before(error);
   const actions=document.createElement('div');actions.className='wizardActions';
   actions.innerHTML='<button type="button" class="backStep">Terug</button><button type="button" class="cta forwardStep"></button>';
   form.append(actions);const back=actions.firstElementChild,next=actions.lastElementChild;
   const submit=$('next');actions.append(submit);
-  let current=0,allFields=true;
+  let current=0,allFields=false,editingReview=false;
   const modeSwitch=document.createElement('div');modeSwitch.className='formModes';
   modeSwitch.innerHTML='<button type="button">Alle opties</button><button type="button">Stap voor stap</button>';
   box.prepend(modeSwitch);
   function updateReview(){
-    review.innerHTML=choices().map(([k,v])=>'<div><dt>'+escapeText(k)+'</dt><dd>'+escapeText(v)+'</dd></div>').join('');
+    const values=choices();
+    review.replaceChildren();
+    for(const [index,stage] of stages.entries()){
+      const labels=new Set(fields.filter(f=>stepOf(f.key)===stage.i).map(f=>f.label));
+      const rows=values.filter(([label])=>labels.has(label));
+      if(!rows.length)continue;
+      const group=document.createElement('div');group.className='reviewGroup';
+      group.innerHTML='<dt>'+stage.name+'</dt><dd><button type="button" aria-label="Wijzig '+stage.name.toLowerCase()+'">Wijzig</button></dd>';
+      group.querySelector('button').onclick=()=>{allFields=false;editingReview=true;show(index,true);};
+      review.append(group);
+      for(const [key,value] of rows){
+        const row=document.createElement('div');
+        row.innerHTML='<dt>'+escapeText(key)+'</dt><dd>'+escapeText(value)+'</dd>';
+        review.append(row);
+      }
+    }
   }
-  modeSwitch.firstElementChild.onclick=()=>{allFields=true;show(0,false);};
-  modeSwitch.lastElementChild.onclick=()=>{allFields=false;show(0,false);};
+  modeSwitch.firstElementChild.onclick=()=>{editingReview=false;allFields=true;show(0,false);};
+  modeSwitch.lastElementChild.onclick=()=>{editingReview=false;allFields=false;show(0,false);};
   form.addEventListener('input',()=>{if(allFields)updateReview();});
 
   const rail=box.querySelector('.stepRail');
@@ -71,9 +106,9 @@ function installSteps(product,form,fields,controls,choices,accept){
     if(last)updateReview();
     panel.querySelector('.quantityControls').hidden=!last;form.querySelector('.montage').hidden=!last;
     back.hidden=allFields||!index;next.hidden=last;submit.hidden=!last;
-    if(!last)next.textContent='Verder naar '+stages[index+1].name.toLowerCase()+' →';
+    if(!last)next.textContent=editingReview?'Terug naar overzicht →':'Verder naar '+stages[index+1].name.toLowerCase()+' →';
     box.querySelector('.stepMeta').textContent='Stap '+(index+1)+' van '+stages.length;
-    box.querySelector('h2').textContent=allFields?'Stel uw uitvoering samen':stages[index].name;
+    box.querySelector('h2').textContent=allFields?'Stel uw uitvoering samen':['Welk model en profiel wilt u?','Welke maten heeft u nodig?','Welke afwerking past bij uw woning?','Welke extra’s heeft u nodig?','Welk glas wilt u?','Klopt uw samenstelling?'][phase];
     [...rail.children].forEach((b,i)=>{b.disabled=i>index;b.classList.toggle('passed',i<=index);if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
     error.textContent='';
     if(focus){box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true});box.scrollIntoView({block:'start'});}
@@ -87,7 +122,7 @@ function installSteps(product,form,fields,controls,choices,accept){
     error.textContent=(f?.label||'Aantal')+' · '+message;bad.focus();bad.setAttribute('aria-invalid','true');return false;
   }
   form.addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');error.textContent='';});
-  back.onclick=()=>show(current-1,true);next.onclick=()=>{if(validate(false))show(current+1,true);};
+  back.onclick=()=>show(current-1,true);next.onclick=()=>{if(!validate(false))return;const target=editingReview?stages.length-1:current+1;editingReview=false;show(target,true);};
   form.onsubmit=e=>{e.preventDefault();if(!allFields && current<stages.length-1){next.click();return;}if(validate(true))accept(error);};
   show(0,false);
 }

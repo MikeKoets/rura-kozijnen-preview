@@ -318,3 +318,16 @@ body{background:var(--paper);color:var(--ink);font-family:Poppins,"Helvetica Neu
 }
 
 .model.materialCard>img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;padding:0;mix-blend-mode:normal;background:#ebe8e3}
+
+.originalRow .fieldGuide,.originalRow .glassHelp{grid-column:1/-1}
+.fieldGuide{margin:4px 0 8px;color:#545b55;font-size:14px;line-height:1.55}
+.glassHelp{margin:8px 0;padding:12px 16px;border:1px solid #dcd7ca;border-radius:8px;background:#faf8f3}
+.glassHelp summary{cursor:pointer;font-weight:600}
+.wishList,.wishResults{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wishResults:empty{display:none}
+.glassHelp button,.reviewGroup button{border:1px solid #c9c4b8;border-radius:6px;background:white;padding:8px 12px;color:#26332c;text-align:left}
+.wishList button[aria-pressed=true]{background:#26332c;color:white}
+.wishResults button{width:100%}
+.choiceReview .reviewGroup{align-items:center;margin-top:16px;border-bottom:1px solid #c7beab;font-weight:700}
+.reviewGroup dd{text-align:right}
+.allColors input[type=search]{margin-top:8px}.swatches button[hidden]{display:none}
