@@ -358,8 +358,6 @@ body{background:var(--paper);color:var(--ink);font-family:Poppins,"Helvetica Neu
   .originalConfig .wizardActions{gap:8px}
 }
 
-.configurator .drawing.squarePackshot{width:100%;height:auto;aspect-ratio:1;container-type:normal}
-.configurator .drawing.squarePackshot>img{display:block;width:100%;height:100%;object-fit:cover}
 
 .model .cardPrice{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:4px}
 .listingHead b small{margin-top:3px;font-size:12px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--muted)}
@@ -384,3 +382,43 @@ body{background:var(--paper);color:var(--ink);font-family:Poppins,"Helvetica Neu
 .cardMeasures{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;margin:0 0 16px;font-size:12px;line-height:1.45;color:var(--muted)}
 .cardMeasures dd{margin:0;font-variant-numeric:tabular-nums}
 @media(max-width:359px){.cardMeasures{grid-template-columns:1fr;gap:0}.cardMeasures dd+dt{margin-top:3px}}
+
+.collection{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line)}
+.collection img{aspect-ratio:1.5}
+.collection div{position:static;display:flex;justify-content:space-between;align-items:center;gap:8px;flex:1;background:white;color:var(--ink);padding:14px 18px;font-size:16px;line-height:1.3}
+.collection span{color:#715831}
+.collection:hover img{transform:none}
+.guideChoices img,.cartLine img,.shelves img{display:block;aspect-ratio:1;object-fit:contain}
+.guideChoices img{height:auto}
+.cartLine img{height:auto}
+.shelves img{width:44px;height:44px;flex-shrink:0;border-radius:4px}
+.model:not(.materialCard)>img{display:block;height:auto;aspect-ratio:1;object-fit:contain;background:white;padding:8%;mix-blend-mode:normal}
+.configurator .productPhoto{padding:0 0 12px;overflow:hidden;background:#fff}
+.configurator .productPhoto .drawing{width:100%;height:auto;aspect-ratio:1;container-type:inline-size;border-radius:0}
+.configurator .productPhoto .drawing>img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal}
+.configurator .drawing[data-view=plan]{padding:4%;background:white}
+.configurator .productPhoto figcaption{padding:10px 12px 0}
+.productPhoto .galleryViews{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 12px 0}
+.productPhoto .galleryViews button{display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;padding:5px 2px;background:#fff;color:var(--ink);border:1px solid #d5d4cb;border-radius:6px}
+.productPhoto .galleryViews button[aria-pressed=true]{border:2px solid #334738;padding:4px 1px}
+.productPhoto .galleryViews img{width:48px;height:40px;max-width:100%;object-fit:contain;mix-blend-mode:normal}
+.galleryViews span{font-size:clamp(10px,2.7vw,12px);line-height:1.3}
+.productPhoto .surfaces{margin-inline:12px}
+@media(max-width:720px){
+  .guideChoices>a{grid-template-columns:minmax(88px,33%) minmax(0,1fr);align-items:center}
+  .guideChoices img{height:auto;width:100%}
+  .shelves a img{width:32px;height:32px;object-fit:contain}
+  .collection div{padding:12px;font-size:15px}
+}
+.collectionBanner{display:grid;grid-template-columns:minmax(0,1fr) min(40%,420px);align-items:stretch;background:#eae5d9;border:1px solid var(--line)}
+.collectionBanner:after{display:none}
+.collectionBanner img{grid-area:1/2;width:100%;height:100%;min-height:0;aspect-ratio:1.55;object-fit:cover}
+.shop .collectionBanner h1{grid-area:1/1;position:static;align-self:center;max-width:none;padding:clamp(16px,3vw,44px);color:var(--ink);font-size:clamp(27px,4vw,62px);overflow-wrap:anywhere;line-height:1.06}
+@media(max-width:720px){.shop .collectionBanner h1{padding:16px;font-size:clamp(24px,6vw,36px)}}
+@media(max-width:720px){
+  .shop .shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .shelves a{display:grid;grid-template-columns:32px 1fr;grid-template-areas:"thumb count" "label label";align-content:start;gap:6px;padding:8px 10px}
+  .shelves a img{grid-area:thumb}
+  .shelves a span{grid-area:label;line-height:1.3;overflow-wrap:anywhere}
+  .shelves a b{grid-area:count;align-self:start}
+}

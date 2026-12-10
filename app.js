@@ -135,7 +135,6 @@ function categoryPhoto(cat){
   return '<figure class="inspiration"><img src="'+photoUrl(cat)+'" alt="'+photoDescriptions[cat]+'"><figcaption>Sfeerbeeld · '+groups[cat]+'</figcaption></figure>';
 }
 function architecture(p){return ['kozijnen','aluminium','deuren','schuifpuien'].includes(p.cat);}
-function hasStudio(p){return [487,1181,1845,1325,1177,3548,1331,1701].includes(p.id);}
 function hasMaterialImage(p){return p.cat==='glas'||architecture(p);}
 function productImage(p){
   if(p.cat==='kozijnen')return 'assets/kunststof-studio/'+p.id+'.webp';
@@ -166,10 +165,14 @@ function carrySize(url){
   for(const key of ['breedte','hoogte'])if(measurement(key))params.set(key,measurement(key));
   return params.size?url+(url.includes('?')?'&':'?')+params:url;
 }
+function cardSources(product){
+  if(!hasMaterialImage(product))return '';
+  return ' srcset="assets/kaartbeelden/'+product.id+'.webp 420w, '+productImage(product)+' 900w" sizes="(max-width:720px) 45vw, (max-width:1100px) 30vw, 320px" width="900" height="900"';
+}
 function card(p){
   const [width,height]=modelLimits(p);
   const sizes=width&&height?'<dl class="cardMeasures"><dt>Breedte</dt><dd>'+width.min+'–'+width.max+' mm</dd><dt>Hoogte</dt><dd>'+height.min+'–'+height.max+' mm</dd></dl>':'';
-  return '<a class="model '+(hasMaterialImage(p)?'materialCard':'')+'" href="'+carrySize(itemUrl(p.id))+'"><img loading="lazy" src="'+productImage(p)+'" alt=""><div><small>'+groups[p.cat]+'</small><h3>'+escapeText(p.name)+'</h3>'+sizes+'<span class="cardPrice"><span>Vanaf <b>'+money(p.price)+'</b></span><i aria-hidden="true">→</i></span></div></a>';
+  return '<a class="model '+(hasMaterialImage(p)?'materialCard':'')+'" href="'+carrySize(itemUrl(p.id))+'"><img loading="lazy" src="'+productImage(p)+'"'+cardSources(p)+' alt=""><div><small>'+groups[p.cat]+'</small><h3>'+escapeText(p.name)+'</h3>'+sizes+'<span class="cardPrice"><span>Vanaf <b>'+money(p.price)+'</b></span><i aria-hidden="true">→</i></span></div></a>';
 }
 function searchWords(value){
   return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+]+/g,' ').replace(/draai\s+kiep/g,'draaikiep').trim().split(/\s+/).filter(Boolean);
