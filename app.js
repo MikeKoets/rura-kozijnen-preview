@@ -157,7 +157,7 @@ function fitsModel(p,width,height){
 function finderForm(home=false){
   const family=home?'<label>Product<select name="cat">'+Object.entries(groups).filter(([id])=>id!=='zaagbladen').map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('')+'</select></label>':'';
   const keep=home?'':['cat','sub','sort','q'].filter(k=>query.get(k)).map(k=>'<input type="hidden" name="'+k+'" value="'+escapeText(query.get(k))+'">').join('');
-  return '<form class="sizeFinder" action="assortiment.html">'+family+keep+['breedte','hoogte'].map(k=>'<label>'+k[0].toUpperCase()+k.slice(1)+' (mm)<input type="number" step="1" min="1" max="99999" name="'+k+'" value="'+(measurement(k)||'')+'" placeholder="Bijv. '+(k==='breedte'?'1200':'1000')+'"></label>').join('')+'<button class="cta" type="submit">Toon modellen →</button></form>';
+  return '<form class="sizeFinder" action="assortiment.html">'+family+keep+['breedte','hoogte'].map(k=>'<label>'+k[0].toUpperCase()+k.slice(1)+' (mm)<input type="number" inputmode="numeric" step="1" min="1" max="99999" name="'+k+'" value="'+(measurement(k)||'')+'" placeholder="Bijv. '+(k==='breedte'?'1200':'1000')+'"></label>').join('')+'<button class="cta" type="submit">Toon modellen →</button></form>';
 }
 function carrySize(url){
   const params=new URLSearchParams();
