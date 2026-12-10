@@ -450,3 +450,5 @@ html:has(.withPurchaseBar){scroll-padding-bottom:calc(80px + env(safe-area-inset
 .purchaseBar .cta:disabled{opacity:.55}
 @media(max-width:720px){.purchaseName{display:none}.purchaseInner{justify-content:space-between;gap:8px}.purchaseBar .cta{font-size:14px;padding-inline:12px}.purchaseAmount strong{font-size:16px}}
 @media print{.purchaseBar{display:none}.withPurchaseBar{padding-bottom:0}}
+
+.collection .collectionChevron{display:block;flex:none;width:8px;height:8px;margin-right:3px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}

@@ -262,7 +262,7 @@ function product(){
   document.title=p.name+' | Rura Kozijnen';
   if(maatwerk.models[p.id]?.length){configureModel(p);return;}
   const accessory=p.cat==='zaagbladen';
-  screen.innerHTML=crumbs(p.name,p.cat)+'<div class="productLayout"><figure class="productPhoto"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></figure><section><h1>'+escapeText(p.name)+'</h1><p class="price">'+money(p.price)+'</p>'+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button></form>':'<p>Voor dit model kunt u de uitvoering rechtstreeks met Rura bespreken.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura ↗</a>')+'</section></div>';
+  screen.innerHTML=crumbs(p.name,p.cat)+'<div class="productLayout"><figure class="productPhoto"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></figure><section><h1>'+escapeText(p.name)+'</h1><p class="price">'+money(p.price)+'</p>'+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button></form>':'<p>Voor dit model kunt u de uitvoering rechtstreeks met Rura bespreken.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura</a>')+'</section></div>';
   if(accessory){
     const quantity=$('orderForm').elements.qty;
     const updateBar=installPurchaseBar(p,'In winkelwagen');
@@ -315,7 +315,7 @@ function receipt(){
 }
 if(page==='index'){
   $('finder').innerHTML=finderForm(true);
-  $('cards').innerHTML=Object.entries(groups).map(([cat,title])=>'<a class="card collection" href="'+catUrl(cat)+'"><img loading="lazy" src="'+photoUrl(cat)+'" alt=""><div>'+title+'<span aria-hidden="true">↗</span></div></a>').join('');
+  $('cards').innerHTML=Object.entries(groups).map(([cat,title])=>'<a class="card collection" href="'+catUrl(cat)+'"><img loading="lazy" src="'+photoUrl(cat)+'" alt=""><div>'+title+'<span class="collectionChevron" aria-hidden="true"></span></div></a>').join('');
 }
 if(page==='assortiment')assortment();
 if(page==='product')product();
@@ -331,7 +331,7 @@ if(page==='advies'){
     ['Vast glas','Voor daglicht en uitzicht waar het raam gesloten mag blijven.','kozijnen','vast',487],
     ['Draaikiep','Voor ruimtes waar u het raam wilt openen en in kiepstand wilt ventileren.','kozijnen','draaikiep',1181],
     ['Schuifpui','Voor toegang tot uw terras met panelen die langs elkaar schuiven.','schuifpuien','enkel',1325]
-  ].map(([label,info,cat,sub,id])=>'<a href="'+catUrl(cat)+'&sub='+sub+'"><img alt="" src="'+productImage(byId(id))+'"><div><h2>'+label+'</h2><p>'+info+'</p><span>Bekijk modellen →</span></div></a>').join('')+'</div><section class="adviceContact"><div><h2>Bespreek uw maten met Rura</h2><p>Houd het gewenste model, de buitenwerkse breedte en de hoogte in millimeters bij de hand. Bij elk model vindt u een meetinstructie onder de i-knop.</p></div><div><a class="cta" href="tel:0103030005">Bel 010 303 00 05 ↗</a><p><a class="textLink" href="mailto:info@rurakozijnen.nl">info@rurakozijnen.nl</a><br>Kaasmakerstraat 32, 3194 DJ Rotterdam</p></div></section>';
+  ].map(([label,info,cat,sub,id])=>'<a href="'+catUrl(cat)+'&sub='+sub+'"><img alt="" src="'+productImage(byId(id))+'"><div><h2>'+label+'</h2><p>'+info+'</p><span>Bekijk modellen →</span></div></a>').join('')+'</div><section class="adviceContact"><div><h2>Bespreek uw maten met Rura</h2><p>Houd het gewenste model, de buitenwerkse breedte en de hoogte in millimeters bij de hand. Bij elk model vindt u een meetinstructie onder de i-knop.</p></div><div><a class="cta" href="tel:0103030005">Bel 010 303 00 05</a><p><a class="textLink" href="mailto:info@rurakozijnen.nl">info@rurakozijnen.nl</a><br>Kaasmakerstraat 32, 3194 DJ Rotterdam</p></div></section>';
 }
 window.addEventListener('pageshow',event=>{if(event.persisted){if(page==='winkelwagen')cart();if(page==='afrekenen')checkout();$('count').textContent=basket().reduce((n,r)=>n+r.qty,0);}});
 
