@@ -45,7 +45,8 @@ function cartConfiguration(row){
 }
 function unitPrice(row){
   if(byId(row.id).cat==='zaagbladen' && row.qty>=10)return row.id===2298?150:300;
-  return Number.isSafeInteger(row.unitCents) && row.unitCents>0 ? row.unitCents : byId(row.id).price;
+  if(Number.isSafeInteger(row.unitCents) && row.unitCents>0)return row.unitCents;
+  return byId(row.id).cat==='zaagbladen'?byId(row.id).price:null;
 }
 function total(rows){return rows.reduce((n,row)=>n+unitPrice(row)*row.qty,0);}
 // Use Rura's catalog tags where present. Model-based collections cover the remaining ranges.
@@ -292,6 +293,7 @@ function product(){
 }
 function empty(){return '<p>Uw winkelwagen is leeg.</p><a class="cta" href="assortiment.html">Bekijk het assortiment</a>';}
 function summary(rows){
+  if(rows.some(row=>unitPrice(row)===null))return '<aside class="summary"><h3>Besteloverzicht</h3><div class="sum"><strong>Totaal</strong><b>Op aanvraag</b></div><p>Voor één of meer uitvoeringen is een maatwerkprijs nodig. Dit is een testbestelling.</p>';
   const gross=total(rows),net=Math.round(gross/1.21);
   const items=rows.reduce((n,r)=>n+r.qty,0);
   return '<aside class="summary"><h3>Besteloverzicht</h3><p>'+items+(items===1?' artikel':' artikelen')+'</p><dl class="orderAmounts"><div><dt>Exclusief btw</dt><dd>'+money(net)+'</dd></div><div><dt>Btw (21%)</dt><dd>'+money(gross-net)+'</dd></div></dl><div class="sum"><strong>Totaal incl. btw</strong><b>'+money(gross)+'</b></div><p class="hint">Exclusief eventuele verzendkosten en montage. Dit is een testbestelling.</p>';
@@ -301,13 +303,13 @@ function cart(){
   const rows=basket();
   screen.innerHTML=crumbs('Winkelwagen')+'<h1>Uw winkelwagen</h1>'+(rows.length?'<div class="checkoutLayout"><div>'+rows.map((row,i)=>{
     const p=byId(row.id);
-    return '<article class="cartLine"><img src="'+productImage(p)+'" alt=""><div><a href="'+itemUrl(p.id)+'"><strong>'+escapeText(p.name)+'</strong></a>'+cartConfiguration(row)+(row.line?'<a class="textLink" href="'+itemUrl(p.id)+'&bewerken='+encodeURIComponent(row.line)+'">Configuratie wijzigen</a>':'')+'<label>Aantal<input aria-label="Aantal '+escapeText(p.name)+'" data-qty="'+i+'" type="number" required inputmode="numeric" min="1" max="99" value="'+row.qty+'"></label><button data-remove="'+i+'">Verwijderen</button></div><b>'+money(row.qty*unitPrice(row))+'</b></article>';
+    return '<article class="cartLine"><img src="'+productImage(p)+'" alt=""><div><a href="'+itemUrl(p.id)+'"><strong>'+escapeText(p.name)+'</strong></a>'+cartConfiguration(row)+(row.line?'<a class="textLink" href="'+itemUrl(p.id)+'&bewerken='+encodeURIComponent(row.line)+'">Configuratie wijzigen</a>':'')+'<label>Aantal<input aria-label="Aantal '+escapeText(p.name)+'" data-qty="'+i+'" type="number" required inputmode="numeric" min="1" max="99" value="'+row.qty+'"></label><button data-remove="'+i+'">Verwijderen</button></div><b>'+(unitPrice(row)===null?'Prijs op aanvraag':money(row.qty*unitPrice(row)))+'</b></article>';
   }).join('')+'<a class="textLink" href="assortiment.html">Verder winkelen</a></div>'+summary(rows)+'<a class="cta" href="afrekenen.html">Naar afrekenen</a></aside></div>':empty());
 }
 function orderLines(rows){
   return rows.map(row=>{
     const p=byId(row.id);
-    return '<article class="orderItem"><img src="'+productImage(p)+'" alt=""><div><h4>'+escapeText(p.name)+'</h4><p>'+row.qty+' × '+money(unitPrice(row))+'</p>'+cartConfiguration(row)+'</div></article>';
+    return '<article class="orderItem"><img src="'+productImage(p)+'" alt=""><div><h4>'+escapeText(p.name)+'</h4><p>'+row.qty+' × '+(unitPrice(row)===null?'prijs op aanvraag':money(unitPrice(row)))+'</p>'+cartConfiguration(row)+'</div></article>';
   }).join('');
 }
 function checkout(){

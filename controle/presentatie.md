@@ -12,7 +12,7 @@ De gecontroleerde uitvoering is 1850 × 1200 mm met een draaikiepdeel van 600 mm
 
 ## Prijs en beschikbaarheid
 
-GitHub Pages is de visuele demo met catalogusprijzen. Op de Mac zijn internet en de lokale prijsservice nodig. De testcheckout verstuurt geen bestelling.
+GitHub Pages toont de door Rura berekende particuliere stukprijs voor 95 vastgelegde uitvoeringen, waaronder alle 75 standaardconfiguraties en de hierboven beschreven presentatieroute. Andere combinaties krijgen “Prijs op aanvraag”, ook in de winkelwagen en bij het afrekenen. De prijzen zijn op 11 december 2026 opgehaald. Op de Mac zijn internet en de lokale prijsservice nodig. De testcheckout verstuurt geen bestelling.
 
 Bij 71 standaardconfiguraties leverde de particuliere prijsservice 5% korting terug. Voor de vier glasproducten was er geen kortingsbadge. De bron toonde in deze prijscontrole geen 10% eindejaarskorting. Voor een zakelijk tarief is een goedgekeurd Rura-account nodig.
 

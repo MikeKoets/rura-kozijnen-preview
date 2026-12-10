@@ -67,8 +67,12 @@ function configureModel(p){
     image.parentElement.style.setProperty('--ratio-height',Math.min(1,h/w)||1);
     paintModel(field);
     const grille=code('ventilation_grille_for_glass_products');
+    if(!grille.includes('_ral_') && controls.has('ventilation_grille_ral_color'))controls.get('ventilation_grille_ral_color').value='';
     conditional('ventilation_grille_ral_color',grille.includes('_ral_'));
-    for(const k of ['stangbediening_rooster','u_rubber_rooster'])conditional(k,!!grille && grille!=='nee');
+    for(const k of ['stangbediening_rooster','u_rubber_rooster']){
+      if(grille==='nee' && controls.has(k))controls.get(k).selectedIndex=0;
+      conditional(k,!!grille && grille!=='nee');
+    }
     if(controls.has('door_types'))conditional('prod_brievenbus',['buren','hattem','urk','workum'].includes(code('door_types')));
     const sill=controls.get('onderdorpel_types');
     if(sill)for(const option of sill.options){
@@ -90,14 +94,23 @@ function configureModel(p){
     const qty=form.elements.qty.valueAsNumber;
     const caption=(qty>1?qty+' stuks':'Per stuk')+' · incl. btw';
     if(!form.elements.qty.validity.valid){updateBar('Controleer het aantal',caption);return;}
-    if(!localPrice){updateBar('Vanaf '+money(p.price*qty),'Catalogusprijs · '+caption);return;}
     if(quotePending){updateBar('Prijs ophalen…',caption,true);return;}
     if(unitCents!==null){updateBar(money(unitCents*qty),caption);return;}
+    if(!localPrice){updateBar('Prijs op aanvraag','Maatwerk · '+caption);return;}
     const unavailable=$('quotePrice').textContent==='Prijs niet beschikbaar';
     updateBar(unavailable?'Prijs niet beschikbaar':'Controleer uw invoer',caption,unavailable);
   }
-  function scheduleQuote(){
-    if(!localPrice){updatePurchase();$('quoteInfo').textContent='Catalogusprijs per stuk incl. btw, '+money(Math.round(p.price/1.21))+' excl. btw. Uw maatwerkprijs wordt in deze online demo niet berekend. Levertijd indicatief 4–6 weken.';return;}
+  function scheduleQuote(changedField){
+    const values=Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,code(f.key)]));
+    if(!localPrice){
+      const recorded=(bronPrijzen[p.id]||[]).find(([input])=>
+        input.length===Object.keys(values).length && input.every(([key,value])=>values[key]===value));
+      unitCents=recorded?.[1]??null;
+      $('quotePrice').textContent=recorded?money(unitCents)+' incl. btw':'Prijs op aanvraag';
+      $('quoteInfo').textContent=recorded?'Bronprijs per stuk · '+money(Math.round(unitCents/1.21))+' excl. btw'+(recorded[2]?' · '+recorded[2]+'% korting verwerkt':''):
+        'Voor deze combinatie berekent Rura de prijs op maat. U kunt uw uitvoering bewaren in de winkelwagen.';
+      updatePurchase();return;
+    }
     const version=++quoteVersion;clearTimeout(priceTimer);unitCents=null;
     submitWhenReady=false;$('next').disabled=false;
     quotePending=false;
@@ -109,8 +122,7 @@ function configureModel(p){
     $('quoteInfo').textContent='Maatwerkprijs ophalen…';
     priceTimer=setTimeout(async()=>{
       try{
-        const values=Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,code(f.key)]));
-        const response=await fetch('/prijs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:p.id,values})});
+        const response=await fetch('/prijs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:p.id,values,lacquerChanged:changedField?.name==='type_lak'})});
         if(!response.ok)throw Error();
         const result=await response.json();if(version!==quoteVersion)return;
         if(!Number.isSafeInteger(result.cents)||result.cents<=0)throw Error('Geen prijs ontvangen');
@@ -132,7 +144,7 @@ function configureModel(p){
   for(const el of [$('quotePrice'),$('quoteInfo')])priceObserver.observe(el,{childList:true});
   syncPrice();
   form.noValidate=true;
-  form.oninput=event=>{refresh(event.target);if(event.target.name==='qty')updatePurchase();else scheduleQuote();};
+  form.oninput=event=>{refresh(event.target);if(event.target.name==='qty')updatePurchase();else scheduleQuote(event.target);};
   installSteps(p,form,fields,controls,choices,error=>{
     if(quotePending){submitWhenReady=true;$('next').disabled=true;return;}
     if(localPrice && unitCents===null){error.textContent='Er is nog geen maatwerkprijs. De prijs wordt opnieuw opgehaald.';scheduleQuote();return;}

@@ -44,6 +44,8 @@ class Preview(SimpleHTTPRequestHandler):
                 if len(value)>180 or ("codes" in field and value not in field["codes"]):
                     raise ValueError()
                 payload[key] = value
+            if request.get("lacquerChanged") is True and payload.get("type_lak") == "window_alu_type_of_lacquer_outside_ST":
+                payload["is_type_lak_changed"] = "true"
         except (ValueError, KeyError, TypeError):
             return self.send_error(400)
         try:
