@@ -4,7 +4,7 @@
 
 ## Presentatieroute
 
-Open de lokale winkel op de Mac met **Start maatwerkpreview.command**. Kies **Kunststof kozijnen → Draaikiepkozijnen → Draaikiep-vast kozijn**.
+Open de lokale winkel op de Mac met **Start maatwerkpreview.command**. Klik op **Vind uw model**, vul bij kunststof kozijnen 1850 mm breedte en 1200 mm hoogte in en klik op **Toon modellen**. Kies vervolgens **Draaikiepkozijnen → Draaikiep-vast kozijn**. De maten staan al ingevuld op de productpagina.
 
 De productpagina opent met **Alle opties**. Kies **Stap voor stap** om de begeleide route te presenteren.
 
