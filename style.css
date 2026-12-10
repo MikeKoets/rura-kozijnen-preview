@@ -449,3 +449,28 @@ html:has(.withPurchaseBar){scroll-padding-bottom:calc(80px + env(safe-area-inset
 .purchaseBar .cta:disabled{opacity:.55}
 @media(max-width:720px){.purchaseName{display:none}.purchaseInner{justify-content:space-between;gap:8px}.purchaseBar .cta{font-size:14px;padding-inline:12px}.purchaseAmount strong{font-size:16px}}
 @media print{.purchaseBar{display:none}.withPurchaseBar{padding-bottom:0}}
+
+@media(max-width:720px){
+  .shop,.configurator,.configurator>*{min-width:0}
+  .productPhoto .galleryViews{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fit,minmax(min(100%,84px),1fr));overflow:visible;scroll-snap-type:none}
+  .productPhoto .galleryViews button{padding:6px 4px;align-content:center}
+  .productPhoto .galleryViews button[aria-pressed=true]{padding:5px 3px}
+  .galleryViews span{font-size:.75rem;line-height:1.35;overflow-wrap:anywhere}
+  .productPhoto figcaption,.purchaseAmount{overflow-wrap:anywhere}
+  .stepRail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px}
+  .stepRail button{font-size:.8125rem;padding:6px 2px}
+  .shop #sort,.cartLine input,#checkout input{font-size:16px}
+  .stepTop .formModes,.originalConfig .wizardActions{flex-wrap:wrap;max-width:100%}
+  .originalConfig .swatches{gap:8px}.swatches button{width:34px;height:34px}
+  #orderForm.originalConfig .form-row .fieldInfo{width:28px;height:28px}
+  .purchaseBar .cta{flex-shrink:0;max-width:53%;white-space:normal}
+}
+@media(max-height:500px) and (orientation:landscape){
+  header{position:relative}
+  .stepTop,#orderForm,.finderHome{scroll-margin-top:12px}
+}
+@media(max-width:720px){
+  .listingHead{flex-wrap:wrap;row-gap:8px}
+  .listingHead label{max-width:100%;margin-left:auto}
+  .listingHead select{max-width:100%}
+}
