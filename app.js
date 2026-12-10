@@ -134,9 +134,6 @@ const photoDescriptions={
   glas:'Detail van de glaslagen en afstandhouders',
   zaagbladen:'Detail van de tanden van reciprozaagbladen'
 };
-function categoryPhoto(cat){
-  return '<figure class="inspiration"><img src="'+photoUrl(cat)+'" alt="'+photoDescriptions[cat]+'"><figcaption>Sfeerbeeld · '+groups[cat]+'</figcaption></figure>';
-}
 function architecture(p){return ['kozijnen','aluminium','deuren','schuifpuien'].includes(p.cat);}
 function hasMaterialImage(p){return p.cat==='glas'||architecture(p);}
 function productImage(p){

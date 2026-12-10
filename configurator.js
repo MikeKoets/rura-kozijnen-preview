@@ -11,7 +11,7 @@ function configureModel(p){
     const range=field.key===dimensions[1]?'<div class="ruraLimits">'+fields.filter(f=>dimensions.includes(f.key)).map(f=>(f.key===dimensions[0]?'Breedte':'Hoogte')+' · '+f.min+' – '+f.max+' mm').join('<br>')+'</div>':'';
     return '<div class="originalRow">'+ruraOriginal.html[html]+hint+range+'</div>';
   }).join('');
-  screen.innerHTML=crumbs(p.name,p.cat,sections[p.cat].find(s=>belongs(p,s)))+'<div class="configTitle"><small>'+groups[p.cat]+'</small><h1>'+escapeText(p.name)+'</h1><a class="toConfig" href="#orderForm">Start met samenstellen ↓</a></div><div class="productLayout configurator"><aside class="productGallery"><figure class="productPhoto"><div class="drawing'+(p.cat==='glas'?' studioPhoto':'')+'"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></div><figcaption id="measures"></figcaption></figure><details class="galleryExtra"><summary>Sfeerbeeld van deze categorie</summary>'+categoryPhoto(p.cat)+'</details></aside><form id="orderForm" class="originalConfig">'+rowsHtml+'<div class="orderBottom"><div class="quantityControls"><button type="button" id="minus" aria-label="Aantal verlagen">−</button><input type="number" aria-label="Productaantal" name="qty" value="'+(editing?.qty||1)+'" min="1" max="99" required><button type="button" id="plus" aria-label="Aantal verhogen">+</button></div><strong id="quotePrice">Vanaf '+money(p.price)+'</strong></div><p id="quoteInfo">Catalogusprijs. De definitieve maatwerkprijs wordt bij Rura berekend.</p><button class="cta" id="next" type="submit">'+(editing?'Wijzigingen bewaren':'In winkelwagen')+'</button><p class="montage">Montage nodig? <a href="https://rurakozijnen.nl/montage-formulier/">Vul dit formulier in →</a></p></form></div>';
+  screen.innerHTML=crumbs(p.name,p.cat,sections[p.cat].find(s=>belongs(p,s)))+'<div class="configTitle"><small>'+groups[p.cat]+'</small><h1>'+escapeText(p.name)+'</h1><a class="toConfig" href="#orderForm">Start met samenstellen ↓</a></div><div class="productLayout configurator"><aside class="productGallery"><figure class="productPhoto"><div class="drawing'+(p.cat==='glas'?' studioPhoto':'')+'"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></div><figcaption id="measures"></figcaption></figure></aside><form id="orderForm" class="originalConfig">'+rowsHtml+'<div class="orderBottom"><div class="quantityControls"><button type="button" id="minus" aria-label="Aantal verlagen">−</button><input type="number" aria-label="Productaantal" name="qty" value="'+(editing?.qty||1)+'" min="1" max="99" required><button type="button" id="plus" aria-label="Aantal verhogen">+</button></div><strong id="quotePrice">Vanaf '+money(p.price)+'</strong></div><p id="quoteInfo">Catalogusprijs. De definitieve maatwerkprijs wordt bij Rura berekend.</p><button class="cta" id="next" type="submit">'+(editing?'Wijzigingen bewaren':'In winkelwagen')+'</button><p class="montage">Montage nodig? <a href="https://rurakozijnen.nl/montage-formulier/">Vul dit formulier in →</a></p></form></div>';
   const form=$('orderForm');
   for(const [index,f] of fields.entries()){
     const control=form.elements.namedItem(f.key);
@@ -39,7 +39,7 @@ function configureModel(p){
   }
   $('minus').onclick=()=>form.elements.qty.stepDown();
   $('plus').onclick=()=>form.elements.qty.stepUp();
-  const paintModel=architecture(p)?productViewer(p,controls):null;
+  const paintModel=productViewer(p,controls);
   let quoteVersion=0,priceTimer,unitCents=null,quotePending=false,submitWhenReady=false;
   const localPrice=location.hostname==='127.0.0.1' && location.port==='8786';
   function val(k){return controls.get(k)?.value||'';}
@@ -58,12 +58,9 @@ function configureModel(p){
       image.style.setProperty('--ratio-width',Math.min(1,w/h));
       image.style.setProperty('--ratio-height',Math.min(1,h/w));
     }
-    $('measures').textContent=(w&&h?w+' × '+h+' mm · ':'')+(p.cat==='glas'?'Studio-impressie van de glasopbouw':'Modelaanzicht, schematisch');
-    if(paintModel){
-      image.parentElement.style.setProperty('--ratio-width',Math.min(1,w/h)||1);
-      image.parentElement.style.setProperty('--ratio-height',Math.min(1,h/w)||1);
-      paintModel(field);
-    }
+    image.parentElement.style.setProperty('--ratio-width',Math.min(1,w/h)||1);
+    image.parentElement.style.setProperty('--ratio-height',Math.min(1,h/w)||1);
+    paintModel(field);
     const grille=code('ventilation_grille_for_glass_products');
     conditional('ventilation_grille_ral_color',grille.includes('_ral_'));
     for(const k of ['stangbediening_rooster','u_rubber_rooster'])conditional(k,!!grille && grille!=='nee');

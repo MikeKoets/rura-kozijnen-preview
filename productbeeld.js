@@ -33,10 +33,12 @@ function productViewer(product, controls){
   const fig=document.querySelector('.productPhoto'), drawing=fig.querySelector('.drawing');
   const root='assets/productstudio/'+product.id+'-';
   const original=drawing.querySelector('img');
-  const images={photo:productImage(product),facade:'assets/gevelmodellen/'+product.id+'.webp',plan:product.img};
+  const configurableView=architecture(product);
+  const images={scene:photoUrl(product.cat),photo:productImage(product),facade:'assets/gevelmodellen/'+product.id+'.webp',plan:product.img};
   const tabs=document.createElement('div');tabs.className='imageTabs galleryViews';
   tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Productaanzicht kiezen');
-  const modes=[['photo','Studio-impressie','assets/kaartbeelden/'+product.id+'.webp'],['facade','In de gevel',images.facade],['plan','Tekening',images.plan],['config','Mijn uitvoering',root+'model.webp']];
+  const modes=[['photo','Studio-impressie','assets/kaartbeelden/'+product.id+'.webp'],['scene','Sfeerbeeld',images.scene]];
+  if(configurableView)modes.push(['facade','In de gevel',images.facade],['plan','Tekening',images.plan],['config','Mijn uitvoering',root+'model.webp']);
   tabs.innerHTML=modes.map(([key,title,src])=>'<button type="button" data-view="'+key+'"><img loading="lazy" src="'+src+'" alt=""><span>'+title+'</span></button>').join('');
   fig.append(tabs);
   const stack=document.createElement('div');stack.className='modelStack';
@@ -47,28 +49,37 @@ function productViewer(product, controls){
   fig.append(surfaces);
   const inside=controls.get('prod_color_inside')||controls.get('aluminum_product_interior_color');
   const outside=controls.get('prod_color_profile_exterior')||controls.get('aluminum_product_extirior_color');
-  let mode=query.has('bewerken')?'config':'photo', side='exterior';
+  let mode=configurableView&&query.has('bewerken')?'config':'photo', side='exterior';
   function paint(){
     const label=(side==='interior'?inside:outside)?.value||'Wit glad';
     const color=profileColor(label);
-    stack.innerHTML=modelAanzicht(product,controls,color||'#bebbb2',maskUrl);
+    if(configurableView)stack.innerHTML=modelAanzicht(product,controls,color||'#bebbb2',maskUrl);
     stack.hidden=mode!=='config';original.hidden=mode==='config';
     if(mode!=='config'){
       original.src=images[mode];
-      original.alt=mode==='facade'?'Gevelimpressie van '+product.name:mode==='photo'?'Productimpressie van '+product.name:'Technische tekening van '+product.name;
+      original.alt=mode==='scene'?photoDescriptions[product.cat]:mode==='facade'?'Gevelimpressie van '+product.name:mode==='photo'?'Productimpressie van '+product.name:'Technische tekening van '+product.name;
     }
-    drawing.classList.toggle('studioPhoto',mode==='photo'||mode==='facade');
+    drawing.classList.toggle('studioPhoto',mode==='photo'||mode==='facade'||mode==='scene');
     drawing.dataset.view=mode;
     surfaces.hidden=mode!=='config'||!inside||!outside;
     for(const button of tabs.children)button.setAttribute('aria-pressed',String(button.dataset.view===mode));
     for(const button of surfaces.children)button.setAttribute('aria-pressed',String(button.dataset.side===side));
     const w=controls.get('prod_external_width_in_mm')?.value,h=controls.get('prod_external_height_in_mm')?.value;
-    $('measures').textContent=mode==='facade'?'Gevelimpressie · voorbeeldafwerking':mode==='photo'?'AI-studio-impressie · voorbeeldafwerking':mode==='plan'?'Originele modeltekening':(w&&h?w+' × '+h+' mm · ':'')+(color?label:'Kleur op aanvraag')+' · schematische impressie';
+    const size=w&&h?w+' × '+h+' mm · ':'';
+    const captions={
+      scene:'',
+      photo:configurableView?'AI-studio-impressie · voorbeeldafwerking':size+'Studio-impressie van de glasopbouw',
+      facade:'Gevelimpressie · voorbeeldafwerking',
+      plan:'Originele modeltekening',
+      config:size+(color?label:'Kleur op aanvraag')+' · schematische impressie'
+    };
+    $('measures').hidden=mode==='scene';
+    $('measures').textContent=captions[mode];
   }
   tabs.onclick=e=>{const button=e.target.closest('button[data-view]');if(button){mode=button.dataset.view;paint();}};
   surfaces.onclick=e=>{if(e.target.dataset.side){side=e.target.dataset.side;paint();}};
   return field=>{
-    if(field && field.name!=='qty')mode='config';
+    if(field && field.name!=='qty')mode=configurableView?'config':'photo';
     if(field===inside && inside){side='interior';mode='config';}
     if(field===outside && outside){side='exterior';mode='config';}
     paint();

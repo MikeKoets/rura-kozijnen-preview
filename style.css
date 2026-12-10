@@ -432,3 +432,7 @@ body{background:var(--paper);color:var(--ink);font-family:Poppins,"Helvetica Neu
   .categoryCarousel .shelves a{flex:0 0 min(77%,290px)}
   .categoryCarousel .shelves a img{width:72px}
 }
+
+.productPhoto .galleryViews{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(74px,1fr);overflow-x:auto;padding:2px;scroll-snap-type:x proximity}
+.galleryViews button{scroll-snap-align:start}
+.configurator .drawing[data-view=scene]>img{object-fit:cover}
