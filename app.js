@@ -149,7 +149,7 @@ function product(){
   document.title=p.name+' | Rura Kozijnen';
   if(maatwerk.models[p.id]?.length){configureModel(p);return;}
   const accessory=p.cat==='zaagbladen';
-  screen.innerHTML=crumbs(p.name,p.cat)+'<div class="productLayout"><figure class="productPhoto"><img src="'+p.img+'" alt="'+escapeText(p.name)+'"></figure><section><h1>'+escapeText(p.name)+'</h1><p class="price">'+money(p.price)+'</p>'+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button></form>':'<p>Voor dit model staan geen maatwerkopties op de Rura-productpagina.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura ↗</a>')+'</section></div>';
+  screen.innerHTML=crumbs(p.name,p.cat)+'<div class="productLayout"><figure class="productPhoto"><img src="'+p.img+'" alt="'+escapeText(p.name)+'"></figure><section><h1>'+escapeText(p.name)+'</h1><p class="price">'+money(p.price)+'</p>'+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen →</button></form>':'<p>Voor dit model kunt u de uitvoering rechtstreeks met Rura bespreken.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura ↗</a>')+'</section></div>';
   if(accessory)$('orderForm').onsubmit=e=>{
     e.preventDefault();const rows=basket();rows.push({id:p.id,qty:Number(e.target.elements.qty.value)});
     if(writeCart(rows))location.href='winkelwagen.html';
@@ -192,7 +192,7 @@ if(page==='winkelwagen'){
 }
 if(page==='afrekenen')checkout();
 if(page==='bevestiging')receipt();
-if(page==='advies')screen.innerHTML=crumbs('Advies & contact')+'<h1>Advies & contact</h1><div class="summary"><h3>Hulp bij uw maatwerk?</h3><p>Houd de breedte, hoogte en het gewenste model bij de hand. Bespreek de uitvoering en de montagematen met Rura voordat u bestelt.</p><a class="cta" href="tel:0103030005">Bel 010 303 00 05 ↗</a></div>';
+if(page==='advies')screen.innerHTML=crumbs('Advies & contact')+'<h1>Advies & contact</h1><div class="summary"><h3>Hulp bij uw maatwerk?</h3><p>Houd de breedte, hoogte en het gewenste model bij de hand. Bespreek de uitvoering en de montagematen met Rura voordat u bestelt.</p><a class="cta" href="tel:0103030005">Bel 010 303 00 05 ↗</a><p><a class="textLink" href="mailto:info@rurakozijnen.nl">info@rurakozijnen.nl</a><br>Kaasmakerstraat 32, 3194 DJ Rotterdam</p></div>';
 window.addEventListener('pageshow',event=>{if(event.persisted){if(page==='winkelwagen')cart();if(page==='afrekenen')checkout();$('count').textContent=basket().reduce((n,r)=>n+r.qty,0);}});
 
 const footerFrame=document.querySelector('.ruraFooter');
@@ -205,4 +205,13 @@ if(footerFrame){
   const measureFooter=()=>footerFrame.contentWindow.postMessage('measureFooter','*');
   footerFrame.addEventListener('load',measureFooter);
   measureFooter();
+}
+
+if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const scrollObserver=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      entry.target.classList.add('reveal');scrollObserver.unobserve(entry.target);
+    }
+  });
+  document.querySelectorAll('.collection,.serviceBand,.trustFaq').forEach(el=>scrollObserver.observe(el));
 }
