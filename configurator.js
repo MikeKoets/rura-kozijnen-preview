@@ -85,7 +85,7 @@ function configureModel(p){
     }
   }
   function scheduleQuote(){
-    if(!localPrice){$('quoteInfo').textContent='Visuele demo · catalogusprijs per stuk incl. btw, '+money(Math.round(p.price/1.21))+' excl. btw. Verwachte levering circa 4–6 weken.';return;}
+    if(!localPrice){$('quoteInfo').textContent='Catalogusprijs per stuk incl. btw, '+money(Math.round(p.price/1.21))+' excl. btw. Uw maatwerkprijs wordt in deze online demo niet berekend. Levertijd indicatief 4–6 weken.';return;}
     const version=++quoteVersion;clearTimeout(priceTimer);unitCents=null;
     quotePending=false;
     $('quotePrice').textContent='Vanaf '+money(p.price);

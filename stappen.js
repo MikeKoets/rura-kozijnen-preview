@@ -12,14 +12,33 @@ function installSteps(product,form,fields,controls,choices,accept){
   box.innerHTML='<div class="stepMeta"></div><div class="stepRail" aria-label="Configuratiestappen"></div><h2></h2>';
   form.prepend(box);
   const model=document.createElement('div');model.className='modelChoice';
-  model.innerHTML='<label>Productfamilie<select></select></label><label>Model<select></select></label>';
+  model.innerHTML='<details><summary>Ander model kiezen</summary><label>Productfamilie<select></select></label><label>Model<select></select></label><p class="modelNote"></p><button type="button" class="changeModel">Open dit model →</button></details>';
   box.after(model);
   const [family,modelSelect]=model.querySelectorAll('select');
   family.innerHTML=Object.entries(groups).filter(([id])=>id!=='zaagbladen').map(([id,title])=>'<option value="'+id+'">'+title+'</option>').join('');
   family.value=product.cat;
-  function showModels(){modelSelect.innerHTML=products.filter(p=>p.cat===family.value && maatwerk.models[p.id]?.length).map(p=>'<option value="'+p.id+'">'+escapeText(p.name)+'</option>').join('');}
+  function showModels(){
+    modelSelect.innerHTML=products.filter(p=>p.cat===family.value && maatwerk.models[p.id]?.length).map(p=>'<option value="'+p.id+'">'+escapeText(p.name)+'</option>').join('');
+  }
   showModels();modelSelect.value=product.id;
-  family.onchange=()=>{showModels();location.href=itemUrl(modelSelect.value);};modelSelect.onchange=()=>location.href=itemUrl(modelSelect.value);
+  const openModel=model.querySelector('.changeModel');
+  function retainedSizes(){
+    const target=byId(modelSelect.value),params=new URLSearchParams();
+    for(const [index,limit] of modelLimits(target).entries()){
+      const value=Number(controls.get(dimensionKeys[index])?.value);
+      if(limit&&Number.isSafeInteger(value)&&value>=Number(limit.min)&&value<=Number(limit.max))params.set(index===0?'breedte':'hoogte',value);
+    }
+    return params;
+  }
+  function modelNotice(){
+    openModel.disabled=Number(modelSelect.value)===product.id;
+    model.querySelector('.modelNote').textContent=openModel.disabled?'Dit is uw huidige model.':retainedSizes().size===2?'Uw breedte en hoogte passen ook bij dit model. De overige opties stelt u opnieuw in.':'Alleen passende maten worden meegenomen. Controleer de maten en kies de opties voor uw nieuwe model.';
+  }
+  model.querySelector('details').ontoggle=modelNotice;
+  family.onchange=()=>{showModels();modelNotice();};
+  modelSelect.onchange=modelNotice;
+  openModel.onclick=()=>{const sizes=retainedSizes();location.href=itemUrl(modelSelect.value)+(sizes.size?'&'+sizes:'');};
+  modelNotice();
   for(const field of fields){
     const c=controls.get(field.key), row=c.closest('.originalRow');row.dataset.phase=stepOf(field.key);
     installFieldGuide(field,c,row,product);

@@ -362,3 +362,25 @@ body{background:var(--paper);color:var(--ink);font-family:Poppins,"Helvetica Neu
 .configurator .drawing.squarePackshot>img{display:block;width:100%;height:100%;object-fit:cover}
 
 .model .cardPrice{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:4px}
+.listingHead b small{margin-top:3px;font-size:12px;letter-spacing:0;text-transform:none;font-weight:400;color:var(--muted)}
+.emptyResults{margin-block:24px;padding:24px;background:#f1eee5;border-radius:8px}.emptyResults h2{margin:0 0 8px;font-size:26px}.emptyResults .textLink{display:inline-block;margin-top:12px}
+.orderItem{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding-block:16px;border-top:1px solid var(--line)}.orderItem img{width:64px;height:64px;object-fit:contain;background:#f3f0e9;border-radius:6px}.orderItem h4{margin:0}.orderItem p{font-size:14px;margin:4px 0}.orderItem .cartSpecs{font-size:14px}.orderItem p:empty{display:none}
+#orderForm{scroll-margin-top:120px}
+@media(max-width:720px){
+  .shop .collectionBanner{min-height:0}
+  .shelves{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+  .shelves a{padding:8px 10px;flex-wrap:nowrap;min-height:44px;font-size:13px}
+  .shelves a img{width:32px;height:32px;border-radius:4px;object-fit:cover}
+  .shelves a b{font-size:11px}
+  .sizePanel{margin-top:14px}
+}
+
+.modelChoice details{grid-column:1/-1;width:100%;margin-bottom:12px}
+.modelChoice summary{cursor:pointer;font-size:14px;font-weight:600;padding-block:8px}
+.modelChoice details[open] label{display:block;margin-top:8px}
+.modelNote{font-size:13px;color:var(--muted);margin:8px 0}
+.changeModel{padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:5px}
+.changeModel:disabled{opacity:.55}
+.cardMeasures{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;margin:0 0 16px;font-size:12px;line-height:1.45;color:var(--muted)}
+.cardMeasures dd{margin:0;font-variant-numeric:tabular-nums}
+@media(max-width:359px){.cardMeasures{grid-template-columns:1fr;gap:0}.cardMeasures dd+dt{margin-top:3px}}
