@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Uw gevel · Rura Kozijnen</title>
+<style>body{margin:12vh auto;max-width:28rem;padding:24px;color:#24382e;background:#faf9f5;font:16px/1.6 system-ui}h1{font-size:24px}a{color:inherit}</style>
+<h1>Uw eigen gevel</h1>
+<p role="status">Verbinding maken met de webshop…</p>
+<a href="product.html?id=487#gevel" hidden>Open de privétest</a>
+<script>
+const shop='https://mikekoets.github.io';
+const peer=parent!==window ? parent : opener;
+const message=document.querySelector('p');
+const fallback=document.querySelector('a');
+let running=false;
+function fail(){
+  message.textContent='Ga terug naar de webshop en probeer het opnieuw of open de privétest.';
+  fallback.hidden=false;
+}
+async function connect(){
+  if(!peer || location.hostname!=='supreme-giggle-6vgpxrqrv755f5j7x-8786.app.github.dev')return fail();
+  const config=await fetch('/api/gevel',{cache:'no-store',redirect:'error'});
+  if(!config.ok || !(await config.json()).enabled)return fail();
+  addEventListener('message',async event=>{
+    if(event.source!==peer || event.origin!==shop || event.data?.type!=='rura-edit' || !event.ports[0] || running)return;
+    const port=event.ports[0];
+    running=true;
+    message.textContent='Uw gevel wordt bewerkt. Dit venster sluit vanzelf zodra het beeld klaar is.';
+    try{
+      const response=await fetch('/api/gevel',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(event.data.payload)});
+      if(!response.ok){
+        port.postMessage({error:(await response.json()).error});
+      }else{
+        const bytes=await response.arrayBuffer();
+        port.postMessage({bytes},[bytes]);
+      }
+    }catch{
+      port.postMessage({error:'De verbinding met GitHub is onderbroken. Controleer het API-gebruik voordat u opnieuw probeert.'});
+    }finally{
+      running=false;
+      message.textContent='Ga terug naar de webshop.';
+      port.close();
+    }
+  });
+  peer.postMessage('rura-ready',shop);
+}
+connect().catch(fail);
+</script>
+</html>
