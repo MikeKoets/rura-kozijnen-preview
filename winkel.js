@@ -273,10 +273,6 @@ if(page==='product'&&$('orderForm')?.classList.contains('originalConfig')){
       installFacade(p,form);
     }
   }
-  shippingBox(document.querySelector('.productPhoto'),()=>{
-    if(!form.checkValidity())return [];
-    return [{...formRow(p,form),delivery:{period:form.querySelector('.arrival')?.textContent}}];
-  });
 }
 if(page==='winkelwagen'||page==='afrekenen'){
   checkoutExtras();

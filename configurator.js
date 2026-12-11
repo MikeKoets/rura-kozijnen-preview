@@ -352,7 +352,6 @@ function configureModel(p){
   installMeasurements(form,p);
   for(const [key,control] of controls)if(key.endsWith('type_of_glass'))installGlassAdvice(p,control);
   if(localPrice)installPriceChecks();
-  priceCard.after(installSavedComparison(form));
   const sample=form.querySelector('.sampleRequest');
   if(sample)sample.textContent='Kleurstaal aanvragen per e-mail';
   const whatsapp=form.querySelector('[data-wa]');

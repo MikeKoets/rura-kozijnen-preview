@@ -49,7 +49,7 @@ body:has(.houseStudio[open]){overflow:hidden}
  .houseOptions .cta{position:sticky;bottom:0}
  .houseOptions select{height:44px}
  .resumePanel{font-size:13px}
- .productPhoto .shippingBox,#openFacade{font-size:13px;padding:11px 12px;margin-block:8px}
+ #openFacade{font-size:13px;padding:11px 12px;margin-block:8px}
 }
 .houseOptions .photoChange,.requestOrder{background:none;color:#294539;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:600 14px Inter,sans-serif}
 .houseOptions .photoChange{text-align:left;padding:8px 0}
