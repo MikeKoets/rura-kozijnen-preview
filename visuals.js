@@ -9,6 +9,12 @@ function installVisualTools(product,controls,form){
     zoom.textContent=large?'Verkleinen':'Vergroten';zoom.setAttribute('aria-pressed',String(large));
   };
   if(rotate)setupDepth(product,controls,form,drawing,rotate,bar);
+  if(product.id===487){
+    const row=document.createElement('div'),pager=fig.querySelector('.galleryPager');
+    row.className='galleryControls';
+    pager.before(row);
+    row.append(pager,bar);
+  }
   const preview=document.createElement('button');preview.type='button';preview.className='miniPreview';
   preview.setAttribute('aria-label','Terug naar uw productafbeelding');
   document.querySelector('.purchaseInner').prepend(preview);
