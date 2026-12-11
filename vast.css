@@ -156,3 +156,37 @@
 .tiltModes button[aria-pressed=true]{background:#263c30;color:#fff}
 @media(max-width:500px){.tiltModes{display:grid;grid-template-columns:repeat(2,1fr)}}
 .studioModel #orderForm .visualOptions .fixedPhoto{width:76px;height:76px;border-radius:4px;object-fit:cover}
+.purchaseBar .dockNext[hidden]{display:none}
+.purchaseBar .chosenLine{display:block;color:#546259;font-size:13px;font-weight:450;line-height:1.55;letter-spacing:0;text-transform:none}
+.purchaseBar .purchaseName{font-size:16px;font-weight:650;min-width:0}
+.purchaseBar:has(.dockNext:not([hidden])) #stickyPurchase{background:white;color:var(--ink);border:1px solid #c1cbc4}
+.purchaseBar .dockNext{min-width:180px}
+#orderForm .optionDelta{display:block;font:600 12px/1.35 Inter,sans-serif;color:#32513d}
+.technicalDetails{border:1px solid var(--line);border-radius:10px;background:white;margin-top:24px;padding:0 clamp(14px,2vw,28px)}
+.technicalDetails summary{font-weight:600;cursor:pointer;padding:18px 0}
+.currentSpecs{display:grid;grid-template-columns:1fr 1.4fr;margin:0;font-size:14px}
+.currentSpecs>*{padding:10px 0;border-top:1px solid #e6e8e2;overflow-wrap:anywhere;min-width:0}
+.currentSpecs dd{margin:0;padding-left:14px;font-weight:550}
+.specLinks{display:flex;flex-wrap:wrap;gap:8px 22px;padding:12px 0 16px}
+.specLinks>*{color:#284333;font:600 14px Inter,sans-serif;text-decoration:underline;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;background:none;border:0;padding:0;cursor:pointer}
+@media(min-width:1000px){
+  .shop .productTitle{margin-block:18px;font-size:clamp(29px,2.6vw,40px)}
+  .shop .configurator .productGallery{position:relative;align-self:stretch;top:auto}
+  .shop .configurator .productPhoto{position:sticky;top:10px}
+  .shop .configurator .productPhoto .drawing{max-width:min(100%,max(320px,100vh - 310px));margin-inline:auto}
+  .shop .configurator .productPhoto .finishViews{max-width:530px;margin-inline:auto}
+  .shop .configurator .productPhoto .galleryControls{max-width:530px;margin-inline:auto}
+  .shop .configurator .productPhoto:has(.inDepth) .drawing{max-width:min(100%,max(280px,100vh - 370px))}
+  .shop #orderForm .stepRail{margin-block:14px 16px}
+  .shop #orderForm .stepTop{margin-bottom:14px}
+  .shop #orderForm .stepTop h2{font-size:24px}
+  .shop #orderForm .priceSummary{padding:14px 18px}
+  .shop #orderForm .priceDelivery{padding-block:10px;margin-inline:18px}
+  #orderForm :is(input,button,select){scroll-margin-bottom:105px}
+}
+@media(max-width:999px){.purchaseBar .chosenLine{display:none}}
+@media(max-width:720px){
+  .technicalDetails summary{font-size:14px}
+  .currentSpecs{font-size:13px}
+  .specLinks{display:grid;gap:0}
+}

@@ -48,7 +48,7 @@ function configureModel(p){
   const paintModel=productViewer(p,controls);
   let delivery=null,discount=0,netPrice=null;
   let quoteVersion=0,priceTimer,unitCents=null,quotePending=false,submitWhenReady=false;
-  const updateBar=installPurchaseBar(p,editing?'Wijzigingen bewaren':'In winkelwagen');
+
   const localPrice=location.hostname==='127.0.0.1' && location.port==='8786';
   function val(k){return controls.get(k)?.value||'';}
   function code(k){const c=controls.get(k);return c?.selectedOptions?.[0]?.dataset.code||c?.value||'';}
@@ -108,12 +108,49 @@ function configureModel(p){
     $('quoteDelivery').innerHTML=deliveryLine(value);
     priceCard.querySelector('.arrival').textContent=deliveryText(value);
   }
+  // Only compare quotes that differ in one field, including dimensions and dependencies.
+  const recordedPrices=(bronPrijzen[p.id]||[]).map(([pairs,cents])=>[Object.fromEntries(pairs),cents]);
+  const livePrices=[];
+  function renderDifferences(values,current,records){
+    form.querySelectorAll('.optionDelta').forEach(el=>el.remove());
+    if(!current)return;
+    const keys=Object.keys(values);
+    for(const [other,cents] of records){
+      if(Object.keys(other).length!==keys.length)continue;
+      const diff=keys.filter(k=>values[k]!==other[k]);
+      if(diff.length!==1)continue;
+      const key=diff[0],control=controls.get(key);
+      const option=control?.options&&[...control.options].find(o=>o.dataset.code===other[key]);
+      if(!option||option.disabled)continue;
+      const row=control.closest('.originalRow');
+      const target=[...row.querySelectorAll('.visualOptions button')].find(b=>b.value===option.value)||
+        row.querySelector('.optionSet')?.children[option.index];
+      if(!target||target.querySelector('.optionDelta'))continue;
+      const badge=document.createElement('span');badge.className='optionDelta';
+      badge.textContent=cents===current?'Zelfde prijs':(cents>current?'+ ':'− ')+money(Math.abs(cents-current));
+      target.append(badge);
+    }
+  }
+  function showConfiguration(){
+    const size=dimensions.map(val);
+    const parts=size.every(Boolean)?[size.join(' × ')+' mm']:[];
+    for(const [key,prefix] of [['prod_profile_types',''],['prod_color_inside','Binnen '],['aluminum_product_interior_color','Binnen '],['prod_color_profile_exterior','Buiten '],['aluminum_product_extirior_color','Buiten '],['prod_color_moving_part_profile_exterior','Vleugel '],['type_of_glass','']]){
+      if(val(key))parts.push(prefix+val(key));
+    }
+    const summary=parts.join(' · ');
+    const line=document.querySelector('.purchaseName .chosenLine');
+    if(line){line.textContent=summary;line.title=summary;}
+    const specs=document.querySelector('.currentSpecs');
+    if(specs)specs.innerHTML=choices().map(([name,value])=>'<dt>'+escapeText(name)+'</dt><dd>'+escapeText(value)+'</dd>').join('');
+  }
   function scheduleQuote(changedField){
+    showConfiguration();
     const values=Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,code(f.key)]));
     if(!localPrice){
       const recorded=(bronPrijzen[p.id]||[]).find(([input])=>
         input.length===Object.keys(values).length && input.every(([key,value])=>values[key]===value));
       unitCents=recorded?.[1]??null;
+      renderDifferences(values,unitCents,recordedPrices);
       discount=recorded?.[2]||0;
       netPrice=unitCents===null?null:Math.round(unitCents/1.21);
       showDelivery(recorded?{period:recorded[3],date:recorded[4],checked:bronPrijsDatum}:null);
@@ -122,6 +159,7 @@ function configureModel(p){
         'Voor deze combinatie berekent Rura de prijs op maat. U kunt uw uitvoering bewaren in de winkelwagen.';
       updatePurchase();return;
     }
+    renderDifferences(values,null,[]);
     const version=++quoteVersion;clearTimeout(priceTimer);unitCents=null;
     discount=0;netPrice=null;showDelivery(null);
     submitWhenReady=false;$('next').disabled=false;
@@ -138,6 +176,8 @@ function configureModel(p){
         if(!response.ok)throw Error();
         const result=await response.json();if(version!==quoteVersion)return;
         if(!Number.isSafeInteger(result.cents)||result.cents<=0)throw Error('Geen prijs ontvangen');
+        livePrices.unshift([values,result.cents]);livePrices.splice(100);
+        renderDifferences(values,result.cents,livePrices);
         discount=result.discount||0;netPrice=result.exCents;unitCents=result.cents;$('quotePrice').textContent=money(unitCents)+' incl. btw';$('quoteInfo').textContent=money(result.exCents)+' excl. btw per stuk'+(result.discount?' · '+result.discount+'% korting verwerkt':'');
         showDelivery({period:result.lead,date:result.deliveryDate,checked:deliveryDay()});
       }catch{if(version===quoteVersion){$('quotePrice').textContent='Prijs niet beschikbaar';$('quoteInfo').textContent='Rura kan deze combinatie nu niet prijzen. Pas een keuze aan of bel 010 303 00 05.';}}
@@ -214,6 +254,20 @@ function configureModel(p){
     form.querySelector('.stepHeader').prepend(back);
     nav.hidden=true;
   }
+  const updateBar=installPurchaseBar(p,editing?'Wijzigingen bewaren':'In winkelwagen');
+  const specs=document.createElement('details');
+  specs.className='technicalDetails';
+  specs.innerHTML='<summary>Uw uitvoering en technische gegevens</summary><dl class="currentSpecs"></dl>';
+  const links=document.createElement('div');links.className='specLinks';
+  if(architecture(p))links.innerHTML='<a href="assets/meetblad.pdf" download>Meetblad (PDF)</a>';
+  if(controls.has('prod_profile_types'))links.insertAdjacentHTML('beforeend','<a href="assets/profielen.pdf" download>Profieldoorsneden (PDF)</a>');
+  const exportButton=document.createElement('button');exportButton.type='button';exportButton.textContent='Specificaties downloaden';
+  exportButton.onclick=()=>{
+    const text=[p.name,'',...choices().map(([name,value])=>name+' — '+value),'','Rura Kozijnen · 010 303 00 05'].join('\r\n');
+    const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download='Rura-'+p.id+'-uitvoering.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+  };
+  links.append(exportButton);specs.append(links);form.parentElement.after(specs);
   installVisualTools(p,controls,form);
   refresh();scheduleQuote();
 }

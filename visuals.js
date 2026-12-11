@@ -112,11 +112,11 @@ function installVisualTools(product,controls,form){
   const end=document.createElement('h3');end.className='sectionTitle';end.hidden=true;end.textContent='Overzicht';marker.before(end);
   const color=controls.get('prod_color_profile_exterior')||controls.get('aluminum_product_extirior_color');
   if(color){
-    const sample=document.createElement('a');sample.className='sampleRequest textLink';sample.textContent='Gratis kleurstaal aanvragen';
+    const sample=document.createElement('a');sample.className='sampleRequest textLink';sample.textContent='Kleurstaal aanvragen';
     function updateSample(){
-      sample.href='mailto:info@rurakozijnen.nl?subject='+encodeURIComponent('Aanvraag kleurstaal – '+product.name)+'&body='+encodeURIComponent('Beste Rura,\n\nKunt u mij laten weten of u een gratis kleurstaal kunt opsturen voor '+product.name+' in '+color.value+'?\n\nMijn naam en adres zijn:\n');
+      sample.href='mailto:info@rurakozijnen.nl?subject='+encodeURIComponent('Aanvraag kleurstaal – '+product.name)+'&body='+encodeURIComponent('Beste Rura,\n\nKunt u mij laten weten of u een gratis kleurstaal kunt opsturen voor '+product.name+'?\nBinnenzijde: '+(controls.get('prod_color_inside')?.value||controls.get('aluminum_product_interior_color')?.value||'in overleg')+'\nBuitenzijde: '+color.value+(controls.has('prod_color_moving_part_profile_exterior')?'\nVleugel: '+controls.get('prod_color_moving_part_profile_exterior').value:'')+'\n\nMijn naam en adres zijn:\n');
     }
-    updateSample();color.addEventListener('input',updateSample);color.closest('.originalRow').append(sample);
+    updateSample();form.addEventListener('input',updateSample);color.closest('.originalRow').append(sample);
   }
 }
 function setupDepth(product,controls,form,drawing,button,bar){
