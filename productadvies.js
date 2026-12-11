@@ -1,0 +1,98 @@
+const modelCopy={
+  2981:'Drie glasplaten en twee isolerende spouwen beperken warmteverlies. Controleer of uw kozijn geschikt is voor de dikte en het gewicht van triple glas.',
+  2979:'HR++ glas bestaat uit twee glasplaten met een isolerende spouw. Kies de glasopbouw die past bij uw kozijn en de plek van de ruit.',
+  2974:'Een folie tussen de glaslagen houdt bij breuk scherven bij elkaar. Dit gelaagde glas heeft geen isolerende spouw.',
+  2730:'Eén glasplaat zonder isolerende spouw. Geschikt voor toepassingen waarbij warmte-isolatie geen belangrijke rol speelt.',
+  487:'Dit vaste raam laat veel daglicht binnen en kan niet open. Een goede keuze voor een vrij uitzicht als u de ruimte op een andere manier ventileert.',
+  1181:'Zet het raam op de kiepstand om te ventileren of draai het helemaal open. Houd aan de binnenkant ruimte vrij voor het draaiende raam.',
+  1183:'De bovenkant van het raam kantelt naar binnen om te ventileren. Het raam draait niet zijwaarts open.',
+  2673:'Het grote onderste raam is vast. Met het kleinere kiepraam erboven ventileert u de ruimte zonder het uitzicht op ooghoogte te onderbreken.',
+  3345:'U kunt het onderste raam draaien of kiepen. Het aparte kiepraam erboven geeft u een tweede mogelijkheid om te ventileren.',
+  3445:'Onder het draai-kiepraam zit een vast ondervak. De horizontale tussenregel bepaalt waar het opengaande deel begint.',
+  3297:'Boven het draai-kiepraam zit een vast glasvak. Zo komt er ook boven het opengaande raam daglicht binnen.',
+  3476:'Een horizontale tussenregel verdeelt dit kozijn in twee vaste glasvakken boven elkaar. Beide vakken blijven gesloten.',
+  1056:'Twee vaste ruiten naast elkaar verdelen een brede opening in twee vakken. Geen van beide ramen kan open.',
+  1177:'U kunt één raam draaien of kiepen. Het aangrenzende vaste glasvak zorgt voor extra daglicht.',
+  1230:'Twee raamvleugels komen in het midden samen. Open beide vleugels voor een brede opening zonder vaste middenstijl.',
+  3396:'Een draai-kiepraam en een vast raam staan naast elkaar. Boven elk raam zit een vast bovenlicht.',
+  3262:'Het draai-kiepraam beslaat ongeveer een derde van de breedte. Het grotere vaste deel houdt het uitzicht zo vrij mogelijk.',
+  3382:'Twee kiepramen naast elkaar laten u aan één of beide kanten ventileren. Ze draaien niet zijwaarts open.',
+  3309:'Eén deel van het kozijn kiept naar binnen. Het glasvak ernaast blijft vast.',
+  3416:'Onder het vaste bovenlicht zitten twee raamvleugels met een stolpsluiting. Als beide openstaan, blijft het midden vrij.',
+  3424:'Naast het vaste raam zit een draai-kiepraam met een apart kiepend bovenlicht. U kunt dus ook hoog in het kozijn ventileren.',
+  3325:'Dit kozijn combineert een draai-kiepraam met een vast bovenlicht en een vast glasvak ernaast.',
+  3317:'De twee onderste glasvakken zijn vast. Een kiepend bovenlicht aan één kant zorgt voor ventilatie.',
+  1167:'Twee verticale stijlen verdelen het kozijn in drie vaste glasvakken naast elkaar. Kies dit model voor daglicht zonder opengaande delen.',
+  1244:'Het middelste raam is vast. De twee buitenste ramen kunt u onafhankelijk van elkaar draaien of kiepen.',
+  1262:'Het middelste raam kan draaien en kiepen. De twee vaste zijvakken laten aan weerszijden licht binnen.',
+  3369:'Onder drie vaste bovenlichten zit een draai-kiepraam tussen twee vaste zijvakken. U ventileert via het middelste raam.',
+  3359:'De twee buitenste draai-kiepramen flankeren een vast middenraam. Daarboven loopt een rij van drie vaste bovenlichten.',
+  3276:'Eén draai-kiepraam naast twee vaste ruiten geeft u een brede glaspartij met één opengaand deel.',
+  3253:'Twee draai-kiepramen naast elkaar laten u per raam kiezen tussen ventileren en volledig openen.',
+  3337:'Alle drie de ramen kunnen draaien en kiepen. U kiest zelf welk deel van de brede raamopening u gebruikt.',
+  2567:'De twee middelste glasvakken zijn vast. Aan beide uiteinden kunt u een raam draaien of kiepen.',
+  3289:'Vier draai-kiepramen naast elkaar geven u op vier plaatsen de keuze tussen ventileren en volledig openen.',
+  1742:'Dit aluminium kozijn combineert een draai-kiepraam met een bovenlicht en een vast glasvak.',
+  1325:'De schuivende deur beweegt langs het andere deel van de pui. Zo houdt u de ruimte voor de doorgang vrij, binnen en op het terras.',
+  1331:'Deze dubbele schuifpui heeft twee schuivende delen voor een brede doorgang tussen uw woning en de tuin.',
+  2120:'Met deze aluminium schuifpui verbindt u binnen en buiten zonder draaicirkel. Houd bij de indeling rekening met de looproute naar uw terras.',
+  2298:'Voor het zagen van constructiehout en kunststof met een reciprozaag. Controleer voor gebruik of er spijkers of schroeven in het hout zitten.',
+  2308:'Dit reciprozaagblad is bedoeld voor constructiehout met spijkers of schroeven, bijvoorbeeld bij het verwijderen van een oud kozijn.',
+  2310:'Dit blad is bedoeld voor het zagen van metaal met een reciprozaag. Controleer of de aansluiting bij uw machine past.'
+};
+const sameLayout={1701:487,1719:1181,1741:1183,2446:3476,2451:1056,1720:1177,2414:3253,1745:1230,1743:3262,2441:1167,1740:1244,1744:1262,2442:3337};
+function descriptionFor(p){
+  if(modelCopy[p.id])return modelCopy[p.id];
+  if(sameLayout[p.id])return modelCopy[sameLayout[p.id]];
+  const name=p.name.toLowerCase();
+  if(/^deur [a-z]+$/.test(name)&&!name.startsWith('deur met ')){
+    const letterbox=maatwerk.models[p.id].some(i=>maatwerk.fields[i].key==='prod_brievenbus');
+    return 'De '+p.name.slice(5)+' is een kunststof voordeur met kozijn op maat. '+(letterbox?'U kunt bij dit model ook een brievenbus kiezen.':'Stem de kleur van de binnenkant af op uw hal en de buitenkant op uw gevel.');
+  }
+  const lines=[];
+  if(name.includes('dubbele'))lines.push('Met twee deurvleugels maakt u de doorgang breder wanneer u dat nodig hebt.');
+  if(name.includes('zijlichten'))lines.push('De glasvakken aan beide zijden laten daglicht binnen als de deur gesloten is.');
+  else if(name.includes('zijlicht'))lines.push('Het smalle glasvak naast de deur brengt extra daglicht naar binnen.');
+  if(name.includes('borstwering'))lines.push('Een horizontale regel verdeelt de deur in een boven- en ondervak.');
+  if(name.includes('bovenlicht'))lines.push('Via het glas boven de deur valt ook hoog in de ruimte licht binnen.');
+  return lines.join(' ')||'Deze kunststof achterdeur met kozijn vormt een directe doorgang naar buiten. Controleer aan welke kant u ruimte hebt om de deur te openen.';
+}
+function relatedFamily(p){
+  if(/schuifpui/i.test(p.name))return 'schuifpuien';
+  return p.cat==='aluminium'?'kozijnen':p.cat;
+}
+function productAdvice(p){
+  if(!p)return;
+  const intro=document.createElement('div');intro.className='productIntro';
+  const [w,h]=modelLimits(p);
+  intro.innerHTML='<p>'+escapeText(descriptionFor(p))+'</p>';
+  if(w&&h)intro.insertAdjacentHTML('beforeend','<details><summary>Afmetingen en maatadvies</summary><dl><dt>Breedte</dt><dd>'+w.min+' – '+w.max+' mm</dd><dt>Hoogte</dt><dd>'+h.min+' – '+h.max+' mm</dd></dl><p>Heeft u een afwijkende maat? <a href="advies.html">Vraag Rura om advies</a>.</p></details>');
+  screen.querySelector('h1').after(intro);
+  const family=relatedFamily(p),section=sections[p.cat].find(s=>belongs(p,s));
+  const alternatives=products.filter(q=>q.id!==p.id&&relatedFamily(q)===family&&(maatwerk.models[q.id]?.length||q.cat==='zaagbladen'));
+  if(!alternatives.length)return;
+  const block=document.createElement('section');block.className='related';block.setAttribute('aria-labelledby','relatedTitle');
+  block.innerHTML='<h2 id="relatedTitle">Gerelateerde producten</h2><div class="grid"></div>';
+  screen.append(block);
+  const grid=block.querySelector('.grid'),form=$('orderForm');
+  function update(){
+    const size=dimensionKeys.map(k=>form?.elements.namedItem(k));
+    const valid=size.every(c=>c?.validity.valid&&c.valueAsNumber>0);
+    const [width,height]=size.map(c=>c?.valueAsNumber);
+    const fits=q=>valid&&fitsModel(q,width,height);
+    const score=q=>(fits(q)?100:0)+(q.cat===p.cat?10:0)+(section&&belongs(q,section)?5:0);
+    const best=alternatives.slice().sort((a,b)=>score(b)-score(a)||Math.abs(a.price-p.price)-Math.abs(b.price-p.price)).slice(0,3);
+    grid.innerHTML=best.map(q=>card(q)).join('');
+    best.forEach((q,i)=>{
+      const link=grid.children[i];
+      link.href=itemUrl(q.id)+(fits(q)?'&breedte='+width+'&hoogte='+height:'');
+      if(valid){
+        const note=document.createElement('span');note.className='fitNote';
+        note.textContent=fits(q)?'Past bij '+width+' × '+height+' mm':'Andere maat nodig';
+        link.querySelector('h3').after(note);
+      }
+    });
+  }
+  for(const key of dimensionKeys)form?.elements.namedItem(key)?.addEventListener('input',update);
+  update();
+}

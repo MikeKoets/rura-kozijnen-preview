@@ -386,7 +386,7 @@ if(page==='index'){
 if(page==='projecten')renderProjects();
 if(page==='inspiratie')renderInspiration();
 if(page==='assortiment')assortment();
-if(page==='product')product();
+if(page==='product'){product();productAdvice(byId(query.get('id')));}
 if(page==='winkelwagen'){
   cart();
   screen.onchange=e=>{if(e.target.matches('[data-qty]')){const rows=basket(),row=rows[e.target.dataset.qty];if(!row){cart();return;}if(!e.target.reportValidity()){e.target.value=row.qty;return;}row.qty=e.target.valueAsNumber;if(writeCart(rows))cart();}};

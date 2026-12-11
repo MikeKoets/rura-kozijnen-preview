@@ -568,3 +568,21 @@ html:has(.withPurchaseBar){scroll-padding-bottom:calc(80px + env(safe-area-inset
 .galleryPager button:first-child::after{transform:rotate(-135deg)}
 
 .top.audienceBar a:hover,.audienceChoices button:hover{color:#f5da99}
+.productIntro{max-width:68ch;color:#49544e;margin:12px 0 16px;line-height:1.6}
+.productIntro p{margin:0}
+.productIntro summary{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14px;font-weight:600;min-height:44px;color:#29392e}
+.productIntro summary::-webkit-details-marker{display:none}
+.productIntro summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.productIntro details[open] summary:after{transform:rotate(225deg)}
+.productIntro dl{display:grid;grid-template-columns:90px auto;margin:0 0 8px;font-size:14px}
+.productIntro dd{margin:0;font-weight:600}
+.productIntro details p{font-size:14px}.productIntro a{text-decoration:underline}
+.related{margin-top:64px;border-top:1px solid #dcdad2;padding-bottom:24px}
+.related .model .fitNote{display:block;color:#54634e;font-size:13px;font-weight:500;margin:0 0 12px}
+.related .model{min-width:0}
+@media(max-width:720px){
+  .productIntro{font-size:14px;margin:8px 0}
+  .related{margin-top:32px}
+  .shop .related .grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:73%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+  .related .model{scroll-snap-align:start}
+}
