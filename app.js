@@ -52,7 +52,7 @@ function basket(){
       if(!row.values||row.unitCents!=null)continue;
       const match=exactQuote(row.id,codedSelection(row));
       if(match){
-        row.unitCents=match[1];
+        row.unitCents=match[1];row.discount=match[2];
         row.delivery={period:match[3],date:match[4],checked:bronPrijsDatum};
       }
     }
@@ -442,8 +442,10 @@ function empty(){return '<p>Uw winkelwagen is leeg.</p><a class="cta" href="asso
 function summary(rows){
   if(rows.some(row=>unitPrice(row)===null))return '<aside class="summary"><h3>Besteloverzicht</h3><div class="sum"><strong>Totaal</strong><b>Op aanvraag</b></div><p>Voor één of meer uitvoeringen is een maatwerkprijs nodig. Dit is een testbestelling.</p>';
   const gross=total(rows),net=Math.round(gross/1.21);
+  const discounts=[...new Set(rows.map(r=>String(r.discount||'')).filter(v=>/^\d+(?:[,.]\d+)?$/.test(v)&&parseFloat(v)>0))];
+  const saving=discounts.length?'<p class="discountNote">Korting verwerkt op de betreffende artikelen · '+discounts.join('% / ')+'%</p>':'';
   const items=rows.reduce((n,r)=>n+r.qty,0);
-  return '<aside class="summary"><h3>Besteloverzicht</h3><p>'+items+(items===1?' artikel':' artikelen')+'</p><dl class="orderAmounts"><div><dt>Exclusief btw</dt><dd>'+money(net)+'</dd></div><div><dt>Btw (21%)</dt><dd>'+money(gross-net)+'</dd></div></dl><div class="sum"><strong>Totaal incl. btw</strong><b>'+money(gross)+'</b></div><p class="hint">Exclusief eventuele verzendkosten en montage. Dit is een testbestelling.</p>';
+  return '<aside class="summary"><h3>Besteloverzicht</h3><p>'+items+(items===1?' artikel':' artikelen')+'</p>'+saving+'<dl class="orderAmounts"><div><dt>Exclusief btw</dt><dd>'+money(net)+'</dd></div><div><dt>Btw (21%)</dt><dd>'+money(gross-net)+'</dd></div></dl><div class="sum"><strong>Totaal incl. btw</strong><b>'+money(gross)+'</b></div><p class="hint">Exclusief eventuele verzendkosten en montage. Dit is een testbestelling.</p>';
 
 }
 function cartImage(row,index){
@@ -475,8 +477,7 @@ function checkout(){
   if($('checkout'))$('checkout').onsubmit=e=>{
     e.preventDefault();const current=basket();
     if(JSON.stringify(current)!==JSON.stringify(rows)){location.href='winkelwagen.html';return;}
-    if(!storeData('rura-testorder',{number:'R-'+Date.now().toString(36).toUpperCase(),rows}))return;
-    if(writeCart([]))location.replace('bevestiging.html');
+    completePreview(e.currentTarget,rows);
   };
 }
 function receipt(){
@@ -508,7 +509,7 @@ if(page==='index'){
 }
 if(page==='projecten')renderProjects();
 if(page==='inspiratie')renderInspiration();
-if(page==='assortiment')assortment();
+
 if(page==='product'){product();productAdvice(byId(query.get('id')));}
 if(page==='winkelwagen'){
   cart();

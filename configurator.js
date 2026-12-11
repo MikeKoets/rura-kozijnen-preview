@@ -286,15 +286,15 @@ function configureModel(p){
     if(quotePending){submitWhenReady=true;$('next').disabled=true;return;}
     if(localPrice && unitCents===null){error.textContent='Er is nog geen maatwerkprijs. De prijs wordt opnieuw opgehaald.';scheduleQuote();return;}
     const rows=basket(), line=editing?.line || crypto.randomUUID();
-    const row={id:p.id,line,qty:Number(form.elements.qty.value),values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery};
+    const row={id:p.id,line,qty:Number(form.elements.qty.value),values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery,discount};
     const at=rows.findIndex(r=>r.line===line);
     if(at>=0)rows[at]=row;else rows.push(row);
-    if(writeCart(rows))location.href='winkelwagen.html';
+    if(writeCart(rows)){form.dispatchEvent(new Event('rura-added'));location.href='winkelwagen.html';}
   });
   form.querySelector('.wizardActions').before(priceCard);
   projectTools(priceCard,()=>{
     if(quotePending||!form.checkValidity()||(localPrice&&!unitCents))return [];
-    return [{id:p.id,qty:form.elements.qty.valueAsNumber,values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery}];
+    return [{id:p.id,qty:form.elements.qty.valueAsNumber,values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery,discount}];
   });
   if(studioModel(p.id)){
     const row=priceCard.querySelector('.quickTools'),nav=form.querySelector('.wizardActions');

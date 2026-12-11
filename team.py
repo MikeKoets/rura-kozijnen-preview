@@ -79,6 +79,8 @@ def handle(data, token):
         elif not account:
             raise TeamError(401, 'Meld u opnieuw aan.')
         elif action in ('save','order'):
+            if data.get('team')!=account[0]:
+                raise TeamError(409, 'Het actieve team is gewijzigd.')
             name = data['name'].strip() if action=='save' else data['number']
             rows = data['rows']
             if not name or len(name)>80 or (action=='order' and not re.fullmatch(r'R-[A-Z0-9-]{5,50}', name)):

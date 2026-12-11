@@ -18,7 +18,7 @@
     if(Object.hasOwn(directions,direction)&&!query.has('bewerken')&&!location.hash){
       const index=directionIndex(p),field=directionField(p);
       const select=field&&document.getElementsByName(field.key)[0];
-      if(index>=0&&select){select.value=field.options[index];select.dispatchEvent(new Event('change',{bubbles:true}));}
+      if(index>=0&&select){select.value=field.options[index];select.dispatchEvent(new Event('input',{bubbles:true}));}
     }
     return;
   }

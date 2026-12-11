@@ -156,12 +156,12 @@ async function priceProject(rows){
         const response=await fetch('/prijs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id,values})});
         const data=await response.json();
         if(!response.ok||!Number.isSafeInteger(data.cents)||data.cents<=0)throw Error();
-        item.unitCents=data.cents;
+        item.unitCents=data.cents;item.discount=data.discount;
         item.delivery={period:data.lead,date:data.deliveryDate,checked:deliveryDay()};
       }catch{throw Error('De actuele prijs voor '+byId(row.id).name+' kon niet worden opgehaald. Controleer uw keuzes en probeer het opnieuw.');}
     }else{
       const match=exactQuote(row.id,values);
-      item.unitCents=match?.[1]??null;
+      item.unitCents=match?.[1]??null;item.discount=match?.[2];
       item.delivery=match?{period:match[3],date:match[4],checked:bronPrijsDatum}:null;
     }
     priced.push(item);
@@ -331,7 +331,7 @@ function projectActions(group,entry,feedback){
     try{
       const rows=decodeRows(encodeRows(entry.rows)).map(({line,...row})=>row);
       if(!rows.length)throw Error('Controleer de uitvoeringen. U kunt maximaal 100 regels per project delen.');
-      await requestTeam({action:'save',name:entry.name,rows,expectedUpdated:origin?.updated});
+      await requestTeam({action:'save',team,name:entry.name,rows,expectedUpdated:origin?.updated});
       const saved=teamState.projects.find(p=>p.name===entry.name);
       if(saved&&entry.id){
         entry.origin={team,name:saved.name,updated:saved.updated};

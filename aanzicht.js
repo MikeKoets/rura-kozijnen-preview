@@ -10,7 +10,7 @@ function paneFinish(choice,color){
 }
 // The same glass masks are shared by the live preview, gallery and order summary.
 function glassLighting(mask,view,w,h){
-  const indoor=view==='interior',room=view==='facade';
+  const indoor=view==='interior',room=view==='facade'||view==='overlay';
   const src=indoor?'tuinlicht':'woonlicht';
   const cw=Math.max(1000,1000*h/w),ch=Math.max(1000,1000*w/h);
   const scene=indoor||room?'<image href="assets/sfeer/'+src+'.webp" x="'+(1000-cw)/2+'" y="'+(1000-ch)/2+'" width="'+cw+'" height="'+ch+'" preserveAspectRatio="none"/>':'<rect width="1000" height="1000" fill="#dad6cf"/>';
@@ -52,7 +52,7 @@ const windowLayouts={
   1744:['f','l','f'],2442:['l','l','r'],2120:['f','s']
 };
 function renderFrame(product,value,W,H,color,sash,frameGrain,leafGrain,dx,dy,flip,view){
-  const layout=windowLayouts[product.id],inside=view==='interior',room=view==='facade';
+  const layout=windowLayouts[product.id],inside=view==='interior',room=view==='facade'||view==='overlay';
   const backwards=inside===flip,deep=/verdiept/i.test(value('prod_profile_types'));
   const joint=/HVL/i.test(value('prod_profile_types'));
   const scale=W/Math.max(1,Number(value('prod_external_width_in_mm'))||1000);
