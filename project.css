@@ -84,3 +84,21 @@
   .quickTools button{flex-direction:column;gap:6px;font-size:12px;min-height:54px}
   .priceSnapshot .saving{font-size:11px;padding:4px 6px}
 }
+.bizWorkspace{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;margin:24px 0}
+.bizPanel{background:#f6f6f1;border:1px solid var(--line);border-radius:8px;padding:18px 22px;min-width:0;font:400 15px/1.5 Inter,Arial,sans-serif;overflow-wrap:anywhere}
+.bizPanel summary{cursor:pointer;font-weight:600;line-height:1.55}
+.bizPanel h3{margin:18px 0 8px;font-size:21px}
+.bizPanel h3:first-child{margin-top:0}
+.bizPanel [role=status]{white-space:pre-line;margin-bottom:0}
+.bizPanel [role=status]:empty,.bizActions [hidden],.bizPanel[hidden]{display:none}
+.bizActions{margin:12px 0}
+.bizGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:16px 0}
+.bizPanel label{display:grid;align-content:end;gap:6px;min-width:0;font-size:14px;font-weight:500}
+.bizPanel input{font:400 16px/1.45 Inter,Arial,sans-serif;border:1px solid #bec5bb;border-radius:5px;width:100%;min-width:0;min-height:44px;background:white;color:#26382d;padding:9px}
+.bizPanel .bizCheck,.teamRow{display:flex;align-items:center;gap:10px;margin:14px 0}
+.bizPanel input[type=checkbox]{width:19px;height:19px;min-height:19px;flex-shrink:0;accent-color:#26382d}
+.bizPanel .bizCost{grid-template-columns:1fr minmax(100px,160px) 200px;align-items:center;gap:14px;padding-block:12px;border-top:1px solid var(--line)}
+.bizPanel small{display:block;color:#546259;font-size:13px;font-weight:400;letter-spacing:0}
+.bizPanel output{display:block;font-weight:600;margin:12px 0}
+.teamRow{justify-content:space-between;border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:800px){.bizWorkspace{grid-template-columns:1fr}.bizPanel{padding:14px}.bizPanel .bizCost{grid-template-columns:1fr;gap:6px}.bizActions button{flex-grow:1}}

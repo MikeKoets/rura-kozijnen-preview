@@ -170,7 +170,9 @@ async function priceProject(rows){
 }
 function renderProjects(){
   const incoming=sharedRows(),saved=projects();
-  screen.innerHTML=crumbs('Mijn projecten')+'<h1>Mijn projecten</h1><p>Bewaar uw keuzes in deze browser of deel een kopie via een link.</p>';
+  screen.innerHTML=crumbs('Mijn projecten')+'<h1>Mijn projecten</h1><p>Open een uitvoering om deze aan te passen. Uw projecten blijven in deze browser tot u ze zelf deelt.</p>';
+  if(typeof installSavedComparison==='function')installSavedComparison(screen);
+  renderWorkspace();
   if(location.hash.startsWith('#keuze=')&&!incoming.length)screen.insertAdjacentHTML('beforeend','<p role="alert">Deze gedeelde link is onvolledig of verlopen.</p>');
   if(incoming.length)saved.unshift({name:'Gedeelde uitvoering',rows:incoming});
   for(const entry of saved){
@@ -196,6 +198,7 @@ function renderProjects(){
       finally{add.disabled=false;}
     };
     group.append(add,feedback);projectTools(group,()=>entry.rows,entry.id?entry:null);
+    projectActions(group,entry,feedback);
     if(entry.id){
       const remove=document.createElement('button');remove.className='removeProject';remove.textContent='Project verwijderen';
       remove.onclick=()=>{remove.textContent='Definitief verwijderen';remove.onclick=()=>{if(storeData(projectKey,projects().filter(p=>p.id!==entry.id)))renderProjects();};};group.append(remove);
@@ -246,20 +249,24 @@ async function pdfPicture(src){
   ctx.drawImage(image,(760-image.width*scale)/2,(760-image.height*scale)/2,image.width*scale,image.height*scale);
   return canvas.toDataURL('image/jpeg',.94);
 }
-async function downloadQuote(rows,name){
+async function downloadQuote(rows,name,brand){
   const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
   const day=new Date().toLocaleDateString('nl-NL');
-  const logo=new Image();logo.src='assets/rura-kozijnen-logo-goud-600x124.png';await logo.decode();
+  const logo=new Image();
+  if(!brand||brand.logo){logo.src=brand?.logo||'assets/rura-kozijnen-logo-goud-600x124.png';await logo.decode();}
   const text=(s,x,y,size=10,bold=false)=>{
     pdf.setFont('helvetica',bold?'bold':'normal');pdf.setFontSize(size);pdf.setTextColor(36,51,43);
     pdf.text(String(s).replace(/\u00a0/g,' '),x,y);
   };
   function header(){
-    pdf.addImage(logo,'PNG',17,14,54,11);
+    if(logo.naturalWidth){
+      const scale=Math.min(54/logo.naturalWidth,17/logo.naturalHeight);
+      pdf.addImage(logo,'PNG',17,21-logo.naturalHeight*scale/2,logo.naturalWidth*scale,logo.naturalHeight*scale);
+    }else text(brand.company.slice(0,36),17,21,12,true);
     text('CONCEPTOFFERTE     /     '+day,127,21,9,true);
     pdf.setDrawColor(169,142,84);pdf.line(17,31,193,31);
     text(name.slice(0,60),17,42,13,true);
-    text('Rura Kozijnen    ·    Kaasmakerstraat 32, Rotterdam    ·    010 303 00 05    ·    info@rurakozijnen.nl',17,282,9);
+    text(brand?brand.company+'    ·    '+brand.contact:'Rura Kozijnen    ·    Kaasmakerstraat 32, Rotterdam    ·    010 303 00 05    ·    info@rurakozijnen.nl',17,282,9);
   }
   pdf.setProperties({title:'Conceptofferte – '+name});
   for(const [index,row] of rows.entries()){
@@ -267,8 +274,8 @@ async function downloadQuote(rows,name){
     const p=byId(row.id);
     text(row.qty+' × '+p.name,17,54,12,true);
     pdf.addImage(await pdfPicture(await rasterDrawing(row)),'JPEG',17,59,68,68);
-    const rate=unitPrice(row);
-    text('Per stuk incl. btw',94,79,10);
+    const rate=brand?brand.rates[index]:unitPrice(row);
+    text(brand?'Per stuk excl. btw':'Per stuk incl. btw',94,79,10);
     text(rate===null?'Prijs op aanvraag':money(rate),94,88,16,true);
     text('Verwachte levering',94,104,10);
     text(deliveryText(row.delivery),94,112,10,true);
@@ -280,13 +287,306 @@ async function downloadQuote(rows,name){
       left.forEach((v,i)=>text(v,17,y+i*4,9,true));right.forEach((v,i)=>text(v,89,y+i*4,9));y+=height;
     }
     if(y>246){pdf.addPage();header();y=58;}
-    text('Regeltotaal incl. btw     '+(rate===null?'Op aanvraag':money(rate*row.qty)),17,y+6,10,true);
+    text((brand?'Regeltotaal excl. btw     ':'Regeltotaal incl. btw     ')+(rate===null?'Op aanvraag':money(rate*row.qty)),17,y+6,10,true);
     if(index===rows.length-1){
-      const priced=rows.every(r=>unitPrice(r)!==null);
-      const gross=total(rows),net=Math.round(gross/1.21);
+      const priced=brand||rows.every(r=>unitPrice(r)!==null);
+      const gross=brand?brand.gross:total(rows),net=brand?brand.net:Math.round(gross/1.21);
       text(priced?'Excl. btw '+money(net)+'     Btw '+money(gross-net)+'     Totaal incl. btw '+money(gross):'Projecttotaal op aanvraag',17,y+15,11,true);
-      text('Prijsindicatie exclusief montage en transport. Rura bevestigt de uitvoering, prijs en planning.',17,y+23,9);
+      text(brand?'Concept inclusief 21% btw, exclusief montage en transport. Levering onder voorbehoud.':'Prijsindicatie exclusief montage en transport. Rura bevestigt de uitvoering, prijs en planning.',17,y+23,9);
     }
   }
-  pdf.save('Rura-conceptofferte.pdf');
+  pdf.save(brand?'Klantofferte.pdf':'Rura-conceptofferte.pdf');
+}
+
+// A team copy only contains configurations. Never transfer local cost prices or logos.
+let teamState;
+function saveCopy(name,rows,origin){
+  const copy={id:crypto.randomUUID(),name:name.slice(0,60),rows:rows.map(r=>({...r,...(r.values?{line:crypto.randomUUID()}:{})})),origin};
+  if(!storeData(projectKey,[copy,...projects()]))return;
+  renderProjects();
+  document.querySelector('.savedProject[data-local]')?.scrollIntoView({block:'start'});
+}
+function projectActions(group,entry,feedback){
+  const actions=document.createElement('div');
+  actions.className='toolActions bizActions';
+  actions.innerHTML='<button data-clone>Project dupliceren</button><button data-quote aria-expanded="false">Klantofferte met eigen logo</button><button data-sync hidden>Delen met team</button>';
+  feedback.before(actions);
+  if(entry.id)group.dataset.local=entry.id;
+  actions.querySelector('[data-clone]').onclick=()=>saveCopy('Kopie van '+entry.name,entry.rows);
+  const quote=actions.querySelector('[data-quote]');
+  const form=document.createElement('form');
+  form.className='bizPanel';form.hidden=true;actions.after(form);
+  quote.onclick=()=>{
+    form.hidden=!form.hidden;quote.setAttribute('aria-expanded',String(!form.hidden));
+    if(!form.childElementCount)clientQuote(form,entry);
+  };
+  const publish=actions.querySelector('[data-sync]');
+  publish.hidden=!teamState?.user;
+  publish.onclick=async()=>{
+    const team=teamState.team;
+    const origin=entry.origin?.team===team&&entry.origin.name===entry.name?entry.origin:null;
+    const existing=teamState.projects.find(p=>p.name===entry.name);
+    if(existing&&!origin){feedback.textContent='Deze projectnaam bestaat al in het team. Open de teamversie of wijzig de lokale projectnaam.';return;}
+    publish.disabled=true;
+    try{
+      const rows=decodeRows(encodeRows(entry.rows)).map(({line,...row})=>row);
+      if(!rows.length)throw Error('Controleer de uitvoeringen. U kunt maximaal 100 regels per project delen.');
+      await requestTeam({action:'save',name:entry.name,rows,expectedUpdated:origin?.updated});
+      const saved=teamState.projects.find(p=>p.name===entry.name);
+      if(saved&&entry.id){
+        entry.origin={team,name:saved.name,updated:saved.updated};
+        storeData(projectKey,projects().map(p=>p.id===entry.id?{...p,origin:entry.origin}:p));
+      }
+      feedback.textContent='Opgeslagen voor team '+team+'.';
+    }catch(error){feedback.textContent=error.message;}
+    finally{publish.disabled=false;}
+  };
+}
+async function logoImage(file){
+  if(!file?.size)return null;
+  if(file.size>2e6||!['image/png','image/jpeg'].includes(file.type))throw Error('Kies een PNG- of JPG-logo van maximaal 2 MB.');
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,900/bitmap.width,360/bitmap.height);
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+  return canvas.toDataURL('image/png');
+}
+function clientQuote(form,entry){
+  form.innerHTML=`<h3>Klantofferte</h3>
+    <div class="bizGrid">
+      <label>Bedrijfsnaam<input name="company" required maxlength="36" pattern=".*\\S.*"></label>
+      <label>Telefoon of e-mail<input name="contact" required maxlength="45" pattern=".*\\S.*"></label>
+      <label>Logo (PNG of JPG, max. 2 MB)<input name="logo" type="file" accept="image/png,image/jpeg"></label>
+      <label>Brutomarge op verkoopprijs (%)<input type="number" min="0" max="95" step="0.01" value="20" required name="margin"></label>
+    </div>
+    <p>Vul uw gecontroleerde inkoopprijs per stuk excl. btw in. Een particuliere referentieprijs is geen zakelijk tarief. Bij 20% marge wordt € 80 inkoop € 100 verkoop.</p>
+    <div data-costs></div><output aria-live="polite"></output>
+    <label class="bizCheck"><input type="checkbox" required> Ik heb de inkoopprijzen gecontroleerd bij mijn leverancier.</label>
+    <button class="cta">Klantofferte downloaden (PDF)</button><p role="status"></p>`;
+  const costs=entry.rows.map(row=>{
+    const ref=row.values?exactQuote(row.id,codedSelection(row))?.[1]:unitPrice({id:row.id,qty:row.qty});
+    const label=document.createElement('label');
+    const size=[row.values?.prod_external_width_in_mm,row.values?.prod_external_height_in_mm].filter(Boolean).join(' × ');
+    label.className='bizCost';
+    label.innerHTML='<span>'+row.qty+' × '+escapeText(byId(row.id).name)+' '+escapeText(size)+'<small>'+(ref?'Particulier excl. btw · '+money(Math.round(ref/1.21))+' · '+bronPrijsDatum:'Geen referentieprijs')+'</small></span><input type="number" min="0.01" max="999999.99" step="0.01" required placeholder="Inkoop €"><strong></strong>';
+    form.querySelector('[data-costs]').append(label);return label.querySelector('input');
+  });
+  const fields=form.elements;
+  function calculate(){
+    const basisPoints=Math.round(fields.margin.valueAsNumber*100);
+    const rates=costs.map(input=>{
+      const cost=Math.round(input.valueAsNumber*100);
+      const rate=input.validity.valid&&fields.margin.validity.valid?Math.round(cost*10000/(10000-basisPoints)):null;
+      input.nextElementSibling.textContent=rate?'Verkoop '+money(rate)+' p/st.':'';
+      return rate;
+    });
+    const net=rates.reduce((sum,n,i)=>sum+n*entry.rows[i].qty,0),gross=Math.round(net*1.21);
+    form.querySelector('output').textContent=rates.every(Boolean)?'Verkoop excl. btw '+money(net)+' · Incl. btw '+money(gross):'Alleen de verkoopprijzen komen op de klantofferte.';
+    return {rates,net,gross};
+  }
+  form.oninput=e=>{
+    if(e.target.type!=='checkbox')form.querySelector('[type=checkbox]').checked=false;
+    calculate();
+  };
+  calculate();
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const status=form.querySelector('[role=status]'),button=form.querySelector('button');
+    try{
+      button.disabled=true;status.textContent='Offerte wordt gemaakt…';
+      const brand={...calculate(),company:fields.company.value.trim(),contact:fields.contact.value.trim(),logo:await logoImage(fields.logo.files[0])};
+      await loadLibrary('pdf.js');
+      await downloadQuote(entry.rows.map(row=>({...row,delivery:null})),entry.name,brand);
+      status.textContent='Uw klantofferte is klaar.';
+    }catch(error){status.textContent=error.message;}
+    finally{button.disabled=false;}
+  };
+}
+function renderWorkspace(){
+  const tools=document.createElement('div');tools.className='bizWorkspace';
+  tools.innerHTML=`<details class="bizPanel"><summary>Project importeren uit Excel</summary>
+    <p>Download de modellenlijst en vul het tabblad Project in. Vervang de voorbeeldregel. Standaardopties kunt u na het importeren per uitvoering aanpassen.</p>
+    <div class="toolActions"><button data-template>Excel-sjabloon downloaden</button></div>
+    <form><div class="bizGrid">
+      <label>Projectnaam<input name="project" maxlength="60" required></label>
+      <label>Excel-bestand (.xlsx, max. 2 MB)<input name="sheet" type="file" accept=".xlsx" required></label>
+    </div><button class="cta">Controleren en importeren</button></form><p role="status"></p></details>
+    <details class="bizPanel" id="team"><summary>Teamprojecten en bestellingen</summary><div data-team></div><p role="status"></p></details>`;
+  screen.append(tools);
+  const form=tools.querySelector('form'),status=tools.querySelector('[role=status]');
+  tools.querySelector('[data-template]').onclick=async e=>{
+    const button=e.currentTarget;
+    try{button.disabled=true;status.textContent='Sjabloon maken…';await excelTemplate();status.textContent='Sjabloon gedownload.';}
+    catch(error){status.textContent=error.message;}
+    finally{button.disabled=false;}
+  };
+  form.onsubmit=async e=>{
+    e.preventDefault();const button=form.querySelector('button');
+    try{
+      button.disabled=true;status.textContent='Regels controleren…';
+      const name=form.elements.project.value.trim();
+      if(!name)throw Error('Vul de projectnaam in.');
+      const rows=await importProject(form.elements.sheet.files[0]);
+      saveCopy(name,rows);
+    }catch(error){status.textContent=error.message;}
+    finally{button.disabled=false;}
+  };
+  const host=tools.querySelector('[data-team]');
+  if(location.hostname==='127.0.0.1'&&location.port==='8786'){
+    if(teamState)paintTeam();
+    else requestTeam().catch(error=>host.textContent=error.message);
+  }else host.innerHTML='<p>Teams en bestelstatus zijn beschikbaar op de lokale teamserver. Hier kunt u projecten op dit apparaat bewaren, een kopie delen via een link en klantoffertes maken.</p>';
+}
+async function requestTeam(body){
+  let response,data;
+  try{
+    response=await fetch('/api/team',{cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});
+    data=await response.json();
+  }catch{throw Error('De teamserver is niet bereikbaar. Vernieuw de pagina om opnieuw te verbinden.');}
+  if(!response.ok){
+    if(response.status===401){teamState={user:null};paintTeam();}
+    throw Error(data.error||'Actie mislukt. Vernieuw uw teamgegevens en probeer opnieuw.');
+  }
+  teamState=data;paintTeam();
+}
+function paintTeam(){
+  const panel=$('team'),host=panel.querySelector('[data-team]'),status=panel.querySelector('[role=status]');
+  const state=teamState;
+  for(const button of screen.querySelectorAll('[data-sync]'))button.hidden=!state.user;
+  host.innerHTML=state.user?`<p>Team <b>${escapeText(state.team)}</b> · ${escapeText(state.user)}</p>
+    <div class="toolActions"><button data-action="refresh">Vernieuwen</button><button data-action="logout">Uitloggen</button></div>
+    <h3>Gedeelde projecten</h3><div data-projects></div><h3>Bestelgeschiedenis</h3><div data-orders></div>
+    <h3>Teamleden</h3><p>${state.members.map(escapeText).join(', ')}</p>`:
+    '<p>Gebruik een apart testaccount op deze previewserver. U deelt alleen projecten waarvoor u ‘Delen met team’ kiest.</p>';
+  async function act(body,button){
+    try{
+      button.disabled=true;status.textContent='Even geduld…';await requestTeam(body);
+      status.textContent=body?.action==='invite'?'Teamlid toegevoegd. Geef de inloggegevens zelf door.':'';
+    }catch(error){status.textContent=error.message;}
+    finally{button.disabled=false;}
+  }
+  if(state.user){
+    for(const button of host.querySelectorAll('[data-action]'))button.onclick=()=>act(button.dataset.action==='logout'?{action:'logout'}:null,button);
+    for(const [type,items] of [['projects',state.projects],['orders',state.orders]]){
+      const list=host.querySelector('[data-'+type+']');
+      if(!items.length)list.textContent=type==='orders'?'Nog geen teambestellingen.':'Deel een lokaal project met uw team om het hier te zien.';
+      for(const item of items){
+        const row=document.createElement('div');row.className='teamRow toolActions';
+        const title=type==='orders'?'Bestelling '+item.number+' · '+item.status:item.name;
+        const span=document.createElement('span');span.textContent=title;
+        const date=document.createElement('small');date.textContent=new Date(item.updated).toLocaleString('nl-NL')+' · '+item.rows.length+' regels';
+        span.append(date);row.append(span);list.append(row);
+        const open=document.createElement('button');open.textContent=type==='orders'?'Als project openen':'Lokale kopie openen';
+        open.onclick=()=>{
+          const rows=decodeRows(encodeRows(item.rows));
+          if(!rows.length){status.textContent='Deze uitvoeringen kunnen niet worden geopend.';return;}
+          saveCopy(type==='orders'?'Bestelling '+item.number:item.name,rows,type==='projects'?{team:state.team,name:item.name,updated:item.updated}:null);
+        };
+        row.append(open);
+      }
+    }
+  }
+  if(state.user&&!state.owner)return;
+  const form=document.createElement('form');
+  form.innerHTML=`<div class="bizGrid">
+    ${state.user?'':'<label>Teamnaam<input name="team" minlength="2" maxlength="60" required></label>'}
+    <label>${state.user?'Nieuw teamlid':'Gebruikersnaam'}<input name="user" autocomplete="username" minlength="2" maxlength="60" required></label>
+    <label>Wachtwoord (min. 10 tekens)<input name="password" type="password" autocomplete="${state.user?'new-password':'current-password'}" minlength="10" maxlength="128" required></label></div>
+    <div class="toolActions">${state.user?'<button value="invite">Teamlid toevoegen</button>':'<button class="cta" value="login">Inloggen</button><button value="register">Team aanmaken</button>'}</div>`;
+  form.onsubmit=e=>{
+    e.preventDefault();const button=e.submitter||form.querySelector('button');
+    act({...Object.fromEntries(new FormData(form)),action:button.value},button);
+  };
+  host.append(form);
+}
+const importHeaders=['Model-ID','Aantal','Breedte (mm)','Hoogte (mm)'];
+async function excelTemplate(){
+  await loadLibrary('assets/excel.js');
+  const book=new ExcelJS.Workbook();
+  function sheet(name,headers,widths){
+    const tab=book.addWorksheet(name,{views:[{state:'frozen',ySplit:1}]});
+    tab.addRow(headers);tab.getRow(1).height=24;
+    tab.getRow(1).eachCell((cell,i)=>{
+      tab.getColumn(i).width=widths[i-1];
+      cell.font={bold:true,color:{argb:'FFFFFFFF'}};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF26382D'}};
+    });
+    return tab;
+  }
+  const main=sheet('Project',importHeaders,[18,16,22,22]);main.addRow([487,1,1000,1000]);
+  const list=sheet('Modellen',['Model-ID','Product','Breedte min–max (mm)','Hoogte min–max (mm)'],[18,66,29,29]);
+  for(const p of products){
+    const fields=maatwerk.models[p.id]?.map(i=>maatwerk.fields[i]);
+    if(!fields?.length&&p.cat!=='zaagbladen')continue;
+    const range=key=>{const f=fields?.find(v=>v.key===key);return f?f.min+' – '+f.max:'Leeg laten';};
+    list.addRow([p.id,p.name,range('prod_external_width_in_mm'),range('prod_external_height_in_mm')]);
+  }
+  list.autoFilter='A1:D'+list.rowCount;
+  const url=URL.createObjectURL(new Blob([await book.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const link=document.createElement('a');link.href=url;link.download='Rura-project.xlsx';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function defaultRow([id,qty,width,height]){
+  const p=byId(id);
+  if(!Number.isInteger(id)||!p)throw Error('Onbekend model-ID.');
+  if(!Number.isInteger(qty)||qty<1||qty>99)throw Error('Gebruik een geheel aantal van 1 t/m 99.');
+  if(p.cat==='zaagbladen'){
+    if(width!=null||height!=null)throw Error('Laat de maten voor zaagbladen leeg.');
+    return {id,qty};
+  }
+  const fields=maatwerk.models[id]?.map(i=>maatwerk.fields[i]);
+  if(!fields?.length)throw Error('Dit product heeft geen importeerbare uitvoering.');
+  const values={},choices=[];
+  for(const f of fields){
+    if(['ventilation_grille_ral_color','stangbediening_rooster','u_rubber_rooster'].includes(f.key))continue;
+    if(f.key==='prod_brievenbus'&&fields.some(a=>a.key==='door_types')&&!['buren','hattem','urk','workum'].includes(codedSelection({id,values}).door_types))continue;
+    const value=f.key==='prod_external_width_in_mm'?width:f.key==='prod_external_height_in_mm'?height:f.value;
+    if(f.kind==='number'&&(value==null||!Number.isInteger(Number(value))||Number(value)<Number(f.min)||Number(value)>Number(f.max)))throw Error(f.label+' moet tussen '+f.min+' en '+f.max+' liggen.');
+    values[f.key]=String(value);choices.push([f.label,String(value)]);
+  }
+  const limit=maatwerk.areaLimits[codedSelection({id,values}).type_of_glass];
+  if(limit&&width*height>limit*1e6)throw Error('Standaardglas ondersteunt maximaal '+limit+' m².');
+  const bar=Number(values.hart_stijl_vanaf_onderzijde_X);
+  if(bar&&[3445,3476,3650,3737,3754,3775,3776].includes(id)&&(bar<300||bar>height-300))throw Error('Hoogte te klein voor de standaard stijlverdeling.');
+  return {id,qty,values,choices,line:crypto.randomUUID()};
+}
+async function importProject(file){
+  if(!file?.size||file.size>2e6||!file.name.toLowerCase().endsWith('.xlsx'))throw Error('Kies een .xlsx-bestand van maximaal 2 MB.');
+  await loadLibrary('assets/excel.js');
+  const book=new ExcelJS.Workbook();
+  try{
+    const buffer=await file.arrayBuffer(),view=new DataView(buffer);
+    // Inspect the ZIP directory before expanding the workbook in memory.
+    let end=buffer.byteLength-22;
+    while(end>=0&&view.getUint32(end,true)!==0x06054b50)end--;
+    if(end<0||view.getUint16(end+10,true)>250)throw Error();
+    let offset=view.getUint32(end+16,true),size=0;
+    while(offset<end){
+      if(view.getUint32(offset,true)!==0x02014b50)throw Error();
+      size+=view.getUint32(offset+24,true);
+      if(size>12000000)throw Error();
+      offset+=46+view.getUint16(offset+28,true)+view.getUint16(offset+30,true)+view.getUint16(offset+32,true);
+    }
+    await book.xlsx.load(buffer);
+  }catch{throw Error('Dit bestand is te groot of onleesbaar. Gebruik het Excel-sjabloon.');}
+  const sheet=book.getWorksheet('Project');
+  if(!sheet||importHeaders.some((v,i)=>sheet.getCell(1,i+1).value!==v))throw Error('Laat het tabblad Project en de kolomkoppen van het sjabloon intact.');
+  if(sheet.rowCount>101)throw Error('Gebruik maximaal 100 projectregels.');
+  const rows=[],errors=[];
+  sheet.eachRow((row,i)=>{
+    if(i===1)return;
+    try{
+      if(row.values.slice(5).some(v=>v!=null))throw Error('Gebruik alleen de vier kolommen van het sjabloon.');
+      const cells=importHeaders.map((v,j)=>{
+        const value=row.getCell(j+1).value;
+        if(value==null)return null;
+        if(!/^\d+$/.test(String(value).trim()))throw Error(v+' moet een geheel getal zijn.');
+        return Number(value);
+      });
+      rows.push(defaultRow(cells));
+    }catch(error){errors.push('Rij '+i+' · '+error.message);}
+  });
+  if(errors.length)throw Error(errors.join('\n'));
+  if(!rows.length)throw Error('Voeg eerst een product toe op het tabblad Project.');
+  if(decodeRows(encodeRows(rows)).length!==rows.length)throw Error('Niet alle uitvoeringen kunnen opnieuw worden geopend. Verdeel het bestand over kleinere projecten.');
+  return rows;
 }
