@@ -67,3 +67,10 @@ body:has(.houseStudio[open]){overflow:hidden}
 .houseOptions .fitStatus{font-size:13px;color:#46544a}
 .houseOptions .fitStatus:empty{display:none}
 .houseOptions .saveFacade,.houseOptions .adjustFit{padding:10px 14px;text-align:center;font:600 14px Inter,sans-serif;color:#294539;border:1px solid #bec7bd;border-radius:8px;background:white;cursor:pointer}
+.houseImage.selectOpening{cursor:crosshair;touch-action:manipulation}
+.houseImage .cornerDot{position:absolute;width:13px;height:13px;transform:translate(-50%,-50%);border:2px solid white;border-radius:50%;box-shadow:0 0 0 2px #284535;background:#284535;pointer-events:none}
+.cornerGuide{margin:8px 0;padding:8px 12px;background:#f3f1e9;border-radius:6px;color:#21382a}
+.houseOptions .chooseOpening{border:0;background:transparent;text-align:left;color:#294539;text-decoration:underline;cursor:pointer}
+.houseImage .fitPanel{visibility:hidden}
+.houseStudio:has(.fitLayer[hidden]) .photoCompare{display:none}
+.selectOpening:focus-visible::after{content:"+";position:absolute;left:var(--cursor-x);top:var(--cursor-y);transform:translate(-50%,-50%);color:white;text-shadow:0 0 3px black;font:bold 24px sans-serif;pointer-events:none}

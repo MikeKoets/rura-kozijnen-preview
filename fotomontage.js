@@ -1,47 +1,3 @@
-// Look for long boundaries on both sides of a candidate opening.
-// The tap narrows the search when the facade contains several windows.
-function openingInPhoto(image,aspect,focus){
-  const scale=180/Math.max(image.naturalWidth,image.naturalHeight);
-  const c=document.createElement('canvas');
-  c.width=Math.max(1,Math.round(image.naturalWidth*scale));
-  c.height=Math.max(1,Math.round(image.naturalHeight*scale));
-  const ctx=c.getContext('2d'),w=c.width,h=c.height;
-  ctx.drawImage(image,0,0,w,h);
-  const pixels=ctx.getImageData(0,0,w,h).data;
-  const lum=new Float32Array(w*h);
-  for(let i=0;i<lum.length;i++)lum[i]=pixels[i*4]*.299+pixels[i*4+1]*.587+pixels[i*4+2]*.114;
-  const vertical=new Float32Array((h+1)*w),horizontal=new Float32Array((w+1)*h);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    const i=y*w+x;
-    const dx=Math.abs(lum[i+(x<w-1?1:0)]-lum[i-(x?1:0)]);
-    const dy=Math.abs(lum[i+(y<h-1?w:0)]-lum[i-(y?w:0)]);
-    vertical[i+w]=vertical[i]+Math.min(85,Math.max(0,dx-.35*dy));
-    horizontal[y*(w+1)+x+1]=horizontal[y*(w+1)+x]+Math.min(85,Math.max(0,dy-.35*dx));
-  }
-  let best=0,box;
-  for(let x=1;x<w-8;x+=2)for(let y=1;y<h-8;y+=2){
-    for(let b=Math.max(10,Math.round(w*.12));x+b<w;b+=3){
-      if(focus&&(x>focus[0]*w||x+b<focus[0]*w))continue;
-      for(let d=Math.max(10,Math.round(h*.13),Math.round(b/aspect*.65));y+d<h&&d<=b/aspect*1.6;d+=3){
-        if(focus&&(y>focus[1]*h||y+d<focus[1]*h))continue;
-        const sides=[x,x+b].map(k=>(vertical[(y+d)*w+k]-vertical[y*w+k])/d);
-        for(const k of [y,y+d])sides.push((horizontal[k*(w+1)+x+b]-horizontal[k*(w+1)+x])/b);
-        const area=b*d/(w*h);
-        const score=(Math.min(...sides)*.55+sides.reduce((a,b)=>a+b)/4*.45)*Math.pow(area,.19)/(1+.4*Math.abs(Math.log(b/d/aspect)));
-        if(score>best){best=score;box=[x/w,y/h,(x+b)/w,(y+d)/h];}
-      }
-    }
-  }
-  if(best<9||!box){
-    const rw=Math.min(.52,.62*h*aspect/w),rh=rw*w/aspect/h;
-    const x=Math.max(0,Math.min(1-rw,(focus?.[0]??.5)-rw/2));
-    const y=Math.max(0,Math.min(1-rh,(focus?.[1]??.5)-rh/2));
-    box=[x,y,x+rw,y+rh];
-  }
-  const [x,y,a,b]=box;
-  return {points:[[x,y],[a,y],[a,b],[x,b]],detected:best>=9};
-}
-
 // Map each photo pixel back into the chosen model with the inverse homography.
 // This uses the same four corners as the interactive preview.
 async function makeFacadePhoto(photo,node,points){
@@ -64,6 +20,54 @@ async function makeFacadePhoto(photo,node,points){
   const w=Math.min(canvas.width,Math.ceil(Math.max(...target.map(p=>p[0]))))-x0;
   const h=Math.min(canvas.height,Math.ceil(Math.max(...target.map(p=>p[1]))))-y0;
   const patch=ctx.getImageData(x0,y0,Math.max(1,w),Math.max(1,h));
+  const forward=m.inverse();
+  const original=patch.data.slice();
+  function photoIndex(u,v){
+    const x=100*u,y=100*v,z=forward.m14*x+forward.m24*y+forward.m44;
+    const px=Math.floor((forward.m11*x+forward.m21*y+forward.m41)/z)-x0;
+    const py=Math.floor((forward.m12*x+forward.m22*y+forward.m42)/z)-y0;
+    return 4*(Math.max(0,Math.min(h-1,py))*w+Math.max(0,Math.min(w-1,px)));
+  }
+  // Opposing parallel edges spanning most of a pane indicate an old mullion.
+  // Interpolate its reflection from the glass immediately on either side.
+  function findBars(horizontal){
+    const steps=160,edges=[];
+    for(let i=11;i<steps-11;i++){
+      const diffs=[];
+      for(let j=12;j<89;j+=2){
+        const index=t=>horizontal?photoIndex(j/100,t):photoIndex(t,j/100);
+        const left=index((i-1)/steps),right=index((i+1)/steps);
+        diffs.push((original[right]-original[left])*.299+(original[right+1]-original[left+1])*.587+(original[right+2]-original[left+2])*.114);
+      }
+      diffs.sort((a,b)=>a-b);
+      const lo=diffs[9],hi=diffs[diffs.length-10];
+      const strength=lo>14?lo:hi< -14?hi:0;
+      if(!strength)continue;
+      const prev=edges.at(-1);
+      if(prev&&i-prev.i<=2&&Math.sign(prev.strength)===Math.sign(strength)){
+        if(Math.abs(strength)>Math.abs(prev.strength))Object.assign(prev,{i,strength});
+      }else edges.push({i,strength});
+    }
+    const bars=[];
+    for(let k=1;k<edges.length;k++){
+      const a=edges[k-1],b=edges[k];
+      if(b.i-a.i<2||b.i-a.i>15||a.strength*b.strength>=0)continue;
+      bars.push([(a.i-2)/steps,(b.i+2)/steps]);k++;
+    }
+    return bars;
+  }
+  const horizontalBars=findBars(true),verticalBars=findBars(false);
+  // Sample the photographed sill and jambs for the local illumination.
+  const frameLight=[];
+  for(const [u,v] of [[.035,.25],[.965,.25],[.035,.75],[.965,.75],[.25,.035],[.75,.965]]){
+    const sample=m.inverse().transformPoint(new DOMPoint(100*u,100*v));
+    const sx=Math.max(0,Math.min(w-1,Math.round(sample.x/sample.w)-x0));
+    const sy=Math.max(0,Math.min(h-1,Math.round(sample.y/sample.w)-y0));
+    const i=4*(sy*w+sx);
+    frameLight.push(.299*patch.data[i]+.587*patch.data[i+1]+.114*patch.data[i+2]);
+  }
+  frameLight.sort((a,b)=>a-b);
+  const median=frameLight[3];
   for(let j=0;j<h;j++)for(let i=0;i<w;i++){
     const x=i+x0+.5,y=j+y0+.5,z=m.m14*x+m.m24*y+m.m44;
     const u=(m.m11*x+m.m21*y+m.m41)/(100*z),v=(m.m12*x+m.m22*y+m.m42)/(100*z);
@@ -71,7 +75,32 @@ async function makeFacadePhoto(photo,node,points){
     const index=4*(Math.floor(u*1024)+1024*Math.floor(v*1024));
     const a=source[index+3]/255;
     const dest=4*(i+w*j);
-    for(let k=0;k<3;k++)patch.data[dest+k]=a*source[index+k]+(1-a)*patch.data[dest+k];
+    // Green in the model marks glass transmission. Retain the photographed
+    // scene there and use the original frame luminance for detail and shadows.
+    const red=source[index],green=source[index+1],blue=source[index+2];
+    const glass=Math.max(0,(green-Math.max(red,blue))/255);
+    const coverage=a*(1-glass);
+    if(glass>.2){
+      const hb=horizontalBars.find(([lo,hi])=>v>=lo&&v<=hi);
+      const vb=verticalBars.find(([lo,hi])=>u>=lo&&u<=hi);
+      if(hb||vb){
+        const blend=(value,range)=>range?[[range[0],(range[1]-value)/(range[1]-range[0])],[range[1],(value-range[0])/(range[1]-range[0])]]:[[value,1]];
+        const reflected=[0,0,0];
+        for(const [su,wu] of blend(u,vb))for(const [sv,wv] of blend(v,hb)){
+          const sample=photoIndex(su,sv);
+          for(let k=0;k<3;k++)reflected[k]+=wu*wv*original[sample+k];
+        }
+        for(let k=0;k<3;k++)patch.data[dest+k]=reflected[k];
+      }
+    }
+    if(coverage<.01)continue;
+    const light=.299*patch.data[dest]+.587*patch.data[dest+1]+.114*patch.data[dest+2];
+    const exposure=Math.min(1.05,Math.max(.60,.54+median/310));
+    const shade=exposure*Math.max(.67,Math.min(1.21,1+(light-median)/300));
+    for(let k=0;k<3;k++){
+      const channel=(source[index+k]-(k===1?255*glass:0))/Math.max(.01,1-glass);
+      patch.data[dest+k]=coverage*channel*shade+(1-coverage)*patch.data[dest+k];
+    }
   }
   ctx.putImageData(patch,x0,y0);
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error()),'image/jpeg',.94));

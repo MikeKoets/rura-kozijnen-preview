@@ -10,7 +10,8 @@ function paneFinish(choice,color){
 }
 // The same glass masks are shared by the live preview, gallery and order summary.
 function glassLighting(mask,view,w,h){
-  const indoor=view==='interior',room=view==='facade'||view==='overlay';
+  if(view==='overlay')return '<rect width="1000" height="1000" fill="#00ff00" mask="url(#'+mask+')"/>';
+  const indoor=view==='interior',room=view==='facade';
   const src=indoor?'tuinlicht':'woonlicht';
   const cw=Math.max(1000,1000*h/w),ch=Math.max(1000,1000*w/h);
   const scene=indoor||room?'<image href="assets/sfeer/'+src+'.webp" x="'+(1000-cw)/2+'" y="'+(1000-ch)/2+'" width="'+cw+'" height="'+ch+'" preserveAspectRatio="none"/>':'<rect width="1000" height="1000" fill="#dad6cf"/>';
@@ -52,7 +53,7 @@ const windowLayouts={
   1744:['f','l','f'],2442:['l','l','r'],2120:['f','s']
 };
 function renderFrame(product,value,W,H,color,sash,frameGrain,leafGrain,dx,dy,flip,view){
-  const layout=windowLayouts[product.id],inside=view==='interior',room=view==='facade'||view==='overlay';
+  const layout=windowLayouts[product.id],inside=view==='interior',room=view==='facade';
   const backwards=inside===flip,deep=/verdiept/i.test(value('prod_profile_types'));
   const joint=/HVL/i.test(value('prod_profile_types'));
   const scale=W/Math.max(1,Number(value('prod_external_width_in_mm'))||1000);
@@ -79,7 +80,7 @@ function renderFrame(product,value,W,H,color,sash,frameGrain,leafGrain,dx,dy,fli
     '<linearGradient id="edgeShade" x2=".32" y2="1"><stop stop-color="#000" stop-opacity=".37"/><stop offset=".6" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".28"/></linearGradient>'+
     '<linearGradient id="lever"><stop stop-color="#555955"/><stop offset=".38" stop-color="#f8f6f1"/><stop offset="1" stop-color="#71726c"/></linearGradient>'+
     '<g id="scenery">'+(inside||room?'<image href="assets/sfeer/'+(inside?'tuinlicht':'woonlicht')+'.webp" width="'+W+'" height="'+H+'" preserveAspectRatio="xMidYMid slice"/>':'')+
-    rect(0,0,W,H,'url(#glans)','opacity="'+(inside?.12:room?.24:1)+'"')+'</g></defs>';
+    (view==='overlay'?rect(0,0,W,H,'#00ff00'):rect(0,0,W,H,'url(#glans)','opacity="'+(inside?.12:room?.24:1)+'"'))+'</g></defs>';
   result+=surround(0,0,W,H,color,frameGrain);
   for(const x of [0,W])for(const y of [0,H]){
     const a=x?-border:border,b=y?-border:border;
@@ -139,7 +140,7 @@ function glazedDoor(p,value,W,H,color,sash,frameGrain,leafGrain,view){
   function pane(x,y,w,h,choice,vent){
     if(w<1||h<1)return;
     const finish=paneFinish(choice,sash);
-    out+=rect(x-1,y-1,w+2,h+2,'#30332f')+'<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="'+[x,y,w,h].join(' ')+'">'+image+rect(0,0,W,H,'url(#glans)','opacity="'+(image?.22:1)+'"')+'</svg>';
+    out+=rect(x-1,y-1,w+2,h+2,'#30332f')+'<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="'+[x,y,w,h].join(' ')+'">'+image+(view==='overlay'?rect(0,0,W,H,'#00ff00'):rect(0,0,W,H,'url(#glans)','opacity="'+(image?.22:1)+'"'))+'</svg>';
     if(finish)out+=rect(x,y,w,h,'transparent').replace('fill="transparent"',finish);
     out+=rect(x,y,w,h,'none','stroke="#000" stroke-opacity=".14" stroke-width="1.5"');
     if(vent)for(let i=0;i<4;i++)out+=rect(x,y+i*r*.16,w,r*.15,color,'stroke="#666" stroke-width=".25"');

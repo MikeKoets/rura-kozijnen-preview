@@ -27,10 +27,11 @@ function installFacade(product,form){
       </div>
       <label class="photoCompare">Voor<input type="range" min="0" max="100" value="100" aria-label="Voor en na" id="compareHouse">Na</label>
     </div><div class="houseOptions">
-      <p>Kies een foto van uw gevel. Het gekozen kozijn wordt in de foto geplaatst. Bij meerdere ramen kunt u op een ander raam tikken.</p>
+      <p>Kies de originele gevelfoto. Tik daarna de vier buitenhoeken van het bestaande kozijn aan.</p>
       <button type="button" class="photoChange" hidden>Andere foto kiezen</button>
       <input hidden id="housePhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Gevelafbeelding">
       <span role="alert"></span><span class="fitStatus" role="status"></span>
+      <button type="button" class="chooseOpening" hidden>Ander raam aanwijzen</button>
       <button type="button" class="adjustFit" aria-pressed="false" hidden>Hoeken aanpassen</button>
       <a class="saveFacade" download="Rura-gevel.jpg" hidden>Bewaar gevelfoto</a>
       <label>Model<select id="houseModel"></select></label>
@@ -46,6 +47,8 @@ function installFacade(product,form){
   const exterior=['prod_color_profile_exterior','aluminum_product_extirior_color'];
   const leaf='prod_color_moving_part_profile_exterior';
   const fields=p=>maatwerk.models[p.id].map(i=>maatwerk.fields[i]);
+  let corners=null;
+  let cursor=[.25,.25];
   let points,objectUrl,selected,values,version=0,timer,outputUrl;
   const result=dialog.querySelector('.houseResult'),save=dialog.querySelector('.saveFacade');
   const adjust=dialog.querySelector('.adjustFit'),status=dialog.querySelector('.fitStatus');
@@ -83,18 +86,59 @@ function installFacade(product,form){
       }catch{if(version===run)status.textContent='Het samenvoegen is mislukt. Pas de positie aan om het opnieuw te proberen.';}
     },120);
   }
-  function place(focus){
-    const aspect=Number(values[widthKey])/Number(values[heightKey]);
-    const match=openingInPhoto(img,aspect,focus);
-    points=match.points;editing(!match.detected);
-    status.textContent=match.detected?'Het kozijn wordt geplaatst…':'Raam niet duidelijk herkend. Sleep de hoeken naar de juiste plek.';
-    position();compose();
+  const choose=dialog.querySelector('.chooseOpening');
+  const cornerNames=['linksboven','rechtsboven','rechtsonder','linksonder'];
+  function cornerPrompt(){
+    status.textContent='Tik '+cornerNames[corners.length]+' op de buitenrand van het kozijn ('+(corners.length+1)+' van 4).';
+    guide.textContent=status.textContent;
   }
+  const guide=document.createElement('p');
+  guide.className='cornerGuide';guide.hidden=true;stage.after(guide);
+  function resetCursor(){
+    cursor=[[.25,.25],[.75,.25],[.75,.75],[.25,.75]][corners.length].slice();
+    drawCursor();
+  }
+  function drawCursor(){
+    stage.style.setProperty('--cursor-x',100*cursor[0]+'%');stage.style.setProperty('--cursor-y',100*cursor[1]+'%');
+  }
+  function beginSelection(){
+    invalidate();points=null;corners=[];
+    layer.hidden=adjust.hidden=true;
+    stage.querySelectorAll('.cornerDot').forEach(el=>el.remove());
+    guide.hidden=false;cornerPrompt();stage.classList.add('selectOpening');
+    stage.tabIndex=0;stage.setAttribute('aria-label','Raamopening kiezen. Gebruik de pijltjestoetsen en Enter voor elke hoek.');resetCursor();
+  }
+  choose.onclick=beginSelection;
   stage.onclick=e=>{
-    if(img.hidden||e.target.closest('button')||layer.classList.contains('editingFit'))return;
-    const rect=stage.getBoundingClientRect();
-    place([(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height]);
+    if(!corners||img.hidden||e.target.closest('button'))return;
+    const rect=img.getBoundingClientRect();
+    const x=Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width));
+    const y=Math.min(1,Math.max(0,(e.clientY-rect.top)/rect.height));
+    markCorner(x,y);
   };
+  stage.onkeydown=e=>{
+    if(!corners||e.target!==stage)return;
+    const shifts={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();markCorner(...cursor);return;}
+    if(!shifts[e.key])return;
+    e.preventDefault();cursor=cursor.map((n,i)=>Math.max(0,Math.min(1,n+shifts[e.key][i]*(e.shiftKey?.05:.005))));drawCursor();
+  };
+  function markCorner(x,y){
+    corners.push([x,y]);
+    const dot=document.createElement('i');dot.className='cornerDot';
+    dot.style.left=x*100+'%';dot.style.top=y*100+'%';stage.append(dot);
+    if(corners.length<4){cornerPrompt();resetCursor();return;}
+    const valid=corners.every(([x,y],i)=>{
+      const [ax,ay]=corners[(i+1)%4],[bx,by]=corners[(i+2)%4];
+      return (ax-x)*(by-y)-(ay-y)*(bx-x)>.001;
+    });
+    if(!valid){beginSelection();guide.textContent='De hoeken kruisen elkaar. Begin opnieuw linksboven.';return;}
+    points=corners;corners=null;stage.tabIndex=-1;stage.removeAttribute('aria-label');
+    stage.querySelectorAll('.cornerDot').forEach(el=>el.remove());
+    stage.classList.remove('selectOpening');
+    layer.hidden=adjust.hidden=false;guide.hidden=true;
+    editing(false);position();compose();
+  }
   const handles=['Linksboven','Rechtsboven','Rechtsonder','Linksonder'].map((name,i)=>{
     const button=document.createElement('button');
     button.type='button';
@@ -157,7 +201,7 @@ function installFacade(product,form){
       stage.querySelector('.photoPick').hidden=true;
       stage.style.width='min(100%, '+(img.naturalWidth/img.naturalHeight*58)+'dvh)';
       $('compareHouse').value='100';stage.style.setProperty('--originalShare','0%');
-      place();
+      choose.hidden=false;beginSelection();
     };
     img.onerror=()=>{
       alert.textContent='De foto kan niet worden geopend.';
