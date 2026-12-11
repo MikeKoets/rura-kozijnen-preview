@@ -25,8 +25,8 @@
 #desktopNav{justify-content:space-between;gap:8px;flex-wrap:nowrap;padding:0}
 #desktopNav>a,#desktopNav .categoryMenu>a{display:flex;align-items:center;min-height:52px;white-space:nowrap}
 #desktopNav .subToggle{height:40px}
-#desktopNav .subToggle span::before{content:"";display:block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
-#desktopNav .subToggle[aria-expanded=true] span::before{transform:translateY(2px) rotate(225deg)}
+header .subToggle span::before{content:"";display:block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+header .subToggle[aria-expanded=true] span::before{transform:translateY(2px) rotate(225deg)}
 #desktopNav .shortCategory{display:none}
 @media(min-width:1024px) and (max-width:1279.98px){
   #desktopNav .shortCategory{display:inline}
@@ -309,7 +309,7 @@ body{background:var(--paper);color:var(--ink);font-family:Poppins,"Helvetica Neu
 .categoryMenu{display:grid;grid-template-columns:1fr auto;align-items:center}
 .subToggle{display:grid;place-items:center;width:26px;height:32px;padding:0;border:0;border-radius:4px;background:transparent;color:#70572e;line-height:1}
 .subToggle:hover,.subToggle:focus-visible{background:#f2eee5}
-.subToggle span::before{content:"+"}.subToggle[aria-expanded=true] span::before{content:"−"}
+
 .categoryChildren[hidden]{display:none}
 @media(max-width:1023.98px){
   #desktopNav{display:none}

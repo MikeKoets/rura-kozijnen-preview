@@ -114,7 +114,7 @@ function categoryMenu(cat,nav){
 for(const nav of ['desktopNav','mobileCats']){
   const menu=$(nav);
   const categories=Object.keys(groups).map(cat=>categoryMenu(cat,nav)).join('');
-  menu.innerHTML=nav==='mobileCats'?categories:categories+'<a href="assortiment.html">Assortiment</a><a href="inspiratie.html">Inspiratie</a><a href="advies.html">Contact</a>';
+  menu.innerHTML=nav==='mobileCats'?categories:categories+'<a href="inspiratie.html">Inspiratie</a><a href="advies.html">Contact</a>';
 }
 function closeSubmenus(){
   for(const button of document.querySelectorAll('.subToggle[aria-expanded="true"]')){
