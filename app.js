@@ -205,6 +205,10 @@ function matchesSearch(product,terms){
   const words=searchWords([product.name,groups[product.cat],...product.tags,...labels].join(' '));
   return terms.every(term=>words.some(word=>term.startsWith('hr+')?word===term:word.includes(term)));
 }
+function productRail(block,title){
+  const arrow='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
+  block.innerHTML='<div class="relatedHeading"><h2 id="relatedTitle">' + title + '</h2><div class="shelfControls" hidden><button type="button" aria-label="Vorig product" aria-controls="relatedTrack">'+arrow+'</button><button type="button" aria-label="Volgend product" aria-controls="relatedTrack">'+arrow+'</button></div></div><div class="grid" id="relatedTrack"></div>';
+}
 function setupCarousel(track){
   let cards=Array.from(track.children);
   const buttons=track.parentElement.querySelector('.shelfControls');
@@ -385,6 +389,12 @@ if(page==='index'){
     const distance=event.changedTouches[0].clientX-startX;
     if(Math.abs(distance)>60)chooseScene(([...photos].findIndex(photo=>!photo.hidden)+(distance<0?1:2))%3);
   });
+  // WooCommerce Store API, Rura Kozijnen, orderby=popularity&order=desc, 2026-12-11.
+  const bestsellers=[1181, 1177, 487, 1183, 1262, 1844, 1701, 3737].map(byId).filter(Boolean);
+  productRail($('bestsellers'),'Meest verkochte producten');
+  const rail=$('relatedTrack');
+  rail.innerHTML=bestsellers.map(card).join('');
+  setupCarousel(rail);
   $('finder').innerHTML=finderForm(true);
   $('cards').innerHTML=Object.entries(groups).map(([cat,title],i)=>'<a class="card collection" href="'+catUrl(cat)+'"><img loading="'+(i<2?'eager':'lazy')+'" src="'+photoUrl(cat)+'" alt=""><div>'+title+'</div></a>').join('');
 }

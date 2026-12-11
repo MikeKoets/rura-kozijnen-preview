@@ -72,8 +72,7 @@ function productAdvice(p){
   const alternatives=products.filter(q=>q.id!==p.id&&relatedFamily(q)===family&&(maatwerk.models[q.id]?.length||q.cat==='zaagbladen'));
   if(!alternatives.length)return;
   const block=document.createElement('section');block.className='related';block.setAttribute('aria-labelledby','relatedTitle');
-  const arrow='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
-  block.innerHTML='<div class="relatedHeading"><h2 id="relatedTitle">Gerelateerde producten</h2><div class="shelfControls" hidden><button type="button" aria-label="Vorig product" aria-controls="relatedTrack">'+arrow+'</button><button type="button" aria-label="Volgend product" aria-controls="relatedTrack">'+arrow+'</button></div></div><div class="grid" id="relatedTrack"></div>';
+  productRail(block,'Gerelateerde producten');
   screen.append(block);
   const grid=block.querySelector('.grid'),form=$('orderForm');
   const reset=setupCarousel(grid);
