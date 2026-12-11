@@ -60,3 +60,17 @@
   .serviceGrid { gap: 20px; }
   .reviewCard { padding: 4px 20px; }
 }
+.heroMedia .facade[hidden]{display:none}
+.heroMedia .facade{object-position:center 55%}
+.architectureHero::after{background:linear-gradient(90deg,#111912b0,#151a174d 48%,#151c1810),linear-gradient(0deg,#12171147,transparent 58%)}
+.sceneNav{position:absolute;bottom:16px;right:max(4.5%,(100% - 1280px)/2);display:flex}
+.sceneNav button{background:transparent;border:0;width:44px;height:44px;padding:4px}
+.sceneNav button:before{content:"";display:block;width:100%;height:3px;background:#ffffff75;border-radius:3px}
+.sceneNav button[aria-pressed=true]:before{background:#ffe5ae}
+@media(max-width:720px){
+  .heroMedia .facade{object-position:70% 50%}
+  .architectureHero{min-height:416px}
+  .heroCopy{padding-bottom:56px}
+  .architectureHero::after{background:linear-gradient(0deg,#101812ef,#141b16a3 48%,#1218111f 100%)}
+  .sceneNav{left:4.5%;right:auto;bottom:4px}
+}
