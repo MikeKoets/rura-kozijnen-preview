@@ -75,22 +75,9 @@ def edit(handler, length, catalog, products, limited=False):
             return handler.send_quote({"error": "Controleer de foto, het model en de kleur."}, 400)
         if limited and not reserve(Path.home() / ".rura-gevel-requests.json"):
             return handler.send_quote({"error": "De 10 aanvragen voor deze testomgeving zijn gebruikt. Probeer het later opnieuw."}, 429)
-        request = Request("https://api.openai.com/v1/images/edits",
-                          data=json.dumps(payload).encode(),
-                          headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"].strip(),
-                                   "Content-Type": "application/json"})
-        try:
-            with urlopen(request, timeout=180) as response:
-                image = base64.b64decode(json.load(response)["data"][0]["b64_json"], validate=True)
-            if not image.startswith(b'\xff\xd8\xff'):
-                raise ValueError()
-        except HTTPError as exc:
-            message = {401: "Controleer uw OpenAI API-sleutel en herstart de preview.",
-                       403: "Dit API-project heeft geen toegang tot het beeldmodel.",
-                       429: "Controleer uw OpenAI-tegoed of probeer het later opnieuw."}
-            return handler.send_quote({"error": message.get(exc.code, "OpenAI kon deze foto niet bewerken.")}, 502)
-        except (OSError, ValueError, TypeError, KeyError, IndexError):
-            return handler.send_quote({"error": "Geen bruikbaar beeld ontvangen. Probeer het later opnieuw."}, 502)
+        image, status = generate(payload)
+        if status != 200:
+            return handler.send_quote(image, status)
         handler.send_response(200)
         handler.send_header("Content-Type", "image/jpeg")
         handler.send_header("Cache-Control", "no-store")
@@ -99,3 +86,23 @@ def edit(handler, length, catalog, products, limited=False):
         handler.wfile.write(image)
     finally:
         busy.release()
+
+
+def generate(payload):
+    request = Request("https://api.openai.com/v1/images/edits",
+                      data=json.dumps(payload).encode(),
+                      headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"].strip(),
+                               "Content-Type": "application/json"})
+    try:
+        with urlopen(request, timeout=180) as response:
+            image = base64.b64decode(json.load(response)["data"][0]["b64_json"], validate=True)
+        if not image.startswith(b'\xff\xd8\xff'):
+            raise ValueError()
+    except HTTPError as exc:
+        message = {401: "Controleer uw OpenAI API-sleutel en herstart de preview.",
+                   403: "Dit API-project heeft geen toegang tot het beeldmodel.",
+                   429: "Controleer uw OpenAI-tegoed of probeer het later opnieuw."}
+        return ({"error": message.get(exc.code, "OpenAI kon deze foto niet bewerken.")}, 502)
+    except (OSError, ValueError, TypeError, KeyError, IndexError):
+        return ({"error": "Geen bruikbaar beeld ontvangen. Probeer het later opnieuw."}, 502)
+    return image, 200
