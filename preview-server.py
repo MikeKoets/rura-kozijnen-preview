@@ -2,6 +2,7 @@
 import sys
 sys.dont_write_bytecode = True
 import team
+import gevel_ai
 from http.cookies import SimpleCookie
 import html
 import json
@@ -17,12 +18,18 @@ ROOT = Path(__file__).resolve().parent
 ADDRESS = "127.0.0.1:8786"
 DATA = json.loads((ROOT / "maatwerk-data.js").read_text().split("=", 1)[1].strip().rstrip(";"))
 
+PRODUCTS = {str(p["id"]): p["name"] for p in json.loads(
+    (ROOT / "catalogus.js").read_text().split("=", 1)[1].strip().rstrip(";"))}
+
+
 class Preview(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if path == "/api/gevel" and self.headers.get("Host") == ADDRESS:
+            return self.send_quote({"enabled": gevel_ai.enabled()})
         if path == "/api/team" and self.headers.get("Host")==ADDRESS:
             return self.team_request(None)
         if path == "/":
@@ -32,10 +39,12 @@ class Preview(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
-        if self.path not in ("/prijs","/api/team") or self.headers.get("Host") != ADDRESS or self.headers.get("Origin") != "http://" + ADDRESS:
+        if self.path not in ("/prijs","/api/team","/api/gevel") or self.headers.get("Host") != ADDRESS or self.headers.get("Origin") != "http://" + ADDRESS:
             return self.send_error(403)
         try:
             length = int(self.headers.get("Content-Length", "0"))
+            if self.path == "/api/gevel":
+                return gevel_ai.edit(self, length, DATA, PRODUCTS)
             if self.path == "/api/team":
                 if not 0 < length <= 1500000:
                     return self.send_error(413)
@@ -106,4 +115,16 @@ class Preview(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     ThreadingHTTPServer.request_queue_size = 128
-    ThreadingHTTPServer(("127.0.0.1",8786),Preview).serve_forever()
+    with ThreadingHTTPServer(("127.0.0.1", 8786), Preview) as server:
+        if "--ai" in sys.argv:
+            import getpass
+            import os
+            import subprocess
+            if not gevel_ai.enabled():
+                os.environ["OPENAI_API_KEY"] = getpass.getpass("OpenAI API-sleutel (verborgen, alleen deze sessie): ").strip()
+            if not gevel_ai.enabled():
+                sys.exit("Geen sleutel ingevuld. De AI-preview is niet gestart.")
+            subprocess.run(["open", "http://" + ADDRESS + "/product.html?id=487#gevel"],
+                           env={"PATH": "/usr/bin:/bin"})
+            print("AI-preview actief. Stop met Ctrl+C.")
+        server.serve_forever()
