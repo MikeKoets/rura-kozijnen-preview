@@ -106,8 +106,10 @@ function crumbs(name,cat,section){
 }
 const categoryLinks=Object.entries(groups).map(([key,title])=>'<a href="'+catUrl(key)+'">'+title+'</a>').join('');
 function categoryMenu(cat,nav){
+  const compact=nav==='desktopNav'&&['deuren','schuifpuien'].includes(cat);
+  const title=compact?'<span class="fullCategory">'+groups[cat]+'</span><span class="shortCategory">'+(cat==='deuren'?'Deuren':'Schuifpuien')+'</span>':groups[cat];
   const panelId=nav+'-'+cat;
-  return '<div class="categoryMenu"><a href="'+catUrl(cat)+'">'+groups[cat]+'</a><button type="button" class="subToggle" aria-expanded="false" aria-controls="'+panelId+'" aria-label="Subcategorieën '+groups[cat]+'"><span aria-hidden="true"></span></button><div class="categoryChildren" id="'+panelId+'" hidden>'+(nav==='desktopNav'?'<img class="menuPhoto" src="assets/sfeer/'+cat+'.jpg" loading="lazy" alt="">':'')+sectionLinks(cat)+'</div></div>';
+  return '<div class="categoryMenu"><a href="'+catUrl(cat)+'">'+title+'</a><button type="button" class="subToggle" aria-expanded="false" aria-controls="'+panelId+'" aria-label="Subcategorieën '+groups[cat]+'"><span aria-hidden="true"></span></button><div class="categoryChildren" id="'+panelId+'" hidden>'+(nav==='desktopNav'?'<img class="menuPhoto" src="assets/sfeer/'+cat+'.jpg" loading="lazy" alt="">':'')+sectionLinks(cat)+'</div></div>';
 }
 for(const nav of ['desktopNav','mobileCats']){
   const menu=$(nav);
