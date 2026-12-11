@@ -27,13 +27,33 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
   if(connection){
     const note=actions.querySelector('small');
     note.textContent='GitHub kan bij het genereren om een aanmelding vragen. Gebruik een foto zonder herkenbare personen. Maximaal 10 aanvragen per 24 uur.';
-    connection.onReady(()=>{note.textContent='Privéverbinding actief. Gebruik een foto zonder herkenbare personen. Maximaal 10 aanvragen per 24 uur.';});
+    const check=document.createElement('button');
+    check.type='button';
+    check.className='photoChange';
+    check.textContent='Controleer GitHub-verbinding';
+    note.after(check);
+    controls.push(check);
+    check.onclick=async()=>{
+      if(busy)return;
+      checking=true;refresh();
+      const controller=new AbortController();
+      const cancel=()=>controller.abort();
+      dialog.addEventListener('close',cancel,{once:true});
+      const connected=await connection.connect(controller.signal);
+      connection.close();
+      dialog.removeEventListener('close',cancel);
+      note.textContent=connected ? 'GitHub verbonden. Bij het genereren opent kort een privévenster. Maximaal 10 aanvragen per 24 uur.' :
+        'Nog geen verbinding. Controleer of u bij GitHub bent ingelogd, de Codespace actief is en de browser het venster toestaat.';
+      checking=false;check.hidden=!!connected;
+      refresh();
+    };
+    connection.onReady(()=>{check.hidden=true;note.textContent='Privéverbinding actief. Gebruik een foto zonder herkenbare personen. Maximaal 10 aanvragen per 24 uur.';});
   }
-  let target, url, busy = false;
+  let target, url, busy = false, checking = false;
   function refresh() {
-    generate.disabled = busy || photo.hidden || !consent.checked || !target;
+    generate.disabled = checking || busy || photo.hidden || !consent.checked || !target;
     generate.textContent = busy ? 'Uw gevel wordt bewerkt…' : 'Genereer mijn nieuwe gevel';
-    controls.forEach(control => control.disabled = busy);
+    controls.forEach(control => control.disabled = busy || checking);
     instructions.hidden = !output.hidden;
     find('#useDesign').hidden = output.hidden;
     find('.houseHeading button').disabled = busy;
