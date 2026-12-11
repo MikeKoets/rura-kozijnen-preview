@@ -1,0 +1,8 @@
+@font-face{font-family:Montserrat;src:url("assets/montserrat-latin.woff2") format("woff2");font-weight:100 900;font-display:swap}
+h1,h2,h3,h4,h5,h6,.stepTop h2,#orderForm.showAll .sectionTitle,
+#cards .collection div,#cards .collection:nth-child(-n+2) div,
+#subcategories a span,.cartLine a strong,.serviceGrid strong,
+.trustFaq summary,.fixedWindowInfo summary,.technicalDetails>summary{
+  font-family:Montserrat,Inter,sans-serif;
+}
+#subcategories a span small{font-family:Inter,Arial,sans-serif}

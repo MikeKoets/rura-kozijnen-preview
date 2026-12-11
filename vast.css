@@ -241,8 +241,7 @@ html.viewingPhotos{overflow:hidden;scrollbar-gutter:stable}
 .photoPane.magnified>*{width:200%;height:200%;max-width:none;max-height:none}
 .photoPane:focus-visible{outline:2px solid #98732c;outline-offset:-3px}
 
-@font-face{font-family:Montserrat;src:url("assets/montserrat-latin.woff2") format("woff2");font-weight:100 900;font-display:swap}
-.shop h1.productTitle{font-family:Montserrat,Inter,sans-serif;font-weight:650;font-size:clamp(26px,2.5vw,36px);letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
+.shop h1.productTitle{font-weight:650;font-size:clamp(26px,2.5vw,36px);letter-spacing:-.03em;text-wrap:balance;overflow-wrap:anywhere}
 @media(max-width:999px){
   .shop h1.productTitle{font-size:clamp(20px,5.5vw,26px);margin:0 0 16px}
 }
