@@ -79,4 +79,5 @@ class Preview(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
 if __name__ == "__main__":
+    ThreadingHTTPServer.request_queue_size = 128
     ThreadingHTTPServer(("127.0.0.1",8786),Preview).serve_forever()
