@@ -193,6 +193,17 @@ function configureModel(p){
     if(quotePending||!form.checkValidity()||(localPrice&&!unitCents))return [];
     return [{id:p.id,qty:form.elements.qty.valueAsNumber,values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery}];
   });
+  if(p.id===487){
+    const row=priceCard.querySelector('.quickTools'),nav=form.querySelector('.wizardActions');
+    const share=row.querySelector('[aria-controls=shareChoices]');
+    priceCard.querySelector('.unitHeading').append(share);
+    priceCard.querySelector('.priceSummary').after(priceCard.querySelector('#shareChoices'));
+    row.querySelector('[data-pdf]').lastChild.textContent='Offerte';
+    row.append(nav.querySelector('.forwardStep'),$('next'));
+    const back=nav.querySelector('.backStep');
+    form.querySelector('.stepHeader').prepend(back);
+    nav.hidden=true;
+  }
   installVisualTools(p,controls,form);
   refresh();scheduleQuote();
 }

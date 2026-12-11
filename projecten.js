@@ -70,7 +70,7 @@ function projectTools(parent,getRows,existing){
       for(const toggle of toggles){
         const expanded=open&&toggle===button;
         toggle.setAttribute('aria-expanded',String(expanded));
-        panel.querySelector('#'+toggle.getAttribute('aria-controls')).hidden=!expanded;
+        parent.querySelector('#'+toggle.getAttribute('aria-controls')).hidden=!expanded;
       }
       message('');
     };

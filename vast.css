@@ -1,0 +1,26 @@
+.vast487 .configurator .drawing{aspect-ratio:1;width:100%;height:auto;max-height:none;background:#eeeae4}
+.vast487 .configurator .drawing .modelStack img.fixedPhoto,.vast487 .finishViews .viewImage img.fixedPhoto{object-fit:cover}
+.vast487 .configurator .drawing.inDepth{background:radial-gradient(ellipse at 38% 30%,#faf9f6 5%,#ebe7e0 65%,#ded7ce)}
+.vast487 .drawing.inDepth canvas{touch-action:pan-y;cursor:grab}
+.vast487 .drawing.inDepth canvas:active{cursor:grabbing}
+.vast487 .depthPanel p{margin:4px 0;color:#526058}
+.vast487 #orderForm .unitHeading{justify-content:flex-start;gap:8px}
+.vast487 #orderForm .unitHeading button{display:inline-flex;align-items:center;gap:6px;margin:-6px 0 -6px auto;padding:7px 0 7px 5px;background:none;border:0;color:#44574d;font:550 13px Inter,sans-serif}
+.vast487 #orderForm .quickTools{grid-template-columns:1fr 1fr 1.85fr;align-items:stretch;gap:6px;padding:10px}
+.vast487 #orderForm .quickTools button{border:0;border-radius:6px;font-size:13px;font-weight:600;min-height:46px;gap:7px;padding:6px;flex-direction:row}
+.vast487 #orderForm .quickTools button[hidden],.vast487 #orderForm .backStep[hidden]{display:none}
+.vast487 #orderForm .quickTools .cta{width:100%;margin:0;background:#263e31;color:white}
+.vast487 #orderForm .quickTools .cta:hover{background:#385942}
+.vast487 #orderForm .quickTools .forwardStep:after{content:"";width:13px;height:13px;background:currentColor;border:0;transform:none;clip-path:polygon(0 44%,78% 44%,46% 12%,55% 3%,100% 50%,55% 97%,46% 88%,78% 56%,0 56%)}
+.vast487 #orderForm .backStep{border:none;background:none;display:flex;align-items:center;gap:8px;padding:8px 4px;color:#294233;font:600 13px Inter,sans-serif;text-decoration:none}
+.vast487 #orderForm .backStep:before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
+.vast487 #orderForm .backStep:not([hidden])+.stepMeta{border-left:1px solid #c9cfc5;padding-left:12px}
+@container editor (max-width:440px){
+  .vast487 #orderForm .backStep:not([hidden])+.stepMeta{display:none}
+}
+@container (max-width:420px){
+  .vast487 #orderForm .quickTools{padding:8px;grid-template-columns:1fr 1fr;gap:5px}
+  .vast487 #orderForm .quickTools .cta{grid-column:1/-1;font-size:14px}
+  .vast487 #orderForm .unitHeading button{font-size:12px}
+  .vast487 #orderForm .unitHeading{gap:4px;font-size:12px}
+}
