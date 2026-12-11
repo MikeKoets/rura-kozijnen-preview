@@ -324,7 +324,7 @@ function product(){
 const deliveryDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam'}).format(new Date());
 function deliveryText(delivery){
   const period=delivery?.period?.replace(/(\d)\s*-\s*(\d)/g,'$1–$2');
-  const date=delivery?.checked===deliveryDay()?delivery.date:'';
+  const date=location.hostname==='127.0.0.1'&&location.port==='8786'&&delivery?.checked===deliveryDay()?delivery.date:'';
   return [period,date?'rond '+date:''].filter(Boolean).join(' · ')||'Op aanvraag';
 }
 function deliveryLine(delivery){

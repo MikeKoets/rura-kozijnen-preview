@@ -54,3 +54,33 @@
   .purchaseBar .cta{font-size:13px;padding:10px 8px;max-width:45%}
   .purchaseBar .purchaseAmount{min-width:0}.purchaseAmount small{white-space:normal}
 }
+.productGallery .priceSnapshot{margin:16px 0 0;padding:0;border:1px solid #dedfd8;background:#fff;border-radius:10px;overflow:hidden;text-align:left;container-type:inline-size}
+.priceSummary{padding:20px 24px 16px}
+.unitHeading,.unitValue,.priceDelivery{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.unitHeading{justify-content:space-between;font-size:14px;font-weight:600}
+.priceSnapshot .saving{padding:4px 10px;border-radius:5px;background:#edf3eb;color:#345a3b;font-size:12px}
+.unitValue{margin-top:6px;align-items:baseline}
+.priceSnapshot .unitValue strong{font-size:clamp(25px,6cqw,34px);line-height:1.2;font-weight:650;letter-spacing:-.035em}
+.priceSnapshot .unitValue span,.priceSnapshot .netValue{font-size:14px;font-weight:400;color:#59635d}
+.priceSnapshot .netValue{margin:4px 0 0;line-height:1.5}
+.priceSnapshot .priceDelivery{margin:0 24px;padding:14px 0;border-top:1px solid #e6e8e2;font-size:13px}
+.priceDelivery b{font-weight:600}
+.priceDelivery .arrival{margin-left:auto;font-size:13px;font-weight:500;color:#46554c}
+.productGallery .priceSnapshot .projectTools{margin:0;padding:0;background:#f8f8f4;border:0;border-top:1px solid #e6e8e2}
+.quickTools{display:grid;grid-template-columns:1fr 1fr 1.2fr;padding:6px 0}
+.quickTools button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:transparent;color:#253b2d;padding:4px;border:0;font:600 13px Inter,Arial,sans-serif}
+.quickTools button+button{border-left:1px solid #dedfd8}
+.quickTools button:hover,.quickTools button[aria-expanded=true]{background:#e8ede7}
+.quickTools button:focus-visible{outline-offset:-3px}
+.priceSnapshot .toolActions{padding:12px 16px 16px;align-items:end}
+.priceSnapshot .toolActions[hidden],.priceSnapshot [role=status]:empty{display:none}
+.priceSnapshot .toolActions label{flex:1;min-width:170px;font-size:13px}
+.priceSnapshot .toolActions input{display:block;margin-top:6px}
+.priceSnapshot [role=status]{padding:0 16px 14px;margin:0}
+@container (max-width:475px){
+  .priceSummary{padding:16px}
+  .priceSnapshot .priceDelivery{margin:0 16px;display:grid;grid-template-columns:21px 1fr;gap:3px 10px}
+  .priceDelivery .arrival{grid-column:2;margin:0}
+  .quickTools button{flex-direction:column;gap:6px;font-size:12px;min-height:54px}
+  .priceSnapshot .saving{font-size:11px;padding:4px 6px}
+}

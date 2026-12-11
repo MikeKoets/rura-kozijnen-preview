@@ -46,7 +46,7 @@ function configureModel(p){
   $('minus').onclick=()=>changeQuantity(-1);
   $('plus').onclick=()=>changeQuantity(1);
   const paintModel=productViewer(p,controls);
-  let delivery=null;
+  let delivery=null,discount=0,netPrice=null;
   let quoteVersion=0,priceTimer,unitCents=null,quotePending=false,submitWhenReady=false;
   const updateBar=installPurchaseBar(p,editing?'Wijzigingen bewaren':'In winkelwagen');
   const localPrice=location.hostname==='127.0.0.1' && location.port==='8786';
@@ -106,7 +106,7 @@ function configureModel(p){
   function showDelivery(value){
     delivery=value;
     $('quoteDelivery').innerHTML=deliveryLine(value);
-    priceCard.querySelector('.priceDelivery').innerHTML=deliveryLine(value);
+    priceCard.querySelector('.arrival').textContent=deliveryText(value);
   }
   function scheduleQuote(changedField){
     const values=Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,code(f.key)]));
@@ -114,6 +114,8 @@ function configureModel(p){
       const recorded=(bronPrijzen[p.id]||[]).find(([input])=>
         input.length===Object.keys(values).length && input.every(([key,value])=>values[key]===value));
       unitCents=recorded?.[1]??null;
+      discount=recorded?.[2]||0;
+      netPrice=unitCents===null?null:Math.round(unitCents/1.21);
       showDelivery(recorded?{period:recorded[3],date:recorded[4],checked:bronPrijsDatum}:null);
       $('quotePrice').textContent=recorded?money(unitCents)+' incl. btw':'Prijs op aanvraag';
       $('quoteInfo').textContent=recorded?'Bronprijs per stuk · '+money(Math.round(unitCents/1.21))+' excl. btw'+(recorded[2]?' · '+recorded[2]+'% korting verwerkt':''):
@@ -121,7 +123,7 @@ function configureModel(p){
       updatePurchase();return;
     }
     const version=++quoteVersion;clearTimeout(priceTimer);unitCents=null;
-    showDelivery(null);
+    discount=0;netPrice=null;showDelivery(null);
     submitWhenReady=false;$('next').disabled=false;
     quotePending=false;
     $('quotePrice').textContent='Vanaf '+money(p.price);
@@ -136,7 +138,7 @@ function configureModel(p){
         if(!response.ok)throw Error();
         const result=await response.json();if(version!==quoteVersion)return;
         if(!Number.isSafeInteger(result.cents)||result.cents<=0)throw Error('Geen prijs ontvangen');
-        unitCents=result.cents;$('quotePrice').textContent=money(unitCents)+' incl. btw';$('quoteInfo').textContent=money(result.exCents)+' excl. btw per stuk'+(result.discount?' · '+result.discount+'% korting verwerkt':'');
+        discount=result.discount||0;netPrice=result.exCents;unitCents=result.cents;$('quotePrice').textContent=money(unitCents)+' incl. btw';$('quoteInfo').textContent=money(result.exCents)+' excl. btw per stuk'+(result.discount?' · '+result.discount+'% korting verwerkt':'');
         showDelivery({period:result.lead,date:result.deliveryDate,checked:deliveryDay()});
       }catch{if(version===quoteVersion){$('quotePrice').textContent='Prijs niet beschikbaar';$('quoteInfo').textContent='Rura kan deze combinatie nu niet prijzen. Pas een keuze aan of bel 010 303 00 05.';}}
       finally{if(version===quoteVersion){quotePending=false;updatePurchase();$('next').disabled=false;if(submitWhenReady){submitWhenReady=false;if(unitCents!==null)form.requestSubmit();}}}
@@ -144,12 +146,27 @@ function configureModel(p){
   }
   const priceCard=document.createElement('section');
   priceCard.className='priceSnapshot';
-  priceCard.innerHTML='<span>Prijs per stuk</span><strong></strong><p></p><div class="priceDelivery"></div>';
+  priceCard.setAttribute('aria-label','Prijs en levering');
+  priceCard.innerHTML=`
+    <div class="priceSummary">
+      <div class="unitHeading">Prijs per stuk <span class="saving" hidden></span></div>
+      <div class="unitValue"><strong></strong><span>incl. btw</span></div>
+      <p class="netValue"></p>
+    </div>
+    <div class="priceDelivery">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17H2V5h13v12H9m6-9h4l3 5v4h-1m-6 0h2"/><circle cx="6" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/></svg>
+      <b>Verwachte levering</b><span class="arrival"></span>
+    </div>`;
   const gallery=form.parentElement.querySelector('.productGallery');
   gallery.querySelector('.productPhoto').after(priceCard);
   function syncPrice(){
-    priceCard.querySelector('strong').textContent=$('quotePrice').textContent;
-    priceCard.querySelector('p').textContent=$('quoteInfo').textContent;
+    const priced=Number.isSafeInteger(unitCents)&&unitCents>0;
+    priceCard.querySelector('strong').textContent=priced?money(unitCents):quotePending?'Prijs ophalen…':$('quotePrice').textContent;
+    priceCard.querySelector('.unitValue span').hidden=!priced;
+    priceCard.querySelector('.netValue').textContent=priced?money(netPrice)+' excl. btw':$('quoteInfo').textContent;
+    const badge=priceCard.querySelector('.saving');
+    badge.hidden=!priced||!(Number(discount)>0);
+    badge.textContent=badge.hidden?'':discount+'% korting verwerkt';
   }
   const priceObserver=new MutationObserver(syncPrice);
   for(const el of [$('quotePrice'),$('quoteInfo')])priceObserver.observe(el,{childList:true});
@@ -165,7 +182,7 @@ function configureModel(p){
     if(at>=0)rows[at]=row;else rows.push(row);
     if(writeCart(rows))location.href='winkelwagen.html';
   });
-  projectTools(form.parentElement.querySelector('.productGallery'),()=>{
+  projectTools(priceCard,()=>{
     if(quotePending||!form.checkValidity()||(localPrice&&!unitCents))return [];
     return [{id:p.id,qty:form.elements.qty.valueAsNumber,values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery}];
   });

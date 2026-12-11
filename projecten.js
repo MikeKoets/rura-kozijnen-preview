@@ -49,9 +49,32 @@ function sharedRows(){
   return location.hash.startsWith('#keuze=')?decodeRows(location.hash.slice(7)):[];
 }
 function projectTools(parent,getRows,existing){
-  const panel=document.createElement('details');
+  const compact=parent.classList.contains('priceSnapshot');
+  const panel=document.createElement(compact?'div':'details');
   panel.className='projectTools';
   panel.innerHTML='<summary>Bewaren, delen of offerte downloaden</summary><div class="toolBody"><label>Projectnaam<input maxlength="60" placeholder="Bijv. Woning Rotterdam"></label><div class="toolActions"><button type="button" class="cta" data-save>Project bewaren</button><button type="button" data-pdf>Offerte als PDF</button><button type="button" data-share>Link kopiëren</button><a data-wa target="_blank" rel="noopener">WhatsApp</a></div><p role="status"></p></div>';
+  if(compact){
+    const paths=['M6 3h12v18l-6-4-6 4Z','M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2','M6 2h8l5 5v15H5V2h1m8 0v6h5M9 12h6m-6 4h5'];
+    const icon=i=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+paths[i]+'"/></svg>';
+    panel.innerHTML=`<div class="quickTools">
+      <button type="button" aria-controls="saveChoices" aria-expanded="false">${icon(0)}Bewaren</button>
+      <button type="button" aria-controls="shareChoices" aria-expanded="false">${icon(1)}Delen</button>
+      <button type="button" data-pdf aria-label="Conceptofferte downloaden als PDF">${icon(2)}Offerte (PDF)</button>
+    </div>
+    <div class="toolActions" id="saveChoices" hidden><label>Projectnaam<input maxlength="60" placeholder="Bijv. Woning Rotterdam"></label><button type="button" class="cta" data-save>Project bewaren</button></div>
+    <div class="toolActions" id="shareChoices" hidden><button type="button" data-share>Link kopiëren</button><a data-wa target="_blank" rel="noopener">WhatsApp</a></div>
+    <p role="status"></p>`;
+    const toggles=panel.querySelectorAll('[aria-controls]');
+    for(const button of toggles)button.onclick=()=>{
+      const open=button.getAttribute('aria-expanded')!=='true';
+      for(const toggle of toggles){
+        const expanded=open&&toggle===button;
+        toggle.setAttribute('aria-expanded',String(expanded));
+        panel.querySelector('#'+toggle.getAttribute('aria-controls')).hidden=!expanded;
+      }
+      message('');
+    };
+  }
   parent.append(panel);
   const input=panel.querySelector('input'),status=panel.querySelector('[role=status]');
   input.value=existing?.name||'';
