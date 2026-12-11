@@ -299,3 +299,11 @@ html.viewingPhotos{overflow:hidden;scrollbar-gutter:stable}
 .productLayout .staticGallery{display:flex;flex-direction:column;justify-content:center;align-items:center;height:auto;max-height:none;min-width:0;padding:12px}
 .staticShot{display:block;cursor:zoom-in;border:none;background:none;width:100%;padding:0}
 .staticGallery .staticShot img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;aspect-ratio:1}
+.drawing[data-studio].inDepth{background:radial-gradient(ellipse at 38% 36%,#fffdfa,#e6e0d6)}
+.drawing[data-studio].inDepth canvas{touch-action:pan-y;cursor:grab}
+.drawing[data-studio].inDepth canvas:active{cursor:grabbing}
+.productLayout .sampleGallery{display:block;min-width:0;height:auto;padding:0}
+.sampleGallery .drawing{position:relative;width:100%;aspect-ratio:1;overflow:hidden}
+.sampleGallery .drawing .modelStack{width:100%;height:100%}
+.sampleGallery .drawing img,.sampleGallery .viewImage img{width:100%;height:100%;object-fit:contain}
+.sampleGallery .sampleNote{margin:8px 16px 16px;font-size:13px;color:#516057}

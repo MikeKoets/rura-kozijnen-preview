@@ -271,6 +271,7 @@ function productViewer(product,controls){
     const standard=special&&height===1000&&[1000,2000].includes(width)&&
       !/mat|geen glas|rabat|sandwich|chinchilla/i.test(controls.get('type_of_glass').value)&&controls.get('prod_profile_types').value==='Vlak profiel'&&controls.get('ventilation_grille').value==='Nee';
     function render(view,prefix){
+      if(prefix.startsWith('large-')&&drawing.studioShot?.(view))return drawing.studioShot(view);
       const inside=view==='interior'||view==='source';
       const finish=controls.get(inside?'prod_color_inside':'prod_color_profile_exterior')?.value;
       if(product.id===1181&&view!=='config'){
@@ -303,7 +304,7 @@ function productViewer(product,controls){
     const unknown='De kleur op aanvraag wordt met u afgestemd.';
     if(/in overleg/i.test(controls.get('prod_color_inside')?.value||''))captions.interior=unknown;
     if([controls.get('prod_color_profile_exterior'),controls.get('prod_color_moving_part_profile_exterior')].some(c=>/in overleg/i.test(c?.value)))for(const view of ['exterior','facade','config'])captions[view]=unknown;
-    show(current());
+    show(current());drawing.dispatchEvent(new Event('studio-update'));
   }
   tabs.onclick=event=>{const b=event.target.closest('button[data-view]');if(b)show(views.findIndex(([key])=>key===b.dataset.view));};
   return field=>{
@@ -319,6 +320,18 @@ function productViewer(product,controls){
 // Non-configurable products share the same zoom dialog and keyboard controls.
 function staticProductGallery(p){
   const figure=document.querySelector('.productLayout .productPhoto');
+  if(architecture(p)){
+    // This catalogue model has no orderable configuration. Its sample is view-only.
+    const controls=new Map(Object.entries({prod_external_width_in_mm:'1600',prod_external_height_in_mm:'1200',prod_color_profile_exterior:'Wit glad',prod_color_inside:'Wit glad',type_of_glass:'Dubbel glas HR++'}).map(([k,value])=>[k,{value}]));
+    figure.classList.add('sampleGallery');
+    figure.innerHTML='<div class="drawing"><img src="'+productImage(p)+'" alt=""></div><figcaption id="measures"></figcaption><p class="sampleNote">Modelvoorbeeld · uitvoering en maten in overleg</p>';
+    const paint=productViewer(p,controls),drawing=figure.querySelector('.drawing');
+    const bar=document.createElement('div');bar.className='viewerTools';
+    bar.innerHTML='<button type="button" aria-haspopup="dialog">Vergroten</button><button type="button" aria-pressed="false">Bekijk in 3D</button>';
+    figure.querySelector('.galleryPager').after(bar);
+    bar.firstElementChild.onclick=()=>drawing.dispatchEvent(new Event('open-gallery'));
+    installStudio(p,controls,drawing,bar.lastElementChild,bar);paint();return;
+  }
   const views=[['product','Product'],architecture(p)?['facade','In de gevel']:['detail','Detail']];
   const render=key=>{
     const alt=escapeText(productHeading(p));

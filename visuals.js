@@ -7,7 +7,10 @@ function installVisualTools(product,controls,form){
   zoom.removeAttribute('aria-pressed');
   zoom.setAttribute('aria-haspopup','dialog');
   zoom.onclick=()=>drawing.dispatchEvent(new Event('open-gallery'));
-  if(rotate)setupDepth(product,controls,form,drawing,rotate,bar);
+  if(rotate){
+    if(studioModel(product.id))setupDepth(product,controls,form,drawing,rotate,bar);
+    else installStudio(product,controls,drawing,rotate,bar);
+  }
   if(studioModel(product.id)){
     const row=document.createElement('div'),pager=fig.querySelector('.galleryPager');
     row.className='galleryControls';
@@ -166,40 +169,10 @@ function setupDepth(product,controls,form,drawing,button,bar){
     if(!w||!h)return;
     const unit=2/Math.max(w,h),width=w*unit,height=h*unit;
     const values=Object.fromEntries([...controls].map(([key,c])=>[key,c.value]));
-    if(studioModel(product.id)){
-      const texture=await loader.loadAsync('assets/vast/tuin.webp');
-      if(version!==token){texture.dispose();return;}
-      clear();model=(tilt?buildTiltFrame:buildFixedFrame)(width,height,unit,values,texture);
-      scene.add(model);draw();return;
-    }
-    const src=await rasterDrawing({id:product.id,values},'exterior');
-    const texture=await loader.loadAsync(src);
+    const texture=await loader.loadAsync('assets/vast/tuin.webp');
     if(version!==token){texture.dispose();return;}
-    clear();model=new THREE.Group();scene.add(model);
-    const color=profileColor(val('prod_color_profile_exterior')||val('aluminum_product_extirior_color'))||'#d4d0c6';
-    const depth=Math.min(.32,unit*(/verdiept/i.test(val('prod_profile_types'))?115:76));
-    const rim=Math.min(width*.085,height*.085,unit*46);
-    function block(x,y,z,a,b,c,finish){
-      const mesh=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),new THREE.MeshStandardMaterial({color:finish,roughness:.48,metalness:.14}));
-      mesh.position.set(x,y,z);model.add(mesh);
-    }
-    const layers=/triple/i.test(val('type_of_glass'))?3:2;
-    if(!/geen glas/i.test(val('type_of_glass')))for(let i=0;i<layers;i++)block(0,0,-depth*.6+i*.008,width-2*rim,height-2*rim,.005,'#8da5a6');
-    texture.colorSpace=THREE.SRGBColorSpace;
-    const face=new THREE.Mesh(new THREE.PlaneGeometry(2.375,2.375),new THREE.MeshStandardMaterial({map:texture,transparent:true,alphaTest:.15,roughness:.6}));
-    face.position.z=-depth*.12;model.add(face);
-    for(const sign of [-1,1]){
-      block(sign*(width-rim)/2,0,-depth*.36,rim,height,depth,color);
-      block(0,sign*(height-rim)/2,-depth*.36,width-2*rim,rim,depth,color);
-      block(sign*(width-2*rim)/2,0,-depth*.06,rim*.13,height-2*rim,depth*.34,'#52554e');
-    }
-    if(val('prod_kruk')&&product.cat==='deuren'&&!controls.has('positie_van_zijlicht')){
-      const size=Number(val('prod_kruk').match(/(\d+)mm/)?.[1]);
-      const x=(/rechts/i.test(val('prod_draairichting__volgorde'))?1:-1)*(width/2-rim*1.6);
-      block(x,0,depth*.15,rim*.52,rim*2,depth*.45,'#9b9e9a');
-      block(x-Math.sign(x)*(size?0:rim),0,depth*.52,size?rim*.42:rim*2.35,size?size*unit:rim*.32,depth*.32,'#d7d9d4');
-    }
-    draw();
+    clear();model=(tilt?buildTiltFrame:buildFixedFrame)(width,height,unit,values,texture);
+    scene.add(model);draw();
   }
   function closeDepth(){
     ++version;
