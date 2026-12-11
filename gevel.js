@@ -304,12 +304,14 @@ function installFacade(product,form){
     dialog.close();
   };
   dialog.querySelector('.houseHeading button').onclick=()=>dialog.close();
+  const pages=location.hostname==='mikekoets.github.io' && location.pathname.startsWith('/rura-kozijnen-preview/');
+  const invitation=pages && facadeInvitation();
   const privateTest=location.hostname.endsWith('-8786.app.github.dev');
   launch.onclick=async()=>{
     if(ai?.busy){dialog.showModal();return;}
-    if(!ai && location.hostname==='mikekoets.github.io' && location.pathname.startsWith('/rura-kozijnen-preview/')){
+    if(!ai && pages){
       dialog.classList.add('aiEdit');
-      ai=installPhotoEdit(dialog,()=>reference(),true,facadeConnection());
+      ai=installPhotoEdit(dialog,()=>reference(),true,invitation || facadeConnection());
     }
     if(!ai && (privateTest || location.origin==='http://127.0.0.1:8786')){
       launch.disabled=true;

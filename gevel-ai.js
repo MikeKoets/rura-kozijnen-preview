@@ -24,7 +24,10 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
     find('#houseTitle').textContent='Uw eigen gevel · AI-test';
     actions.querySelector('small').textContent='Gebruik een foto zonder herkenbare personen. Maximaal 10 aanvragen per 24 uur in deze testomgeving. Elke aanvraag kan API-tegoed kosten.';
   }
-  if(connection){
+  if(connection?.invited){
+    find('#houseTitle').textContent='Uw eigen gevel';
+    actions.querySelector('small').textContent='Gebruik een foto zonder herkenbare personen. Deze testlink is geldig voor maximaal 10 aanvragen.';
+  }else if(connection){
     const note=actions.querySelector('small');
     note.textContent='GitHub kan bij het genereren om een aanmelding vragen. Gebruik een foto zonder herkenbare personen. Maximaal 10 aanvragen per 24 uur.';
     const check=document.createElement('button');
@@ -52,7 +55,7 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
   let target, url, busy = false, checking = false;
   function refresh() {
     generate.disabled = checking || busy || photo.hidden || !consent.checked || !target;
-    generate.textContent = busy ? 'Uw gevel wordt bewerkt…' : 'Genereer mijn nieuwe gevel';
+    generate.textContent = busy ? 'Uw gevel wordt bewerkt…' : 'Afbeelding maken';
     controls.forEach(control => control.disabled = busy || checking);
     instructions.hidden = !output.hidden;
     find('#useDesign').hidden = output.hidden;
@@ -103,7 +106,7 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
     const controller = new AbortController();
     const timeout = setTimeout(()=>controller.abort(), connection ? 275000 : 195000);
     try {
-      const peer=connection?.connect(controller.signal);
+      const peer=connection?.connect?.(controller.signal);
       const {svg,model,name,color} = getDesign();
       svg.setAttribute('width','832');
       svg.setAttribute('height','832');
@@ -112,7 +115,8 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
       await reference.decode();
       const data={model,name,color,target,consent:true,photo:jpeg(photo,1600),reference:jpeg(reference,832)};
       const headers={'Content-Type':'application/json'};
-      const response = connection ? await connection.edit(peer,data,controller.signal) : await fetch('/api/gevel', {
+      const response = connection?.invited ? await connection.edit(data,controller.signal)
+        : connection ? await connection.edit(peer,data,controller.signal) : await fetch('/api/gevel', {
         method:'POST', headers, signal:controller.signal, credentials:'same-origin', redirect:'error', referrerPolicy:'no-referrer',
         body: JSON.stringify(data)
       });
@@ -136,7 +140,9 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
       if (dialog.open) dialog.scrollTop = 0;
     } catch {
       status.textContent = 'De bewerking kon niet worden afgerond. Controleer uw verbinding en probeer het later opnieuw.';
-      if(connection){
+      if(connection?.invited){
+        status.textContent='De fotodienst is niet bereikbaar. Controleer of de testomgeving nog actief is. Een lopende bewerking kan al meetellen.';
+      }else if(connection){
         status.textContent='De privéverbinding is niet beschikbaar. Controleer of u bij GitHub bent ingelogd en of de testomgeving draait. ';
         const link=document.createElement('a');
         link.href=connection.preview+'?id='+getDesign().model+'#gevel';
@@ -144,7 +150,7 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
         status.append(link);
       }
     } finally {
-      connection?.close();
+      connection?.close?.();
       clearTimeout(timeout);
       busy = false;
       refresh();

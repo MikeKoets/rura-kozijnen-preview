@@ -56,3 +56,37 @@ function facadeConnection(){
   }
   return {connect,edit,close,onReady(fn){notify=fn;if(ready)fn();},preview:origin+'/product.html'};
 }
+
+// An invitation stays in this tab. The URL fragment is never sent to Pages.
+function facadeInvitation(){
+  const match=/^#gevel=([A-Za-z0-9_-]{43})$/.exec(location.hash);
+  let token=match?.[1];
+  try{
+    if(token)sessionStorage.setItem('rura:gevel:84',token);
+    else token=sessionStorage.getItem('rura:gevel:84');
+  }catch{}
+  if(match)history.replaceState(null,'',location.pathname+location.search+'#gevel');
+  if(!token || !/^[A-Za-z0-9_-]{43}$/.test(token))return null;
+  const url='https://supreme-giggle-6vgpxrqrv755f5j7x-8787.app.github.dev/edit';
+  async function send(fields,signal){
+    return fetch(url,{
+      method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
+      referrerPolicy:'no-referrer',signal,headers:{Accept:'application/json, image/jpeg'},
+      body:JSON.stringify({token,...fields})
+    });
+  }
+  async function edit(data,signal){
+    if(Date.now()>=1797112444000)return Response.json({error:'Deze testlink is verlopen.'},{status:410});
+    let response=await send({action:'edit',payload:data},signal);
+    if(response.status!==202)return response;
+    const {job}=await response.json();
+    // Only poll for this result. Never repeat a paid edit after a network error.
+    while(!signal.aborted){
+      await new Promise(resolve=>setTimeout(resolve,2000));
+      response=await send({action:'result',job},signal);
+      if(response.status!==202)return response;
+    }
+    throw Error();
+  }
+  return {invited:true,edit};
+}
