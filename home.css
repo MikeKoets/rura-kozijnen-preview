@@ -16,8 +16,8 @@
   background: linear-gradient(90deg, #121c16e6, #1820198c 34%, transparent 72%);
 }
 .heroCopy { width: min(1248px,90%); margin: auto; padding: 48px 0; align-self: center; }
-.architectureHero h1 { margin: 0 0 20px; font-size: clamp(68px,6.6vw,104px); line-height: .96; letter-spacing: -.055em; }
-.architectureHero h1 em { color: #f3ddae; }
+.architectureHero h1 { margin: 0 0 20px; font-size: clamp(68px,6.6vw,104px); line-height: 1.02; letter-spacing: -.055em; }
+.architectureHero h1 em { color: #f3ddae; font-style:normal; font-weight:500; }
 .heroCopy p { max-width: 32ch; color: #fff; font-size: 16px; }
 .heroCopy .cta { margin-top: 24px; padding: 13px 22px; background: #f6efdf; color: #27382f; border-color: transparent; }
 .heroCopy .cta:hover { background: white; }
@@ -31,7 +31,7 @@
 #cards .collection img { grid-area: 1/1; height: 100%; width: 100%; object-fit: cover; aspect-ratio: 1.45; }
 #cards .collection:nth-child(-n+2) img { aspect-ratio: 2.45; }
 #cards .collection div { grid-area: 1/1; position: relative; align-self: end; color: white; background: linear-gradient(transparent,#132119de); font: 500 clamp(15px,1.4vw,21px)/1.25 Inter,Arial,sans-serif; padding: 42px 16px 16px; }
-#cards .collection:nth-child(-n+2) div { padding: 56px 24px 20px; font: 400 clamp(27px,2.4vw,40px)/1.14 Georgia,serif; }
+#cards .collection:nth-child(-n+2) div { padding: 56px 24px 20px; font: 550 clamp(27px,2.4vw,40px)/1.14 Inter,Arial,sans-serif; }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) { #cards .collection:hover img { transform: scale(1.035); } }
 .finderHome { width: min(1248px,90%); margin: 0 auto clamp(40px,5vw,72px); padding: clamp(20px,3vw,40px); border: 1px solid #dcd8ca; border-radius: 6px; background: #efede4; }
 .finderHome p { max-width: 43ch; }
@@ -47,7 +47,7 @@
   .heroMedia .facade { object-position: 70% 45%; }
   .architectureHero::after { background: linear-gradient(0deg,#101e16ef, #15231d96 54%, #15231d15 100%); }
   .heroCopy { align-self: end; margin: 0 auto; padding: 40px 4px 28px; }
-  .architectureHero h1 { font-size: clamp(55px,14vw,76px); margin-bottom: 12px; }
+  .architectureHero h1 { font-size: clamp(44px,13.4vw,76px); margin-bottom: 12px; }
   .heroCopy p { font-size: 15px; }
   .heroCopy .cta { margin-top: 16px; }
   #assortiment { padding-block: 32px 24px; }
@@ -74,3 +74,5 @@
   .architectureHero::after{background:linear-gradient(0deg,#101812ef,#141b16a3 48%,#1218111f 100%)}
   .sceneNav{left:4.5%;right:auto;bottom:4px}
 }
+
+@media(max-width:720px){.rangeHeading h2{font-size:clamp(21px,6vw,32px)}.homeProducts .relatedHeading h2{font-size:clamp(25px,7vw,32px)}}

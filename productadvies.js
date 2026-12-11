@@ -63,11 +63,11 @@ function relatedFamily(p){
 }
 function productAdvice(p){
   if(!p)return;
-  const intro=document.createElement('div');intro.className='productIntro';
+  const intro=document.createElement('section');intro.className='productIntro';
   const [w,h]=modelLimits(p);
-  intro.innerHTML='<p>'+escapeText(descriptionFor(p))+'</p>';
+  intro.innerHTML='<h2>Productbeschrijving</h2><p>'+escapeText(descriptionFor(p))+'</p>';
   if(w&&h)intro.insertAdjacentHTML('beforeend','<details><summary>Afmetingen en maatadvies</summary><dl><dt>Breedte</dt><dd>'+w.min+' – '+w.max+' mm</dd><dt>Hoogte</dt><dd>'+h.min+' – '+h.max+' mm</dd></dl><p>Heeft u een afwijkende maat? <a href="advies.html">Vraag Rura om advies</a>.</p></details>');
-  screen.querySelector('h1').after(intro);
+  screen.querySelector('.productLayout').after(intro);
   const family=relatedFamily(p),section=sections[p.cat].find(s=>belongs(p,s));
   const alternatives=products.filter(q=>q.id!==p.id&&relatedFamily(q)===family&&(maatwerk.models[q.id]?.length||q.cat==='zaagbladen'));
   if(!alternatives.length)return;
