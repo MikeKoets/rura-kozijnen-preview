@@ -99,8 +99,54 @@ function tiltWindowInfo(w,h){
     <details><summary>Hoe onderhoud ik het draaikiepraam?</summary><p>Reinig de profielen en rubbers met een zachte doek en een mild sopje. Houd de afwateringsopeningen vrij. Volg voor het smeren van de scharnieren en sluitpunten de instructies van de beslagfabrikant.</p></details>
   </div>`;
 }
+function productHeading(p){
+  const names={
+    2981:'HR+++ triple glas op maat',2979:'HR++ isolatieglas op maat',2974:'Gelaagd enkel glas op maat',2730:'Enkel glas op maat',
+    1325:'Kunststof schuifpui op maat',1331:'Dubbele kunststof schuifpui op maat',2120:'Aluminium schuifpui op maat',
+    2298:'Reciprozaagblad voor hout en kunststof',2308:'Reciprozaagblad voor hout met spijkers en schroeven',2310:'Reciprozaagblad voor metaal'
+  };
+  if(names[p.id])return names[p.id];
+  if(p.cat==='deuren'){
+    if(/^Deur \w+$/.test(p.name))return p.name.replace('Deur ','Kunststof voordeur ');
+    return 'Kunststof '+p.name.toLowerCase().replace('zijlicht met borstwering','zijlicht en borstwering').replace('bovenlicht (vast)','vast bovenlicht');
+  }
+  const material=p.cat==='aluminium'?'Aluminium':'Kunststof';
+  const id=sameLayout[p.id]||p.id;
+  if(id===487)return 'Vast '+material.toLowerCase()+' kozijn op maat';
+  const windows={
+    1181:'draaikiepkozijn op maat',1183:'kiepkozijn op maat',2673:'vast raam met kiepbovenlicht',
+    3345:'draaikiepraam met kiepbovenlicht',3445:'draaikiepraam met vast ondervak',3297:'draaikiepraam met vast bovenlicht',
+    3476:'kozijn met twee vaste ramen boven elkaar',1056:'kozijn met twee vaste ramen naast elkaar',
+    1177:'draaikiepraam met vast zijvak',1230:'stolpkozijn met draai- en draaikiepraam',
+    3396:'draaikiepraam met vast zijvak en twee bovenlichten',3262:'draaikiepraam met breed vast zijvak (1/3 – 2/3)',
+    3382:'kozijn met twee kiepramen',3309:'kiepraam met vast zijvak',3416:'stolpkozijn met vast bovenlicht',
+    3424:'draaikiepraam met kiepbovenlicht en vast zijvak',3325:'draaikiepraam met vast bovenlicht en zijvak',
+    3317:'kozijn met twee vaste ramen en kiepbovenlicht',1167:'kozijn met drie vaste ramen',
+    1244:'kozijn met twee draaikiepramen en vast middenvak',1262:'draaikiepraam met twee vaste zijvakken',
+    3369:'draaikiepraam met twee zijvakken en drie bovenlichten',3359:'kozijn met twee draaikiepramen, vast middenvak en drie bovenlichten',
+    3276:'draaikiepraam naast twee vaste ramen',3253:'kozijn met twee draaikiepramen',3337:'kozijn met drie draaikiepramen',
+    2567:'kozijn met twee draaikiepramen en twee vaste middenvakken',3289:'kozijn met vier draaikiepramen',
+    1742:'draaikiepraam met bovenlicht en vast glasvak'
+  };
+  return windows[id]?material+' '+windows[id]:p.name;
+}
+
+function positionProductHeading(p){
+  const title=screen.querySelector('h1.productTitle');
+  if(!title)return;
+  title.textContent=productHeading(p);
+  document.title=title.textContent+' | Rura Kozijnen';
+  const steps=screen.querySelector('#orderForm .stepTop'),layout=screen.querySelector('.productLayout');
+  if(!steps)return;
+  const desktop=matchMedia('(min-width:1000px)');
+  const position=()=>desktop.matches?steps.prepend(title):layout.before(title);
+  position();
+  desktop.addEventListener('change',position);
+}
+
 function productAdvice(p){
   if(!p)return;
+  positionProductHeading(p);
   const intro=document.createElement('section');intro.className='productIntro';
   const [w,h]=modelLimits(p);
   if(p.id===487||p.id===1181){
