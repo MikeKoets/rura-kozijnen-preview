@@ -74,3 +74,4 @@ body:has(.houseStudio[open]){overflow:hidden}
 .houseImage .fitPanel{visibility:hidden}
 .houseStudio:has(.fitLayer[hidden]) .photoCompare{display:none}
 .selectOpening:focus-visible::after{content:"+";position:absolute;left:var(--cursor-x);top:var(--cursor-y);transform:translate(-50%,-50%);color:white;text-shadow:0 0 3px black;font:bold 24px sans-serif;pointer-events:none}
+.houseImage:has(.houseResult:not([hidden])){cursor:crosshair}

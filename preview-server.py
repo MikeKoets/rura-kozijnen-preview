@@ -27,7 +27,7 @@ class Preview(SimpleHTTPRequestHandler):
             return self.team_request(None)
         if path == "/":
             self.path = "/index.html"
-        elif not re.fullmatch(r"/(?:[a-z-]+\.(?:html|css|js)|assets/[\w./-]+\.(?:jpg|png|webp|css|woff2|pdf|js))", path) or ".." in path:
+        elif not re.fullmatch(r"/(?:[a-z-]+\.(?:html|css|js)|assets/[\w./-]+\.(?:jpg|png|webp|css|woff2|pdf|js|wasm|tflite))", path) or ".." in path:
             return self.send_error(404)
         super().do_GET()
 

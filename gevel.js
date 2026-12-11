@@ -27,11 +27,11 @@ function installFacade(product,form){
       </div>
       <label class="photoCompare">Voor<input type="range" min="0" max="100" value="100" aria-label="Voor en na" id="compareHouse">Na</label>
     </div><div class="houseOptions">
-      <p>Kies de originele gevelfoto. Tik daarna de vier buitenhoeken van het bestaande kozijn aan.</p>
+      <p>Kies een foto met het raam in het midden. De AI zoekt het kozijn op uw apparaat. U kunt ook een ander raam aantikken.</p>
       <button type="button" class="photoChange" hidden>Andere foto kiezen</button>
       <input hidden id="housePhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Gevelafbeelding">
       <span role="alert"></span><span class="fitStatus" role="status"></span>
-      <button type="button" class="chooseOpening" hidden>Ander raam aanwijzen</button>
+      <button type="button" class="chooseOpening" hidden>Zelf vier hoeken kiezen</button>
       <button type="button" class="adjustFit" aria-pressed="false" hidden>Hoeken aanpassen</button>
       <a class="saveFacade" download="Rura-gevel.jpg" hidden>Bewaar gevelfoto</a>
       <label>Model<select id="houseModel"></select></label>
@@ -101,8 +101,38 @@ function installFacade(product,form){
   function drawCursor(){
     stage.style.setProperty('--cursor-x',100*cursor[0]+'%');stage.style.setProperty('--cursor-y',100*cursor[1]+'%');
   }
+  let attempt=0;
+  async function recognize(x=.5,y=.5){
+    const current=++attempt;
+    $('compareHouse').value='100';stage.style.setProperty('--originalShare','0%');
+    invalidate();points=null;corners=null;
+    adjust.hidden=layer.hidden=true;
+    guide.hidden=false;
+    stage.querySelectorAll('.cornerDot').forEach(el=>el.remove());
+    stage.classList.remove('selectOpening');
+    guide.textContent='Raam zoeken… De eerste keer wordt het AI-model geladen.';
+    status.textContent='';
+    let match;
+    try{match=await detectOpening(img,x,y)}catch{
+      if(current!==attempt)return;
+      beginSelection();
+      guide.textContent='Automatische herkenning is hier niet beschikbaar. Tik eerst linksboven.';
+      return;
+    }
+    if(current!==attempt)return;
+    if(!match){
+      guide.textContent='Tik midden op het raam of kies zelf de vier hoeken.';
+      return;
+    }
+    points=match;
+    layer.hidden=adjust.hidden=guide.hidden=false;
+    guide.textContent='Tik op een ander raam om de plaatsing te veranderen.';
+    editing(false);position();compose();
+  }
   function beginSelection(){
-    invalidate();points=null;corners=[];
+    attempt++;
+    $('compareHouse').value='100';stage.style.setProperty('--originalShare','0%');
+    editing(false);invalidate();points=null;corners=[];
     layer.hidden=adjust.hidden=true;
     stage.querySelectorAll('.cornerDot').forEach(el=>el.remove());
     guide.hidden=false;cornerPrompt();stage.classList.add('selectOpening');
@@ -110,11 +140,11 @@ function installFacade(product,form){
   }
   choose.onclick=beginSelection;
   stage.onclick=e=>{
-    if(!corners||img.hidden||e.target.closest('button'))return;
+    if(img.hidden||e.target.closest('button')||layer.classList.contains('editingFit'))return;
     const rect=img.getBoundingClientRect();
     const x=Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width));
     const y=Math.min(1,Math.max(0,(e.clientY-rect.top)/rect.height));
-    markCorner(x,y);
+    if(corners)markCorner(x,y);else recognize(x,y);
   };
   stage.onkeydown=e=>{
     if(!corners||e.target!==stage)return;
@@ -192,7 +222,7 @@ function installFacade(product,form){
     if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>20*1024*1024){
       alert.textContent='Kies een JPG, PNG of WebP tot 20 MB.';return;
     }
-    invalidate();points=null;adjust.hidden=layer.hidden=true;
+    attempt++;invalidate();points=null;corners=null;guide.hidden=choose.hidden=adjust.hidden=layer.hidden=true;
     if(objectUrl)URL.revokeObjectURL(objectUrl);
     objectUrl=URL.createObjectURL(file);
     img.onload=()=>{
@@ -201,7 +231,7 @@ function installFacade(product,form){
       stage.querySelector('.photoPick').hidden=true;
       stage.style.width='min(100%, '+(img.naturalWidth/img.naturalHeight*58)+'dvh)';
       $('compareHouse').value='100';stage.style.setProperty('--originalShare','0%');
-      choose.hidden=false;beginSelection();
+      choose.hidden=false;recognize();
     };
     img.onerror=()=>{
       alert.textContent='De foto kan niet worden geopend.';
