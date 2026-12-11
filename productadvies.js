@@ -131,22 +131,16 @@ function productHeading(p){
   return windows[id]?material+' '+windows[id]:p.name;
 }
 
-function positionProductHeading(p){
+function setProductHeading(p){
   const title=screen.querySelector('h1.productTitle');
   if(!title)return;
   title.textContent=productHeading(p);
   document.title=title.textContent+' | Rura Kozijnen';
-  const steps=screen.querySelector('#orderForm .stepTop'),layout=screen.querySelector('.productLayout');
-  if(!steps)return;
-  const desktop=matchMedia('(min-width:1000px)');
-  const position=()=>desktop.matches?steps.prepend(title):layout.before(title);
-  position();
-  desktop.addEventListener('change',position);
 }
 
 function productAdvice(p){
   if(!p)return;
-  positionProductHeading(p);
+  setProductHeading(p);
   const intro=document.createElement('section');intro.className='productIntro';
   const [w,h]=modelLimits(p);
   if(p.id===487||p.id===1181){

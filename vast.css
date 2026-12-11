@@ -242,11 +242,6 @@ html.viewingPhotos{overflow:hidden;scrollbar-gutter:stable}
 .photoPane:focus-visible{outline:2px solid #98732c;outline-offset:-3px}
 
 .shop h1.productTitle{text-wrap:balance;overflow-wrap:anywhere}
-@media(min-width:1000px){
-  .shop #orderForm .stepTop h1.productTitle{margin:0 calc(-1 * var(--pad));padding:20px var(--pad) 2px;background:#f6f6f1;border-radius:12px 12px 0 0;font-size:clamp(24px,2.1vw,32px);line-height:1.16;letter-spacing:-.04em}
-  .studioModel #orderForm .stepTop h1.productTitle{border-top-left-radius:0}
-  .shop #orderForm .stepTop .stepHeader{border-radius:0}
-}
 @media(max-width:999px){
   .shop h1.productTitle{font-size:clamp(22px,6vw,28px);margin:0 0 16px}
 }
