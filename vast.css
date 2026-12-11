@@ -24,3 +24,73 @@
   .vast487 #orderForm .unitHeading button{font-size:12px}
   .vast487 #orderForm .unitHeading{gap:4px;font-size:12px}
 }
+.vast487 .priceToggle{display:none}
+.vast487 main{overflow-anchor:none}
+@media(min-width:1000px){
+  .vast487 .productLayout.configurator{gap:0;align-items:stretch;border:1px solid #dcded6;border-radius:14px;background:white;box-shadow:0 6px 24px #26382d06;grid-template-columns:1.04fr 1fr}
+  .vast487 .configurator .productGallery{padding:clamp(16px,1.7vw,24px);min-width:0;background:#fafaf7;border-radius:14px 0 0 14px}
+  .vast487 .configurator .productPhoto{border:0;background:none;margin:0;padding:0;position:sticky;top:16px}
+  .vast487 .configurator .drawing{border-radius:9px}
+  .vast487 .configurator #orderForm.originalConfig{border:0;border-left:1px solid #e0e2db;border-radius:0 14px 14px 0;align-self:stretch}
+  .vast487 #orderForm .stepHeader{border-radius:0 14px 0 0}
+  .vast487 .configurator .galleryPager{margin-top:14px}
+  .vast487 .productPhoto .finishViews{padding-inline:2px}
+}
+@media(max-width:720px){
+  .vast487 #orderForm.originalConfig{--pad:14px;padding-bottom:12px}
+  .vast487 #orderForm .stepHeader{padding-block:5px}
+  .vast487 #orderForm .stepRail{margin-block:10px 12px}
+  .vast487 #orderForm .stepTop{margin-bottom:10px}
+  .vast487 #orderForm .stepTop h2{font-size:20px}
+  .vast487 #orderForm .dimensionPair{gap:8px 12px;margin-bottom:12px}
+  .vast487 #orderForm .form-row{margin-bottom:5px;gap:4px}
+  .vast487 #orderForm .dimensionPair .form-row{margin-bottom:3px}
+  .vast487 #orderForm .dimensionPair .input-text{min-height:44px;padding-block:8px}
+  .vast487 #orderForm .optionSet button{padding:8px;gap:6px;min-height:44px;font-size:12px}
+  .vast487 #orderForm .originalRow:not(.dimensionPair .originalRow){margin-bottom:10px}
+  .vast487 #orderForm .fieldGuide{font-size:12px;line-height:1.4;margin:4px 0}
+  .vast487 #orderForm .dimensionPair .fieldGuide{font-size:11px;margin:0}
+  .vast487 #orderForm .priceSnapshot{margin-top:12px;background:#f6f7f3}
+  .vast487 #orderForm .priceSummary{padding:5px 10px 6px}
+  .vast487 #orderForm .unitHeading{gap:6px;font-size:12px}
+  .vast487 #orderForm .unitHeading button{font-size:0;gap:0;margin:-3px -6px -4px auto;padding:8px}
+  .vast487 #orderForm .unitValue{margin:0;gap:5px;align-items:baseline}
+  .vast487 #orderForm .unitValue strong{font-size:20px;line-height:1.15}
+  .vast487 #orderForm .unitValue span{font-size:11px}
+  .vast487 #orderForm .priceToggle{display:inline-flex;align-items:center;margin-left:auto;gap:6px;color:#314f3c;background:none;border:0;font:600 11px Inter,sans-serif;min-height:28px;padding:0 2px}
+  .vast487 #orderForm .priceToggle:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+  .vast487 #orderForm .priceToggle[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+  .vast487 #orderForm .priceSnapshot:not(.expandedPrice) :is(.netValue,.priceDelivery){display:none}
+  .vast487 #orderForm .priceDelivery{margin-inline:10px;padding-block:8px}
+  .vast487 #orderForm .netValue{font-size:12px}
+  .vast487 #orderForm .quickTools{grid-template-columns:48px 48px minmax(0,1fr);gap:4px;padding:6px}
+  .vast487 #orderForm .quickTools button{min-height:44px;padding:3px 1px}
+  .vast487 #orderForm .quickTools button:not(.cta){font-size:10px;flex-direction:column;gap:3px}
+  .vast487 #orderForm .quickTools .cta{grid-column:auto;font-size:12px;padding:6px;gap:5px}
+  .vast487 #orderForm .quickTools .cta:after{flex:none}
+  .vast487 #orderForm .swatches{gap:7px;margin:8px 0;flex-wrap:nowrap;overflow-x:auto;padding:5px 4px;scrollbar-width:thin}
+  .vast487 #orderForm .swatches button{flex:none}
+  .vast487 #orderForm .swatches:has(.allColors){flex-wrap:wrap}
+  .vast487 #orderForm .sampleRequest{margin:4px 0;font-size:12px}
+  .vast487 #orderForm .visualOptions[data-choices=type_of_glass] button{padding:8px;align-content:center;gap:4px;font-size:12px}
+  .vast487 .glassSample{padding:3px}
+  .vast487 .glassSample i{height:25px}
+  .vast487 #orderForm .visualOptions[data-choices=prod_profile_types] button{padding-block:5px}
+  .vast487 #orderForm .visualOptions[data-choices=prod_profile_types] img{height:46px}
+  .vast487 #orderForm .visualOptions{gap:6px}
+  .vast487 #orderForm .glassHelp{margin-top:6px}
+  .vast487 #orderForm .formModes button{font-size:11px;padding-inline:7px}
+}
+.vast487 .stepTop h2[tabindex="-1"]:focus{outline:none}
+@media(max-width:720px){
+  .vast487 #orderForm .swatches:not(:has(.allColors)){display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5px;margin:6px 0 4px;overflow:visible}
+  .vast487 #orderForm .swatches:not(:has(.allColors)) button{width:100%;height:auto;aspect-ratio:1;max-width:38px;border-radius:6px}
+  .vast487 #orderForm .sampleRequest{margin:0;min-height:32px;display:inline-flex;align-items:center}
+  .vast487 #orderForm .quickTools .cta{scroll-margin-bottom:90px}
+}
+@media(max-width:350px){
+  .vast487 #orderForm .stepHeader .stepMeta{display:none}
+  .vast487 #orderForm .stepHeader .formModes{margin-inline:auto}
+  .vast487 #orderForm .optionSet:not(.longOptions){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vast487 #orderForm .swatches:not(:has(.allColors)){grid-template-columns:repeat(5,minmax(0,1fr))}
+}

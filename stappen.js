@@ -135,6 +135,7 @@ function installSteps(product,form,fields,controls,choices,accept){
     const label={Afmetingen:'Maat',Afwerking:'Kleur',Overzicht:'Check'}[name]||name;
     b.innerHTML='<span class="stepIndex">'+(i+1)+'</span><span class="stepLabel">'+label+'</span>';b.setAttribute('aria-label','Stap '+(i+1)+' · '+name);b.onclick=()=>{if(i<current||validate(false)){editingReview=false;show(i,true);}};rail.append(b);});
   function show(index,focus){
+    const previousY=window.scrollY;
     current=index;const phase=stages[index].i,last=allFields||phase===5;
     modeSwitch.firstElementChild.setAttribute('aria-pressed',String(allFields));
     modeSwitch.lastElementChild.setAttribute('aria-pressed',String(!allFields));
@@ -156,7 +157,14 @@ function installSteps(product,form,fields,controls,choices,accept){
     error.textContent='';
     if(focus){box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true});const header=document.querySelector('header');
       const inset=getComputedStyle(header).position==='sticky'?header.getBoundingClientRect().height:0;
-      window.scrollTo({top:window.scrollY+box.getBoundingClientRect().top-inset-12,behavior:'instant'});}
+      const top=window.scrollY+box.getBoundingClientRect().top;
+      if(product.id===487){
+        const hidden=top-previousY<inset-8;
+        if(hidden||Math.abs(window.scrollY-previousY)>1){
+          window.scrollTo({top:hidden?top-inset-6:previousY,behavior:hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
+        }
+      }else window.scrollTo({top:top-inset-12,behavior:'instant'});
+    }
   }
   function validate(all){
     const bad=[...controls.values(),form.elements.qty].find(c=>!c.disabled && !c.validity.valid && (all || Number(c.closest('[data-phase]')?.dataset.phase)===stages[current].i));

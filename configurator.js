@@ -197,6 +197,16 @@ function configureModel(p){
     const row=priceCard.querySelector('.quickTools'),nav=form.querySelector('.wizardActions');
     const share=row.querySelector('[aria-controls=shareChoices]');
     priceCard.querySelector('.unitHeading').append(share);
+    const details=document.createElement('button');
+    details.type='button';details.className='priceToggle';details.textContent='Prijsdetails';
+    details.setAttribute('aria-expanded','false');
+    details.setAttribute('aria-controls','unitBreakdown deliveryEstimate');
+    priceCard.querySelector('.netValue').id='unitBreakdown';
+    priceCard.querySelector('.priceDelivery').id='deliveryEstimate';
+    priceCard.querySelector('.unitValue').append(details);
+    details.onclick=()=>details.setAttribute('aria-expanded',String(priceCard.classList.toggle('expandedPrice')));
+    share.setAttribute('aria-label','Uitvoering delen');
+    row.querySelector('[aria-controls=saveChoices]').setAttribute('aria-label','Bewaren');
     priceCard.querySelector('.priceSummary').after(priceCard.querySelector('#shareChoices'));
     row.querySelector('[data-pdf]').lastChild.textContent='Offerte';
     row.append(nav.querySelector('.forwardStep'),$('next'));
