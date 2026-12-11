@@ -10,6 +10,7 @@ const escapeText = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 const itemUrl = id => 'product.html?id='+id;
 const catUrl = cat => 'assortiment.html?cat='+cat;
 const byId = id => products.find(p=>p.id===Number(id));
+const popularModels=[1181,1177,487,1183,1262,1844,1701,3737];
 const cartKey = 'rura-winkelwagen-v1';
 function read(key,fallback){
   try{return JSON.parse(localStorage.getItem(key)) ?? fallback;}catch{return fallback;}
@@ -499,7 +500,7 @@ if(page==='index'){
     if(Math.abs(distance)>60)chooseScene(([...photos].findIndex(photo=>!photo.hidden)+(distance<0?1:2))%3);
   });
   // WooCommerce Store API, Rura Kozijnen, orderby=popularity&order=desc, 2026-12-11.
-  const bestsellers=[1181, 1177, 487, 1183, 1262, 1844, 1701, 3737].map(byId).filter(Boolean);
+  const bestsellers=popularModels.map(byId).filter(Boolean);
   productRail($('bestsellers'),'Meest verkochte producten');
   const rail=$('relatedTrack');
   rail.innerHTML=bestsellers.map(card).join('');
@@ -555,3 +556,71 @@ if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: red
   });
   document.querySelectorAll('.collection,.serviceBand,.trustFaq').forEach(el=>scrollObserver.observe(el));
 }
+
+function installMobileSearch(){
+  const mobile=matchMedia('(max-width:720px)');
+  const input=$('query'),form=input.form;
+  const toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.className='mobileSearchToggle';
+  toggle.setAttribute('aria-controls','mobileSearchPanel');
+  toggle.innerHTML='<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><g><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></g><path d="M5 5l14 14M19 5 5 19"/></svg>';
+  const panel=document.createElement('div');
+  panel.className='searchPanel';
+  panel.id='mobileSearchPanel';
+  const suggestions=document.createElement('div');
+  suggestions.className='searchSuggestions';
+  input.setAttribute('aria-label','Zoek een product');
+  form.before(toggle,panel);
+  panel.append(form,suggestions);
+  function suggest(){
+    const terms=searchWords(input.value);
+    const rank=p=>Number(searchWords(p.name).join(' ').startsWith(terms.join(' ')))*2+Number(popularModels.includes(p.id));
+    const matches=terms.length
+      ? products.filter(p=>matchesSearch(p,terms)).sort((a,b)=>rank(b)-rank(a)).slice(0,5)
+      : popularModels.slice(0,3).map(byId);
+    const categories=Object.entries(groups).filter(([,label])=>terms.every(t=>searchWords(label).some(word=>word.includes(t)))).slice(0,3);
+    suggestions.replaceChildren();
+    function list(title,links){
+      if(!links.length)return;
+      const heading=document.createElement('strong');
+      heading.textContent=title;
+      suggestions.append(heading);
+      for(const [text,url] of links){
+        const link=document.createElement('a');
+        link.href=url;link.textContent=text;suggestions.append(link);
+      }
+    }
+    list(terms.length?'Producten':'Populaire modellen',matches.map(p=>[p.name,itemUrl(p.id)]));
+    list('Categorieën',categories.map(([key,label])=>[label,catUrl(key)]));
+    if(!suggestions.childElementCount)suggestions.textContent='Geen resultaten. Probeer een andere zoekterm.';
+    suggestions.scrollTop=0;
+  }
+  function show(open){
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.setAttribute('aria-label',open?'Zoeken sluiten':'Zoeken openen');
+    panel.classList.toggle('isOpen',open);
+    input.autocomplete=mobile.matches?'off':'on';
+    if(open){
+      if(!$('mobileMenu').hidden)$('openMenu').click();
+      suggest();
+      input.focus({preventScroll:true});
+    }else if(mobile.matches)input.blur();
+  }
+  toggle.onclick=()=>show(!panel.classList.contains('isOpen'));
+  input.addEventListener('input',()=>{if(mobile.matches)suggest()});
+  function dismiss(event){
+    if(panel.classList.contains('isOpen')&&!panel.contains(event.target)&&!toggle.contains(event.target))show(false);
+  }
+  document.addEventListener('pointerdown',dismiss);
+  document.addEventListener('focusin',dismiss);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&panel.classList.contains('isOpen')){
+      show(false);toggle.focus({preventScroll:true});
+    }
+  });
+  mobile.addEventListener('change',()=>show(false));
+  window.addEventListener('pageshow',()=>show(false));
+  show(false);
+}
+installMobileSearch();
