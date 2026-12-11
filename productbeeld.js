@@ -209,7 +209,7 @@ function productViewer(product,controls){
   const arch=architecture(product);
   const special=studioModel(product.id);
   if(special)document.body.classList.add('studioModel');
-  const views=special?[['exterior','Product'],['facade','In de gevel'],['interior','Binnen'],['source','Detail'],['config','Op maat']]:arch?[['exterior','Buiten'],['facade','In de gevel'],['interior','Binnen'],['config','Op maat'],['source','Modeldetail'],['scene','Sfeerbeeld']]:[['photo','Product'],['section','Glasopbouw'],['scene','Sfeerbeeld']];
+  const views=special?[['exterior','Product'],['facade','In de gevel'],['interior','Binnen'],['source','Detail'],['config','Op maat']]:arch?[['exterior','Studio'],['facade','In de gevel'],['interior','Binnen'],['source','Detail'],['config','Op maat']]:[['photo','Product'],['section','Glasopbouw'],['scene','Glasdetail']];
   const tabs=document.createElement('div');
   tabs.className='imageTabs galleryViews finishViews';
   tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Productaanzicht kiezen');
@@ -222,8 +222,8 @@ function productViewer(product,controls){
   stack.id='productImages';
   stack.setAttribute('role','group');stack.setAttribute('aria-label','Productafbeeldingen');
   stack.tabIndex=0;
-  const slides=views.map(([,title])=>{
-    const slide=document.createElement('div');slide.className='gallerySlide';slide.setAttribute('role','group');slide.setAttribute('aria-label',title);stack.append(slide);return slide;
+  const slides=views.map(([key,title])=>{
+    const slide=document.createElement('div');slide.className='gallerySlide';slide.dataset.shot=key;slide.setAttribute('role','group');slide.setAttribute('aria-label',title);stack.append(slide);return slide;
   });
   const pager=document.createElement('div');pager.className='galleryPager';
   pager.innerHTML='<button type="button" aria-controls="productImages" aria-label="Vorige afbeelding"></button><span aria-live="polite"></span><button type="button" aria-controls="productImages" aria-label="Volgende afbeelding"></button>';
@@ -267,16 +267,14 @@ function productViewer(product,controls){
   });
   stack.onclick=()=>drawing.dispatchEvent(new Event('open-gallery'));
   function paint(){
-    const door=controls.get('door_types')?.value;
-    const donor=Object.hasOwn(doorPanels,door)?doorPanels[door]:product.id;
     const [width,height]=special?dimensionKeys.map(k=>Number(controls.get(k).value)):[];
     const standard=special&&height===1000&&[1000,2000].includes(width)&&
-      controls.get('type_of_glass').value==='Dubbel glas HR++'&&controls.get('prod_profile_types').value==='Vlak profiel'&&controls.get('ventilation_grille').value==='Nee';
+      !/mat|geen glas|rabat|sandwich|chinchilla/i.test(controls.get('type_of_glass').value)&&controls.get('prod_profile_types').value==='Vlak profiel'&&controls.get('ventilation_grille').value==='Nee';
     function render(view,prefix){
       const inside=view==='interior'||view==='source';
       const finish=controls.get(inside?'prod_color_inside':'prod_color_profile_exterior')?.value;
       if(product.id===1181&&view!=='config'){
-        const clearGlass=!/mat|geen glas/i.test(controls.get('type_of_glass').value);
+        const clearGlass=!/mat|geen glas|rabat|sandwich|chinchilla/i.test(controls.get('type_of_glass').value);
         const matching=width===1000&&height===1000&&clearGlass&&controls.get('ventilation_grille').value==='Nee'&&controls.get('prod_profile_types').value==='Vlak profiel';
         if(view==='source'||(matching&&profileColor(finish)&&(inside||profileColor(controls.get('prod_color_moving_part_profile_exterior').value))))return tiltPhoto(view,prefix,controls);
       }
@@ -286,9 +284,11 @@ function productViewer(product,controls){
         return fixedFramePhoto(name+(wide?'-2000':''),alt+(wide?' · 2000 × 1000 mm':''),finish,prefix);
       }
       if(view==='section')return glassSection(controls);
-      if(view==='scene'||view==='source'||view==='photo'){
-        const src=view==='scene'?photoUrl(product.cat):view==='source'?'assets/catalogus/'+donor+'.webp':product.img;
-        return '<img class="galleryRaster '+view+'" src="'+src+'" alt="'+escapeText(view==='scene'?'Sfeerbeeld van de productcategorie':door||product.name)+'">';
+      if(view==='source')return configuredImage(product,controls,'detail',prefix);
+      if(view==='scene'||view==='photo'){
+        const src=productImage(product);
+        if(view==='scene')return '<svg class="liveSvg" viewBox="22 38 56 56" role="img" aria-label="Detail van '+escapeText(product.name)+'"><image width="100" height="100" href="'+src+'"/></svg>';
+        return '<img class="galleryRaster '+view+'" src="'+src+'" alt="'+escapeText(product.name)+'">';
       }
       return configuredImage(product,controls,view,prefix);
     }
@@ -298,7 +298,7 @@ function productViewer(product,controls){
       slides[i].innerHTML=render(key,'slide-'+key);
       button.firstElementChild.innerHTML=render(key,'thumb-'+key);
     }
-    captions={scene:'Sfeerbeeld · '+groups[product.cat],source:door?'Deurmodel '+door+' · Rura':'Modeldetail · '+product.name,section:[controls.get('type_of_glass')?.value,controls.get('spouwbreedte')?.value].filter(Boolean).join(' · ')};
+    captions={scene:'Glasdetail · '+product.name,source:'Profielhoek · buitenzijde',section:[controls.get('type_of_glass')?.value,controls.get('spouwbreedte')?.value].filter(Boolean).join(' · ')};
     if(special)captions.source='Profielhoek binnen · '+controls.get('prod_color_inside').value;
     const unknown='De kleur op aanvraag wordt met u afgestemd.';
     if(/in overleg/i.test(controls.get('prod_color_inside')?.value||''))captions.interior=unknown;
@@ -309,9 +309,26 @@ function productViewer(product,controls){
   return field=>{
     if(field&&field.name!=='qty'){
       if(!arch)mode='section';
-      else if((product.id===1181&&/draairichting|prod_kruk/.test(field.name))||/color_inside|interior_color/.test(field.name))mode='interior';
+      else if((/draairichting|prod_kruk/.test(field.name))||/color_inside|interior_color/.test(field.name))mode='interior';
       else if(mode==='scene'||mode==='source'||(mode==='interior'&&/exterior|extirior/.test(field.name)))mode='exterior';
     }
     paint();
   };
+}
+
+// Non-configurable products share the same zoom dialog and keyboard controls.
+function staticProductGallery(p){
+  const figure=document.querySelector('.productLayout .productPhoto');
+  const views=[['product','Product'],architecture(p)?['facade','In de gevel']:['detail','Detail']];
+  const render=key=>{
+    const alt=escapeText(productHeading(p));
+    if(key==='detail')return '<svg viewBox="50 28 50 50" role="img" aria-label="'+alt+' · detail"><image href="'+productImage(p)+'" width="100" height="100"/></svg>';
+    const src=key==='facade'?'assets/gevelmodellen/'+p.id+'.webp?v=70':productImage(p);
+    return '<img src="'+src+'" alt="'+alt+'">';
+  };
+  figure.classList.add('staticGallery');
+  figure.innerHTML='<button class="staticShot" type="button" aria-label="Productafbeelding vergroten" aria-haspopup="dialog">'+render('product')+'</button><div class="viewerTools"><button type="button" aria-haspopup="dialog">Vergroten</button><button type="button" aria-haspopup="dialog">'+views[1][1]+'</button></div>';
+  for(const [i,button] of [...figure.querySelectorAll('button')].entries()){
+    button.onclick=()=>openProductGallery(views,i===2?1:0,render,()=>button.focus({preventScroll:true}));
+  }
 }

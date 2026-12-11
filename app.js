@@ -264,7 +264,7 @@ function card(p){
   const [width,height]=modelLimits(p);
   const lead=typeof bronPrijzen!=='undefined'&&bronPrijzen[p.id]?.[0]?.[3];
   const discount=typeof bronPrijzen!=='undefined'&&bronPrijzen[p.id]?.[0]?.[2];
-  const hover=architecture(p)?'<img class="facadePreview" loading="lazy" src="assets/'+(p.id===1181?'draaikiep/gevel':p.id===487?'vast/gevel':'gevelmodellen/'+p.id)+'.webp" alt="">':'';
+  const hover=architecture(p)?'<img class="facadePreview" loading="lazy" src="assets/'+(p.id===1181?'draaikiep/gevel':p.id===487?'vast/gevel':'gevelmodellen/'+p.id)+'.webp?v=70" alt="">':'';
   const action=maatwerk.models[p.id]?.length?'Samenstellen':'Bekijken';
   const period=lead?'<span class="catalogLead">Levertijd · '+escapeText(deliveryText({period:lead}))+'</span>':'';
   const sizes=width&&height?'<dl class="cardMeasures"><dt>Breedte</dt><dd>'+width.min+'–'+width.max+' mm</dd><dt>Hoogte</dt><dd>'+height.min+'–'+height.max+' mm</dd></dl>':'';
@@ -409,6 +409,7 @@ function product(){
   if(maatwerk.models[p.id]?.length){configureModel(p);return;}
   const accessory=p.cat==='zaagbladen';
   screen.innerHTML='<h1 class="productTitle">'+escapeText(p.name)+'</h1><div class="productLayout"><figure class="productPhoto"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></figure><section><p class="price">'+cardPriceText(p)+'</p>'+deliveryLine(null)+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen</button></form>':'<p>Voor dit model kunt u de uitvoering rechtstreeks met Rura bespreken.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura</a>')+'</section></div>';
+  staticProductGallery(p);
   if(accessory){
     const quantity=$('orderForm').elements.qty;
     const updateBar=installPurchaseBar(p,'In winkelwagen');

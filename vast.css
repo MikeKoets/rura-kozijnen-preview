@@ -291,3 +291,11 @@ html.viewingPhotos{overflow:hidden;scrollbar-gutter:stable}
 @media(prefers-reduced-motion:no-preference){
   .guideThird,.guideRecess,.guideJoint,.guideMitre{transition:transform .55s ease,opacity .35s ease}
 }
+
+/* Studio light falls behind the complete frame, including wide and tall models. */
+.gallerySlide[data-shot="exterior"] .liveSvg,.gallerySlide[data-shot="interior"] .liveSvg{filter:drop-shadow(3px 8px 7px #59412730)}
+.gallerySlide[data-shot="exterior"]:has(.liveSvg){background:radial-gradient(ellipse at 38% 38%,#fffdfa,#eee7de 70%,#dfd5c9)}
+.frameDescription dd{overflow-wrap:anywhere;min-width:0}
+.productLayout .staticGallery{display:flex;flex-direction:column;justify-content:center;align-items:center;height:auto;max-height:none;min-width:0;padding:12px}
+.staticShot{display:block;cursor:zoom-in;border:none;background:none;width:100%;padding:0}
+.staticGallery .staticShot img{display:block;width:100%;height:auto;max-height:520px;object-fit:contain;aspect-ratio:1}
