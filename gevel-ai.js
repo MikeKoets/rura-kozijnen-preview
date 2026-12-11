@@ -1,5 +1,5 @@
 // The local AI preview sends only re-encoded pixels, never the montage or file metadata.
-function installPhotoEdit(dialog, getDesign) {
+function installPhotoEdit(dialog, getDesign, personalTest=false) {
   const find = selector => dialog.querySelector(selector);
   const stage = find('.houseImage'), photo = find('img'), output = find('.houseResult');
   const save = find('.saveFacade'), status = find('.fitStatus'), slider = find('#compareHouse');
@@ -20,6 +20,31 @@ function installPhotoEdit(dialog, getDesign) {
   find('#finishChoice').parentElement.after(actions);
   const consent = actions.querySelector('input'), generate = actions.querySelector('button');
   const controls = [find('#houseModel'), find('#finishChoice'), find('.photoChange'), consent];
+  let frame;
+  if(personalTest){
+    find('#houseTitle').textContent='Uw eigen gevel · AI-test';
+    frame=document.createElement('iframe');
+    frame.title='Persoonlijke AI-test';
+    frame.setAttribute('sandbox','allow-scripts');
+    frame.style.cssText='width:100%;height:84px;border:0';
+    frame.onload=()=>frame.contentWindow.postMessage('init','*');
+    frame.src='gevel-test.html?v=80';
+    const note=document.createElement('small');
+    note.textContent='Alleen voor eigen tests. De sleutel gaat rechtstreeks naar OpenAI en wordt na één aanvraag uit het veld gewist. Gebruik een aparte testsleutel.';
+    actions.prepend(frame,note);
+  }
+  function testEdit(data,signal){
+    return new Promise((resolve,reject)=>{
+      const {port1,port2}=new MessageChannel();
+      signal.onabort=()=>{port1.close();reject(Error());};
+      port1.onmessage=({data})=>{
+        port1.close();
+        resolve(data.error ? Response.json(data,{status:400}) :
+          new Response(data.bytes,{headers:{'Content-Type':'image/jpeg'}}));
+      };
+      frame.contentWindow.postMessage(data,'*',[port2]);
+    });
+  }
   let target, url, busy = false;
   function refresh() {
     generate.disabled = busy || photo.hidden || !consent.checked || !target;
@@ -74,15 +99,16 @@ function installPhotoEdit(dialog, getDesign) {
     const controller = new AbortController();
     const timeout = setTimeout(()=>controller.abort(), 195000);
     try {
-      const {svg,model,color} = getDesign();
+      const {svg,model,name,color} = getDesign();
       svg.setAttribute('width','832');
       svg.setAttribute('height','832');
       const reference = new Image();
       reference.src = await embeddedSvg(svg);
       await reference.decode();
-      const response = await fetch('/api/gevel', {
+      const data={model,name,color,target,consent:true,photo:jpeg(photo,1600),reference:jpeg(reference,832)};
+      const response = personalTest ? await testEdit(data,controller.signal) : await fetch('/api/gevel', {
         method:'POST', headers:{'Content-Type':'application/json'}, signal:controller.signal,
-        body: JSON.stringify({model,color,target,consent:true,photo:jpeg(photo,1600),reference:jpeg(reference,832)})
+        body: JSON.stringify(data)
       });
       if (!response.ok) {
         status.textContent = (await response.json()).error;
@@ -103,7 +129,7 @@ function installPhotoEdit(dialog, getDesign) {
       status.textContent = 'AI-impressie klaar. Vergelijk met de originele foto en controleer de raamverdeling.';
       if (dialog.open) dialog.scrollTop = 0;
     } catch {
-      status.textContent = 'De bewerking kon niet worden afgerond. Controleer de lokale server en uw verbinding.';
+      status.textContent = 'De bewerking kon niet worden afgerond. Controleer uw verbinding en probeer het later opnieuw.';
     } finally {
       clearTimeout(timeout);
       busy = false;
@@ -111,7 +137,7 @@ function installPhotoEdit(dialog, getDesign) {
     }
   };
   dialog.addEventListener('cancel',e=>{ if(busy)e.preventDefault(); });
-  dialog.addEventListener('close',()=>{ consent.checked = false; refresh(); });
+  dialog.addEventListener('close',()=>{ frame?.contentWindow.postMessage('clear','*'); consent.checked = false; refresh(); });
   refresh();
   return {
     load() { consent.checked = false; select(.5,.5); },

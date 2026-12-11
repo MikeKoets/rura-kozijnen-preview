@@ -259,7 +259,7 @@ function installFacade(product,form){
     if(ai){
       reference=()=>({
         svg:new DOMParser().parseFromString(configuredImage(selected,controls,'studio','house'),'text/html').querySelector('svg'),
-        model:selected.id,color:color.value
+        model:selected.id,name:selected.name,color:color.value
       });
       ai.reset();return;
     }
@@ -306,6 +306,11 @@ function installFacade(product,form){
   dialog.querySelector('.houseHeading button').onclick=()=>dialog.close();
   launch.onclick=async()=>{
     if(ai?.busy){dialog.showModal();return;}
+    if(!ai && window===top && new URLSearchParams(location.search).get('geveltest')==='1'
+        && ['https://mikekoets.github.io','http://127.0.0.1:8846'].includes(location.origin)){
+      dialog.classList.add('aiEdit');
+      ai=installPhotoEdit(dialog,()=>reference(),true);
+    }
     if(!ai && location.origin==='http://127.0.0.1:8786'){
       launch.disabled=true;
       try{
