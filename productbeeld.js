@@ -55,6 +55,47 @@ function glassSection(controls){
   });
   return '<svg class="liveSvg" viewBox="0 0 100 100" role="img" aria-label="'+escapeText(text+' '+spacer)+'"><g transform="translate('+((100-x)/2)+' 0)">'+parts+'</g></svg>';
 }
+// Profile contours in the original square compositions, before presentation cropping.
+// The inner path excludes the glass and the gasket. The corner detail is indoors.
+const frameContours={
+  studio:'M56.5 43.5L340 30 348 33V349L340 350 56.5 339Z M75 62L321 52V327L75 319Z',
+  gevel:'M68 49H332V310.5H68Z M87 68H312.5V292H87Z',
+  binnen:'M73.5 36H347.5V320H73.5Z M90 52H331V302H90Z',
+  detail:'M51 0H171V173L400 197V343L49.5 302Z',
+  'studio-2000':'M26 126.5L373 126 377 128V278.5L26 277Z M36 137H363V266.5H36Z',
+  'gevel-2000':'M21 109H378.5V274H21Z M33 121.5H366V262H33Z',
+  'binnen-2000':'M31 107H374V260H31Z M41.5 117H365.5V250H41.5Z'
+};
+function fixedFramePhoto(name,alt,finish,id){
+  const src='assets/vast/'+name+'.webp',color=profileColor(finish);
+  const title=escapeText(alt+' · '+finish);
+  if(finish==='Wit glad')return '<img class="galleryRaster fixedPhoto" src="'+src+'" alt="'+title+'">';
+  // Preserve photographic shading and brighter bevels while remapping the white profile.
+  const channels=['R','G','B'].map((channel,i)=>{
+    const value=parseInt(color.slice(1+i*2,3+i*2),16)/255;
+    const curve=Array.from({length:17},(_,j)=>{
+      const x=j/16;
+      return Math.min(1,value*Math.pow(x/.88,1.55)+Math.max(0,x-.92)*1.6).toFixed(3);
+    });
+    return '<feFunc'+channel+' type="table" tableValues="'+curve.join(' ')+'"/>';
+  }).join('');
+  const crop={'studio-2000':1.15,'gevel-2000':1.085,'binnen-2000':1.065}[name]||1;
+  const photo='<image href="'+src+'" width="400" height="400"/>';
+  return `<svg class="galleryRaster fixedPhoto" viewBox="0 0 400 400" role="img" aria-label="${title}">
+    <defs>
+      <clipPath id="${id}-frame"><path clip-rule="evenodd" d="${frameContours[name]}"/></clipPath>
+      <filter id="${id}-finish" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+        <feColorMatrix type="saturate" values="0"/><feComponentTransfer>${channels}</feComponentTransfer>
+      </filter>
+      <pattern id="${id}-grain" patternUnits="userSpaceOnUse" width="6" height="51">
+        <path d="M1 0Q3 12 1 25T1 51M4 0Q3 16 4 25T4 51" stroke="#382611" stroke-width=".55" fill="none" opacity=".19"/>
+      </pattern>
+    </defs>
+    <g transform="translate(0 ${200*(1-crop)}) scale(1 ${crop})">${photo}
+      <g clip-path="url(#${id}-frame)"><g filter="url(#${id}-finish)">${photo}</g>
+      ${/houtnerf/i.test(finish)?'<rect width="400" height="400" fill="url(#'+id+'-grain)"/>':''}</g>
+    </g></svg>`;
+}
 function productViewer(product,controls){
   const fig=document.querySelector('.productPhoto'),drawing=fig.querySelector('.drawing'),caption=$('measures');
   const arch=architecture(product);
@@ -115,13 +156,14 @@ function productViewer(product,controls){
     const donor=Object.hasOwn(doorPanels,door)?doorPanels[door]:product.id;
     const [width,height]=special?dimensionKeys.map(k=>Number(controls.get(k).value)):[];
     const standard=special&&height===1000&&[1000,2000].includes(width)&&
-      ['prod_color_inside','prod_color_profile_exterior'].every(k=>controls.get(k).value==='Wit glad')&&
       controls.get('type_of_glass').value==='Dubbel glas HR++'&&controls.get('prod_profile_types').value==='Vlak profiel'&&controls.get('ventilation_grille').value==='Nee';
     function render(view,prefix){
-      if(special&&view!=='config'&&(standard||view==='source')){
-        const [name,alt]={exterior:['studio','Wit vast kozijn met isolatieglas'],facade:['gevel','Vast kozijn in een lichte bakstenen gevel'],interior:['binnen','Binnenzijde met uitzicht op de tuin'],source:['detail','Voorbeeld van de witte profielhoek en glasafdichting']}[view];
+      const inside=view==='interior'||view==='source';
+      const finish=controls.get(inside?'prod_color_inside':'prod_color_profile_exterior')?.value;
+      if(special&&view!=='config'&&(standard||view==='source')&&profileColor(finish)){
+        const [name,alt]={exterior:['studio','Vast kozijn van buiten gezien'],facade:['gevel','Vast kozijn in een lichte bakstenen gevel'],interior:['binnen','Binnenzijde met uitzicht op de tuin'],source:['detail','Profielhoek en glasafdichting aan de binnenzijde']}[view];
         const wide=width===2000&&view!=='source';
-        return '<img class="galleryRaster fixedPhoto" src="assets/vast/'+name+(wide?'-2000':'')+'.webp" alt="'+alt+(wide?' · 2000 × 1000 mm':'')+'">';
+        return fixedFramePhoto(name+(wide?'-2000':''),alt+(wide?' · 2000 × 1000 mm':''),finish,prefix);
       }
       if(view==='section')return glassSection(controls);
       if(view==='scene'||view==='source'||view==='photo'){
@@ -136,7 +178,7 @@ function productViewer(product,controls){
       button.firstElementChild.innerHTML=render(key,'thumb-'+key);
     }
     captions={scene:'Sfeerbeeld · '+groups[product.cat],source:door?'Deurmodel '+door+' · Rura':'Modeldetail · '+product.name,section:[controls.get('type_of_glass')?.value,controls.get('spouwbreedte')?.value].filter(Boolean).join(' · ')};
-    if(special)captions.source='Profielhoek · voorbeeld in wit';
+    if(special)captions.source='Profielhoek binnen · '+controls.get('prod_color_inside').value;
     const unknown='De kleur op aanvraag wordt met u afgestemd.';
     if(/in overleg/i.test(controls.get('prod_color_inside')?.value||''))captions.interior=unknown;
     if([controls.get('prod_color_profile_exterior'),controls.get('prod_color_moving_part_profile_exterior')].some(c=>/in overleg/i.test(c?.value)))for(const view of ['exterior','facade','config'])captions[view]=unknown;
