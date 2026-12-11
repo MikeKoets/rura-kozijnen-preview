@@ -280,3 +280,14 @@ html.viewingPhotos{overflow:hidden;scrollbar-gutter:stable}
 [data-view="2"] .guideFrame{transform:perspective(460px) rotateY(-32deg)}
 [data-view="2"] .guideSash{transform:rotateX(-24deg);box-shadow:inset 0 0 0 2px #52655d,0 0 0 2px #637069,5px 5px 10px #26362a38}
 @media(prefers-reduced-motion:no-preference){.guideFrame{transition:transform .75s ease}}
+.guideRecess,.guideJoint,.guideTriple{opacity:0}
+.profileGuide:not([data-view="0"]) .guideRecess,.profileGuide[data-view="2"] .guideJoint,
+.choiceGuide[data-view="1"] .guideTriple{opacity:1}
+.profileGuide[data-view="2"] .guideMitre,.choiceGuide[data-view="1"] .guideDouble{opacity:0}
+.guideThird{transform:translate(0,0);opacity:0}
+.choiceGuide[data-view="1"] .guideThird{transform:translate(29px,6px);opacity:1}
+.guideRecess{transform-origin:59px 46px;transform:scale(.04)}
+.profileGuide:not([data-view="0"]) .guideRecess{transform:scale(1)}
+@media(prefers-reduced-motion:no-preference){
+  .guideThird,.guideRecess,.guideJoint,.guideMitre{transition:transform .55s ease,opacity .35s ease}
+}
