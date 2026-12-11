@@ -49,6 +49,7 @@ function installFacade(product,form){
   const exterior=['prod_color_profile_exterior','aluminum_product_extirior_color'];
   const leaf='prod_color_moving_part_profile_exterior';
   const fields=p=>maatwerk.models[p.id].map(i=>maatwerk.fields[i]);
+  let ai, reference;
   let corners=null;
   let cursor=[.25,.25];
   let points,objectUrl,selected,values,version=0,timer,outputUrl;
@@ -71,6 +72,7 @@ function installFacade(product,form){
   }
   function compose(){
     invalidate();
+    if(ai){ai.reset();return;}
     if(!points||img.hidden||!panel.firstElementChild)return;
     const run=version;
     timer=setTimeout(async()=>{
@@ -221,6 +223,7 @@ function installFacade(product,form){
     if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>20*1024*1024){
       alert.textContent='Kies een JPG, PNG of WebP tot 20 MB.';return;
     }
+    ai?.clear();
     attempt++;invalidate();points=null;corners=null;guide.hidden=choose.hidden=adjust.hidden=layer.hidden=true;
     if(objectUrl)URL.revokeObjectURL(objectUrl);
     objectUrl=URL.createObjectURL(file);
@@ -230,7 +233,10 @@ function installFacade(product,form){
       stage.querySelector('.photoPick').hidden=true;
       stage.style.width='min(100%, '+(img.naturalWidth/img.naturalHeight*58)+'dvh)';
       $('compareHouse').value='100';stage.style.setProperty('--originalShare','0%');
-      choose.hidden=false;recognize();
+      if(ai){
+        layer.hidden=adjust.hidden=true;
+        ai.load();
+      }else{choose.hidden=false;recognize();}
     };
     img.onerror=()=>{
       alert.textContent='De foto kan niet worden geopend.';
@@ -249,6 +255,13 @@ function installFacade(product,form){
         values[leaf]=matching&&f.options.includes(color.value)?color.value:(initial||f.value);
       }
       controls.set(f.key,{value:values[f.key],options:[{value:f.options?.[0]}]});
+    }
+    if(ai){
+      reference=()=>({
+        svg:new DOMParser().parseFromString(configuredImage(selected,controls,'studio','house'),'text/html').querySelector('svg'),
+        model:selected.id,color:color.value
+      });
+      ai.reset();return;
     }
     panel.innerHTML=configuredImage(selected,controls,'overlay','house');
     const svg=panel.firstElementChild;
@@ -291,7 +304,18 @@ function installFacade(product,form){
     dialog.close();
   };
   dialog.querySelector('.houseHeading button').onclick=()=>dialog.close();
-  launch.onclick=()=>{
+  launch.onclick=async()=>{
+    if(ai?.busy){dialog.showModal();return;}
+    if(!ai && location.origin==='http://127.0.0.1:8786'){
+      launch.disabled=true;
+      try{
+        const config=await fetch('/api/gevel',{cache:'no-store'});
+        if(config.ok && (await config.json()).enabled){
+          dialog.classList.add('aiEdit');
+          ai=installPhotoEdit(dialog,()=>reference());
+        }
+      }finally{launch.disabled=false;}
+    }
     const compatible=products.filter(p=>p.cat===product.cat&&maatwerk.models[p.id]?.length&&
       fields(p).some(f=>exterior.includes(f.key))&&[widthKey,heightKey].every(k=>{
         const f=fields(p).find(f=>f.key===k),n=Number(form.elements.namedItem(k).value);

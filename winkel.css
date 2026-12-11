@@ -77,3 +77,12 @@ body:has(.houseStudio[open]){overflow:hidden}
 .houseStudio:has(.fitLayer[hidden]) .photoCompare{display:none}
 .selectOpening:focus-visible::after{content:"+";position:absolute;left:var(--cursor-x);top:var(--cursor-y);transform:translate(-50%,-50%);color:white;text-shadow:0 0 3px black;font:bold 24px sans-serif;pointer-events:none}
 .houseImage:has(.houseResult:not([hidden])){cursor:crosshair}
+.houseStudio.aiEdit .targetPoint{position:absolute;width:24px;height:24px;transform:translate(-50%,-50%);border:3px solid white;box-shadow:0 0 0 2px #20352f,0 2px 8px #0005;background:#294639aa;border-radius:50%;pointer-events:none}
+.houseStudio.aiEdit .houseImage{cursor:crosshair}
+.houseStudio.aiEdit .photoCompare:not([hidden]){display:flex}
+.houseStudio.aiEdit .editActions{display:grid;gap:12px;background:#f6f5ef;border:1px solid #e6e2d7;border-radius:12px;padding:16px}
+.houseStudio.aiEdit .editActions label{display:flex;align-items:flex-start;gap:10px;font:500 14px/1.5 Inter,sans-serif;cursor:pointer}
+.houseStudio.aiEdit .editActions input{flex:0 0 20px;width:20px;height:20px;margin:2px 0;accent-color:#263e32}
+.houseStudio.aiEdit .cta{position:static;width:100%;min-height:48px}
+.houseStudio.aiEdit .cta:disabled{opacity:.55;cursor:default}
+.houseStudio.aiEdit #useDesign{background:white;border:1px solid #24382e;color:#24382e}
