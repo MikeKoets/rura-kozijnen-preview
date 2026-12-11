@@ -138,18 +138,75 @@ function setProductHeading(p){
   document.title=title.textContent+' | Rura Kozijnen';
 }
 
+function catalogInfo(p,w,h){
+  const family=relatedFamily(p),fields=(maatwerk.models[p.id]||[]).map(i=>maatwerk.fields[i]);
+  const has=key=>fields.some(f=>f.key===key);
+  const title=productHeading(p),name=p.name.toLowerCase();
+  const specs=[],questions=[];
+  const ask=(q,a)=>questions.push('<details><summary>'+q+'</summary><p>'+a+'</p></details>');
+  const contact='<a href="advies.html">Vraag Rura om advies</a>';
+  let subtitle,body;
+  if(family==='zaagbladen'){
+    const use={2298:'Constructiehout en kunststof',2308:'Hout met spijkers of schroeven',2310:'Metaal'}[p.id];
+    subtitle='Controleer de aansluiting';
+    body='Leg de gegevens van uw reciprozaag en de afmetingen van het werkstuk naast de productspecificaties. Let op de opname, de lengte van het blad en het materiaal waarvoor de vertanding is bedoeld.';
+    specs.push(['Gereedschap','Reciprozaag'],['Toepassing',use]);
+    ask('Past dit blad op mijn machine?','Controleer de opname in de handleiding van uw machine. Geef bij twijfel het merk en typenummer door aan Rura.');
+    ask('Welk materiaal kan ik hiermee zagen?','Dit blad is bedoeld voor '+use.toLowerCase()+'. Bekijk de <a href="assortiment.html?cat=zaagbladen">andere zaagbladen</a> als u met een ander materiaal werkt.');
+    ask('Hoe controleer ik de bestelhoeveelheid?','Controleer de verkoopeenheid en het aantal in de winkelwagen. Het aantal bladen op de afbeelding is geen opgave van de verpakkingsinhoud.');
+  }else if(family==='glas'){
+    const insulated=has('spouwbreedte');
+    subtitle=insulated?'Past de glasopbouw in uw kozijn?':'De juiste ruitdikte kiezen';
+    body=insulated?'De totale dikte bestaat uit alle glasplaten en de ruimte ertussen. Controleer hoeveel ruimte de sponning en de glaslatten bieden voordat u de glasopbouw kiest.':'De breedte en hoogte bepalen niet alleen of de ruit past. Ook de dikte, ondersteuning en plaats in de gevel tellen mee. Laat de juiste uitvoering beoordelen door uw glaszetter.';
+    specs.push(['Glasopbouw',({2981:'Triple glas',2979:'Dubbel glas',2974:'Enkel, gelaagd',2730:'Enkel'})[p.id]]);
+    if(insulated)ask('Wat is een spouw?','De spouw is de afgesloten ruimte tussen twee glasplaten. '+(p.id===2981?'Triple glas heeft twee spouwen.':'HR++ heeft één spouw.')+' De breedte van de spouw telt mee in de totale dikte.');
+    else ask('Wat is het verschil met '+(p.id===2974?'gewoon':'gelaagd')+' enkel glas?','Bij gelaagd glas houdt een folie de glaslagen bij elkaar. De ruit heeft geen isolerende spouw. Bij gewoon enkel glas ontbreekt deze folie.');
+    ask('Welke maat vul ik in?','Vul de bestelmaat van de ruit in millimeters in. De zichtbare opening is kleiner dan het glas dat achter de glaslatten valt. Laat de benodigde speling door uw glaszetter bepalen.');
+    ask('Kan ik mijn huidige glas vervangen?','Laat de sponning, glaslatten en het draagvermogen van het kozijn controleren. Bij een bewegend raam is ook de belasting van het beslag belangrijk.');
+    if(has('ventilation_grille_for_glass_products'))ask('Hoe meet ik bij een ventilatierooster?','Stem de glasmaat af op de montagemaat van het gekozen rooster. Controleer vóór het bestellen wie de hoogte van het rooster verrekent.');
+    ask('Wanneer heb ik veiligheidsglas nodig?','De positie van de ruit en het risico op doorvallen of stoten zijn bepalend. Bespreek de toepassing met een glaszetter, vooral bij deuren en lage ramen.');
+  }else{
+    specs.push(['Materiaal',p.cat==='aluminium'?'Aluminium':'Kunststof']);
+    const profile=fields.find(f=>f.key==='prod_profile_types');
+    if(profile?.options.length===1)specs.push(['Profiel',profile.options[0]]);
+    if(family==='schuifpuien'){
+      subtitle='Houd de doorgang vrij';
+      body='Bepaal waar u van binnen naar buiten wilt lopen. Een schuivend deel heeft geen draaicirkel, maar schuift voor een ander deel van de pui. Houd bij de indeling rekening met de plek van de greep en de overgang naar het terras.';
+      ask('Is de hele breedte als doorgang te gebruiken?','Nee. De buitenwerkse maat omvat ook het kader en de delen waar de schuivende vleugel voor komt. Vraag de vrije doorgangsmaat op als uw meubels erdoor moeten.');
+      ask('Waar let ik op bij de onderdorpel?','Vergelijk het peil van de afgewerkte vloer met het terras. Bespreek de hoogte van de dorpel en de afvoer van regenwater vóór het plaatsen met uw monteur.');
+    }else if(family==='deuren'){
+      subtitle='Van buitenmaat naar vrije doorgang';
+      body='De totale maat omvat de deur en het omringende kozijn'+(name.includes('zijlicht')?' inclusief de zijbeglazing':'')+'. De vrije doorgang is kleiner. Controleer ook of de deur langs de vloer, een trap of een radiator kan bewegen.';
+      if(name.includes('bovenlicht')||name.includes('zijlicht'))ask('Meet ik de extra glasvakken mee?','Ja. Meet het hele element van buitenrand tot buitenrand, dus ook de vaste vakken naast of boven de deur. Controleer de afzonderlijke vakmaten op de tekening.');
+      if(name.includes('dubbele'))ask('Welke deur gebruik ik dagelijks?','De actieve vleugel opent als eerste. Kies deze aan de kant van uw looproute en controleer de draairichting vanaf de aangegeven kijkzijde.');
+      if(has('prod_brievenbus'))ask('Kan ik een brievenbus laten opnemen?','Bekijk de brievenbusoptie bij dit model. Controleer de positie ten opzichte van de glasvakken en de greep op de definitieve tekening.');
+      ask('Is de onderdorpel even hoog als mijn vloer?','Dat hangt af van de gekozen dorpel en de montagehoogte. Bespreek de hoogte van de afgewerkte vloer en de aansluiting buiten met de monteur.');
+    }else{
+      const moving=/draai|kiep/.test(name)||p.id===2673;
+      subtitle=moving?'Ruimte voor het raam':'Een rustige glasverdeling';
+      body=moving?'Houd bij de keuze van het opengaande vak rekening met de plek van de raamkruk. Controleer of een gordijnrail, vensterbank of kraan de beweging van het raam beperkt.':'Kijk vanaf uw vaste zitplek naar de gevel. Stem de positie van de stijlen en regels af op de zichtlijnen in de kamer en de ramen ernaast.';
+      if(!moving)ask('Hoe kan ik de ruimte ventileren?','Een vast raam opent niet. Bekijk of een ventilatierooster mogelijk is of combineer het kozijn met een raam dat open kan.');
+      else if(/stolp/.test(name))ask('Wat betekent stolp?','De twee vleugels sluiten tegen elkaar. Wanneer beide open zijn, staat er geen vaste stijl in het midden van de opening.');
+      else ask('Hoe kan ik dit raam openen?',/draai/.test(name)?'Het draaikiepdeel kan naar binnen draaien of aan de bovenkant kantelen. Sluit de vleugel voordat u van stand wisselt.':'De bovenkant van het kiepdeel komt naar binnen. Het raam draait niet zijwaarts open.');
+      if(has('prod_verdeling'))ask('Hoe bepaal ik de vakverdeling?','Kies de positie van de tussenstijl bij de maatopties. Kijk op de tekening vanaf welke buitenzijde de maat tot het hart van de stijl loopt.');
+      if(profile?.options.length>1)ask('Welke invloed heeft het profiel op de uitstraling?','Bij een verdiept profiel ligt het glas verder naar binnen. Daardoor tekent de rand zich sterker af in de gevel. Bekijk de vergelijking bij de profielkeuze.');
+    }
+    if(has('prod_draairichting__volgorde'))ask('Hoe controleer ik de '+(family==='schuifpuien'?'schuifrichting':'draairichting')+'?','Ga aan de zijde staan die bij de optie staat vermeld. Controleer links en rechts vanaf die positie. Van de andere kant van de gevel ziet u de spiegelbeeldige indeling.');
+    ask('Welke afmetingen geef ik door?',w&&h?'Gebruik de buitenwerkse breedte en hoogte van het complete kozijn in millimeters. Meet op meerdere plekken en stem de montagevoeg af met uw monteur. Download het <a href="assets/meetblad.pdf">meetblad</a> om uw maten te noteren.':'Voor dit model bevestigt Rura de beschikbare afmetingen. '+contact+' en vermeld de breedte en hoogte van de opening.');
+    ask('Kan Rura de montage verzorgen?','U kunt <a href="https://rurakozijnen.nl/montage-formulier/">montage aanvragen</a>. Vermeld de verdieping, de bereikbaarheid en of er een bestaand kozijn verwijderd moet worden.');
+    ask('Hoe onderhoud ik het profiel?','Verwijder zand en vuil met water. Gebruik een zachte doek en een mild sopje. Vermijd schuurmiddelen en houd de afwateringsopeningen vrij.');
+  }
+  if(w&&h)specs.push(['Breedte',w.min+' – '+w.max+' mm'],['Hoogte',h.min+' – '+h.max+' mm']);
+  return '<div class="frameDescription"><h2>'+escapeText(title)+'</h2><p>'+escapeText(descriptionFor(p))+'</p><h3>'+subtitle+'</h3><p>'+body+'</p><dl>'+specs.map(([k,v])=>'<dt>'+k+'</dt><dd>'+escapeText(v)+'</dd>').join('')+'</dl></div><div class="frameQuestions"><h2>Veelgestelde vragen</h2>'+questions.join('')+'</div>';
+}
+
 function productAdvice(p){
   if(!p)return;
   setProductHeading(p);
   const intro=document.createElement('section');intro.className='productIntro';
   const [w,h]=modelLimits(p);
-  if(p.id===487||p.id===1181){
-    intro.classList.add('fixedWindowInfo');
-    intro.innerHTML=p.id===1181?tiltWindowInfo(w,h):fixedWindowInfo(w,h);
-  }else{
-    intro.innerHTML='<h2>Productbeschrijving</h2><p>'+escapeText(descriptionFor(p))+'</p>';
-    if(w&&h)intro.insertAdjacentHTML('beforeend','<details><summary>Afmetingen en maatadvies</summary><dl><dt>Breedte</dt><dd>'+w.min+' – '+w.max+' mm</dd><dt>Hoogte</dt><dd>'+h.min+' – '+h.max+' mm</dd></dl><p>Heeft u een afwijkende maat? <a href="advies.html">Vraag Rura om advies</a>.</p></details>');
-  }
+  intro.classList.add('fixedWindowInfo');
+  intro.innerHTML=p.id===1181?tiltWindowInfo(w,h):p.id===487?fixedWindowInfo(w,h):catalogInfo(p,w,h);
   (screen.querySelector('.technicalDetails')||screen.querySelector('.productLayout')).after(intro);
   const family=relatedFamily(p),section=sections[p.cat].find(s=>belongs(p,s));
   const alternatives=products.filter(q=>q.id!==p.id&&relatedFamily(q)===family&&(maatwerk.models[q.id]?.length||q.cat==='zaagbladen'));
