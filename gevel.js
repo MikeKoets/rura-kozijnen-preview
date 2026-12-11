@@ -259,7 +259,8 @@ function installFacade(product,form){
     if(ai){
       reference=()=>({
         svg:new DOMParser().parseFromString(configuredImage(selected,controls,'studio','house'),'text/html').querySelector('svg'),
-        model:selected.id,name:selected.name,color:color.value
+        model:selected.id,name:selected.name,color:color.value,
+        row:{id:selected.id,qty:form.elements.qty.valueAsNumber,values:{...values}}
       });
       ai.reset();return;
     }

@@ -72,3 +72,16 @@ class LimitTest(unittest.TestCase):
                 self.assertFalse(gevel_ai.reserve(log))
             with patch('gevel_ai.time.time',return_value=186401):
                 self.assertTrue(gevel_ai.reserve(log))
+
+
+class OpeningTest(unittest.TestCase):
+    def test_multiple_openings(self):
+        data = dict(model=487, color='Wit glad', consent=True, photo=image,
+                    reference=image, targets=[[.1,.2],[.6,.5]])
+        args = (preview['DATA'], preview['PRODUCTS'])
+        prompt = gevel_ai.prepare(data, *args)['prompt']
+        self.assertIn('2 distinct openings', prompt)
+        self.assertIn('60.0% from left', prompt)
+        for points in ([], [[0,2]], [[.1,.1]] * 7, [['abc',.1]]):
+            with self.assertRaises(ValueError):
+                gevel_ai.prepare(dict(data, targets=points), *args)

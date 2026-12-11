@@ -24,9 +24,15 @@ def prepare(data, catalog, products):
     if not any(f["key"] in ("prod_color_profile_exterior", "aluminum_product_extirior_color")
                and color in f["options"] for f in fields):
         raise ValueError()
-    x, y = data["target"]
-    if not (0 <= x <= 1 and 0 <= y <= 1):
+    targets = data.get("targets", [data.get("target")])
+    if not isinstance(targets, list) or not 1 <= len(targets) <= 6:
         raise ValueError()
+    points = []
+    for pair in targets:
+        if not isinstance(pair, list) or len(pair) != 2 or not all(
+                type(v) in (int, float) and 0 <= v <= 1 for v in pair):
+            raise ValueError()
+        points.append(f"({pair[0]:.1%} from left, {pair[1]:.1%} from top)")
     images = []
     for key in ("photo", "reference"):
         url = data[key]
@@ -35,14 +41,16 @@ def prepare(data, catalog, products):
             raise ValueError()
         images.append({"image_url": url})
     prompt = f"""Photorealistic architectural renovation. Edit image 1 in place.
-Replace the ENTIRE opening containing point ({x:.1%} from left, {y:.1%} from top).
+Replace exactly {len(points)} distinct openings, one per point: {", ".join(points)}.
+For EACH point, replace the ENTIRE opening. Use the same model independently in each opening.
+Do not merge adjacent openings. Leave every unmarked opening unchanged.
 Trace the full outside perimeter at the masonry, sill and lintel, not an individual pane.
 Remove all existing frames, transoms, bars and their shadows in that opening.
 Rebuild it with the product in image 2: {products[model]}, exterior {color}.
 Match that reference's exact pane count, divider positions, sash layout and finish.
 Fit it into the original reveals in perspective. Reconstruct natural glass reflections,
 contact shadows and recessed depth. Never superimpose a second frame.
-Keep the identical camera, crop, other openings, masonry and surroundings.
+Keep the identical camera, crop, unmarked openings, masonry and surroundings.
 Return only the edited photograph, no labels, annotations or comparison."""
     return {"model": "gpt-image-2.6-flare", "images": images, "prompt": prompt,
             "quality": "medium", "size": "auto", "output_format": "jpeg"}

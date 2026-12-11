@@ -86,3 +86,8 @@ body:has(.houseStudio[open]){overflow:hidden}
 .houseStudio.aiEdit .cta{position:static;width:100%;min-height:48px}
 .houseStudio.aiEdit .cta:disabled{opacity:.55;cursor:default}
 .houseStudio.aiEdit #useDesign{background:white;border:1px solid #24382e;color:#24382e}
+.openingPicker:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:16px;margin-top:8px;font-size:13px;text-align:center}
+.openingPicker button{min-height:44px;background:transparent;color:#25392f;font:600 13px Inter,sans-serif;border:none;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.openingPicker span:not(:empty){width:100%;margin-bottom:8px}
+.houseStudio.aiEdit .extraPoint{display:grid;place-items:center;color:white;font:600 12px Inter,sans-serif;background:#263a30}
+.houseStudio.aiEdit .saveFacade{min-height:44px}

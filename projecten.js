@@ -252,7 +252,7 @@ async function pdfPicture(src){
   ctx.drawImage(image,(760-image.width*scale)/2,(760-image.height*scale)/2,image.width*scale,image.height*scale);
   return canvas.toDataURL('image/jpeg',.94);
 }
-async function downloadQuote(rows,name,brand){
+async function downloadQuote(rows,name,brand,cover){
   const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
   const day=new Date().toLocaleDateString('nl-NL');
   const logo=new Image();
@@ -272,10 +272,27 @@ async function downloadQuote(rows,name,brand){
     text(brand?brand.company+'    ·    '+brand.contact:'Rura Kozijnen    ·    Kaasmakerstraat 32, Rotterdam    ·    010 303 00 05    ·    info@rurakozijnen.nl',17,282,9);
   }
   pdf.setProperties({title:'Conceptofferte – '+name});
+  if(cover){
+    const photo=new Image();photo.src=cover.src;await photo.decode();
+    header();
+    const scale=Math.min(176/photo.naturalWidth,159/photo.naturalHeight);
+    const w=photo.naturalWidth*scale,h=photo.naturalHeight*scale;
+    const canvas=document.createElement('canvas'),factor=Math.min(1,1800/Math.max(photo.naturalWidth,photo.naturalHeight));
+    canvas.width=Math.round(factor*photo.naturalWidth);canvas.height=Math.round(factor*photo.naturalHeight);
+    canvas.getContext('2d').drawImage(photo,0,0,canvas.width,canvas.height);
+    pdf.addImage(canvas.toDataURL('image/jpeg',.91),'JPEG',(210-w)/2,52+(159-h)/2,w,h);
+    text(cover.label,17,220,10,true);
+    text('De foto is een impressie. De specificaties op de volgende pagina’s zijn leidend.',17,228,9);
+    const amount=brand?brand.gross:rows.every(r=>unitPrice(r)!==null)?total(rows):null;
+    text('Aantal: '+rows.reduce((n,r)=>n+r.qty,0)+'     ·     Totaal incl. btw: '+(amount==null?'Op aanvraag':money(amount)),17,251,13,true);
+    text('Exclusief montage en transport',17,260,10);
+    pdf.addPage();
+  }
   for(const [index,row] of rows.entries()){
     if(index)pdf.addPage();header();
     const p=byId(row.id);
     text(row.qty+' × '+p.name,17,54,12,true);
+    if(row.floor||row.room)text([row.floor,row.room].filter(Boolean).join(' · ').slice(0,47),94,65,9,true);
     pdf.addImage(await pdfPicture(await rasterDrawing(row)),'JPEG',17,59,68,68);
     const rate=brand?brand.rates[index]:unitPrice(row);
     text(brand?'Per stuk excl. btw':'Per stuk incl. btw',94,79,10);

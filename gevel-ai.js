@@ -7,7 +7,7 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
   const marker = document.createElement('span');
   marker.className = 'targetPoint';
   marker.hidden = true;
-  stage.append(marker);
+
   find('.fitActions').hidden = true;
   find('.cornerGuide').hidden = true;
   instructions.textContent = 'Kies een gevelfoto en tik in het raam dat u wilt vervangen. De stip geeft aan welk raam de AI bewerkt.';
@@ -52,9 +52,36 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
     };
     connection.onReady(()=>{check.hidden=true;note.textContent='Privéverbinding actief. Gebruik een foto zonder herkenbare personen. Maximaal 10 aanvragen per 24 uur.';});
   }
-  let target, url, busy = false, checking = false;
+  const picker=document.createElement('div');
+  picker.className='openingPicker';
+  picker.innerHTML='<button type="button">Nog een raam</button><button type="button">Laatste verwijderen</button><span role="status"></span>';
+  stage.after(picker);
+  const [more,undo]=picker.querySelectorAll('button'),hint=picker.querySelector('span');
+  const cover=document.createElement('button');
+  cover.type='button';cover.className='saveFacade';
+  cover.textContent='Offerte met gevelfoto (PDF)';
+  save.after(cover);
+  let targets=[], adding=false, url, busy = false, checking = false;
+  more.onclick=()=>{adding=!adding;refresh();};
+  undo.onclick=()=>{targets.pop();adding=false;reset();};
+  cover.onclick=async()=>{
+    cover.disabled=true;
+    const image=url;
+    try{
+      const row=getDesign().row;
+      const rows=decodeRows(encodeRows([row]));
+      if(!rows.length)throw Error('Controleer eerst de maten en het aantal in de configurator.');
+      status.textContent='Offerte wordt gemaakt…';
+      await loadLibrary('pdf.js');
+      const priced=await priceProject(rows);
+      if(image!==url)return;
+      await downloadQuote(priced,'Mijn gevel',null,{src:image,label:'AI-impressie · '+targets.length+' gemarkeerde opening'+(targets.length===1?'':'en')});
+      status.textContent='Offerte klaar. Het aantal volgt uw samenstelling.';
+    }catch(error){status.textContent=error.message;}
+    finally{cover.disabled=false;}
+  };
   function refresh() {
-    generate.disabled = checking || busy || photo.hidden || !consent.checked || !target;
+    generate.disabled = checking || busy || photo.hidden || !consent.checked || !targets.length || adding;
     generate.textContent = busy ? 'Uw gevel wordt bewerkt…' : 'Afbeelding maken';
     controls.forEach(control => control.disabled = busy || checking);
     instructions.hidden = !output.hidden;
@@ -62,7 +89,23 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
     find('.houseHeading button').disabled = busy;
     stage.style.cursor = !busy && output.hidden ? 'crosshair' : 'default';
     find('.photoCompare').hidden = output.hidden;
-    marker.hidden = photo.hidden || !target || !output.hidden;
+    marker.hidden=true;
+    stage.querySelectorAll('.extraPoint').forEach(el=>el.remove());
+    picker.hidden=photo.hidden||!output.hidden;
+    cover.hidden=output.hidden;
+    more.hidden=targets.length>=6;
+    more.disabled=undo.disabled=busy||checking;
+    more.textContent=adding?'Annuleren':'Nog een opening';
+    undo.hidden=targets.length<2||adding;
+    hint.textContent=adding?'Tik in de volgende opening.':targets.length>1?targets.length+' openingen · hetzelfde model en dezelfde kleur.':'';
+    instructions.textContent=photo.hidden?'Kies een foto waarop de hele gevel goed zichtbaar is.':
+      'Tik in de opening die u wilt vervangen. De foto verandert uw bestelaantal niet.';
+    if(!picker.hidden)targets.forEach(([x,y],i)=>{
+      const dot=marker.cloneNode(false);dot.classList.add('extraPoint');dot.hidden=false;
+      dot.style.left=x*100+'%';dot.style.top=y*100+'%';
+      dot.textContent=targets.length>1?i+1:'';
+      stage.append(dot);
+    });
     save.hidden = output.hidden;
   }
   function reset() {
@@ -75,13 +118,15 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
     refresh();
   }
   function select(x, y) {
-    target = [x,y];
-    marker.style.left = x*100+'%';
-    marker.style.top = y*100+'%';
+    if(adding && targets.some(([a,b])=>Math.hypot(x-a,y-b)<.025)){
+      hint.textContent='Kies een andere opening.';return;
+    }
+    if(!adding)targets.pop();
+    targets.push([x,y]);adding=false;
     reset();
   }
   stage.onclick = event => {
-    if (busy || !output.hidden || photo.hidden || event.target.closest('button')) return;
+    if (busy || checking || !output.hidden || photo.hidden || event.target.closest('button')) return;
     const rect = photo.getBoundingClientRect();
     select((event.clientX-rect.left)/rect.width, (event.clientY-rect.top)/rect.height);
   };
@@ -113,7 +158,7 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
       const reference = new Image();
       reference.src = await embeddedSvg(svg);
       await reference.decode();
-      const data={model,name,color,target,consent:true,photo:jpeg(photo,1600),reference:jpeg(reference,832)};
+      const data={model,name,color,target:targets[0],targets,consent:true,photo:jpeg(photo,1600),reference:jpeg(reference,832)};
       const headers={'Content-Type':'application/json'};
       const response = connection?.invited ? await connection.edit(data,controller.signal)
         : connection ? await connection.edit(peer,data,controller.signal) : await fetch('/api/gevel', {
@@ -160,8 +205,8 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
   dialog.addEventListener('close',()=>{ consent.checked = false; refresh(); });
   refresh();
   return {
-    load() { consent.checked = false; select(.5,.5); },
-    clear() { target = null; consent.checked = false; reset(); },
+    load() { targets=[];adding=false;consent.checked = false; select(.5,.5); },
+    clear() { targets=[];adding=false; consent.checked = false; reset(); },
     reset, get busy(){ return busy; }
   };
 }
