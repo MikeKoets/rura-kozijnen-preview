@@ -124,6 +124,86 @@ function framePhoto(src,title,prefix,layers,crop=1,flip=false){
     <g transform="translate(${flip?400:0} ${200*(1-crop)}) scale(${flip?-1:1} ${crop})">${photo}${overlay}</g></svg>`;
 }
 function studioModel(id){return id===487||id===1181;}
+function openProductGallery(views,initial,render,onReturn){
+  const dialog=document.createElement('dialog');
+  dialog.className='photoDialog';
+  dialog.setAttribute('aria-labelledby','photoTitle');
+  dialog.innerHTML=`
+    <div class="photoSheet">
+      <button class="photoClose" type="button" aria-label="Galerij sluiten" autofocus></button>
+      <div class="photoStrip" tabindex="0" role="group" aria-label="Productafbeeldingen"></div>
+      <div class="photoDots"></div>
+      <div class="photoFooter">
+        <div><strong id="photoTitle"></strong><span class="photoCount" aria-live="polite"></span></div>
+        <div class="photoNav">
+          <button type="button" aria-label="Vorige afbeelding"></button>
+          <button type="button" aria-label="Volgende afbeelding"></button>
+        </div>
+        <button type="button" class="photoReturn">Terug naar product</button>
+      </div>
+    </div>`;
+  const strip=dialog.querySelector('.photoStrip'),dots=dialog.querySelector('.photoDots');
+  const [prev,next]=dialog.querySelectorAll('.photoNav button');
+  dialog.querySelector('#photoTitle').textContent=document.querySelector('.productTitle').textContent;
+  let index=initial;
+  function update(i,move=true){
+    const previous=strip.children[index];
+    if(previous&&i!==index){
+      previous.classList.remove('magnified');
+      previous.setAttribute('aria-pressed','false');
+      previous.scrollTo(0,0);
+    }
+    index=(i+views.length)%views.length;
+    if(move)strip.scrollLeft=index*strip.clientWidth;
+    for(let n=0;n<views.length;n++){
+      dots.children[n].setAttribute('aria-current',String(n===index));
+      strip.children[n].setAttribute('aria-hidden',String(n!==index));
+      strip.children[n].tabIndex=n===index?0:-1;
+    }
+    dialog.querySelector('.photoCount').textContent=views[index][1]+' · '+(index+1)+' / '+views.length;
+  }
+  views.forEach(([key,title],i)=>{
+    const slide=document.createElement('div');slide.className='photoPane';
+    slide.innerHTML=render(key,'large-'+key);
+    slide.setAttribute('role','button');slide.setAttribute('aria-label',title+' inzoomen');
+    slide.setAttribute('aria-pressed','false');
+    slide.onclick=e=>{
+      const r=slide.getBoundingClientRect();
+      const magnified=slide.classList.toggle('magnified');
+      slide.setAttribute('aria-pressed',String(magnified));
+      const x=e.detail?e.clientX-r.left:r.width/2,y=e.detail?e.clientY-r.top:r.height/2;
+      slide.scrollTo(magnified?2*x-r.width/2:0,magnified?2*y-r.height/2:0);
+    };
+    slide.onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();slide.click();}
+    };
+    strip.append(slide);
+    const dot=document.createElement('button');dot.type='button';
+    dot.setAttribute('aria-label',title+' tonen');dot.onclick=()=>update(i);dots.append(dot);
+  });
+  prev.onclick=()=>update(index-1);next.onclick=()=>update(index+1);
+  strip.onscroll=()=>{
+    if(!strip.clientWidth)return;
+    const i=Math.round(strip.scrollLeft/strip.clientWidth);
+    if(i!==index&&i>=0&&i<views.length)update(i,false);
+  };
+  dialog.onkeydown=e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      const paneFocused=document.activeElement===strip.children[index];
+      e.preventDefault();update(index+(e.key==='ArrowRight'?1:-1));
+      if(paneFocused)strip.children[index].focus({preventScroll:true});
+    }
+  };
+  dialog.querySelector('.photoClose').onclick=dialog.querySelector('.photoReturn').onclick=()=>dialog.close();
+  dialog.onclick=e=>{if(e.target===dialog)dialog.close();};
+  const resize=new ResizeObserver(()=>{if(dialog.open)update(index);});
+  dialog.onclose=()=>{
+    resize.disconnect();dialog.remove();document.documentElement.classList.remove('viewingPhotos');
+    onReturn(index);
+  };
+  document.body.append(dialog);document.documentElement.classList.add('viewingPhotos');
+  dialog.showModal();update(initial);resize.observe(strip);
+}
 function productViewer(product,controls){
   const fig=document.querySelector('.productPhoto'),drawing=fig.querySelector('.drawing'),caption=$('measures');
   const arch=architecture(product);
@@ -179,6 +259,13 @@ function productViewer(product,controls){
     if(index!==current())show(index,false);
   };
   new ResizeObserver(()=>show(current())).observe(stack);
+  let renderLarge;
+  drawing.addEventListener('open-gallery',()=>{
+    if(renderLarge&&!drawing.classList.contains('inDepth')&&!document.querySelector('.photoDialog')){
+      openProductGallery(views,current(),renderLarge,i=>show(i));
+    }
+  });
+  stack.onclick=()=>drawing.dispatchEvent(new Event('open-gallery'));
   function paint(){
     const door=controls.get('door_types')?.value;
     const donor=Object.hasOwn(doorPanels,door)?doorPanels[door]:product.id;
@@ -205,6 +292,7 @@ function productViewer(product,controls){
       }
       return configuredImage(product,controls,view,prefix);
     }
+    renderLarge=render;
     for(const [i,button] of Array.from(tabs.children).entries()){
       const key=button.dataset.view;
       slides[i].innerHTML=render(key,'slide-'+key);

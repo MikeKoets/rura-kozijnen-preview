@@ -4,10 +4,9 @@ function installVisualTools(product,controls,form){
   bar.innerHTML='<button type="button" aria-pressed="false">Vergroten</button>'+(architecture(product)?'<button type="button" aria-pressed="false">Bekijk in 3D</button>':'');
   fig.querySelector('.galleryPager').after(bar);
   const [zoom,rotate]=bar.children;
-  zoom.onclick=()=>{
-    const large=drawing.classList.toggle('zoomed');
-    zoom.textContent=large?'Verkleinen':'Vergroten';zoom.setAttribute('aria-pressed',String(large));
-  };
+  zoom.removeAttribute('aria-pressed');
+  zoom.setAttribute('aria-haspopup','dialog');
+  zoom.onclick=()=>drawing.dispatchEvent(new Event('open-gallery'));
   if(rotate)setupDepth(product,controls,form,drawing,rotate,bar);
   if(studioModel(product.id)){
     const row=document.createElement('div'),pager=fig.querySelector('.galleryPager');
