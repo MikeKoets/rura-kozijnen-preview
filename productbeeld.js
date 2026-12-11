@@ -113,13 +113,15 @@ function productViewer(product,controls){
   function paint(){
     const door=controls.get('door_types')?.value;
     const donor=Object.hasOwn(doorPanels,door)?doorPanels[door]:product.id;
-    const standard=special&&dimensionKeys.every(k=>Number(controls.get(k).value)===1000)&&
+    const [width,height]=special?dimensionKeys.map(k=>Number(controls.get(k).value)):[];
+    const standard=special&&height===1000&&[1000,2000].includes(width)&&
       ['prod_color_inside','prod_color_profile_exterior'].every(k=>controls.get(k).value==='Wit glad')&&
       controls.get('type_of_glass').value==='Dubbel glas HR++'&&controls.get('prod_profile_types').value==='Vlak profiel'&&controls.get('ventilation_grille').value==='Nee';
     function render(view,prefix){
       if(special&&view!=='config'&&(standard||view==='source')){
         const [name,alt]={exterior:['studio','Wit vast kozijn met isolatieglas'],facade:['gevel','Vast kozijn in een lichte bakstenen gevel'],interior:['binnen','Binnenzijde met uitzicht op de tuin'],source:['detail','Voorbeeld van de witte profielhoek en glasafdichting']}[view];
-        return '<img class="galleryRaster fixedPhoto" src="assets/vast/'+name+'.webp" alt="'+alt+'">';
+        const wide=width===2000&&view!=='source';
+        return '<img class="galleryRaster fixedPhoto" src="assets/vast/'+name+(wide?'-2000':'')+'.webp" alt="'+alt+(wide?' · 2000 × 1000 mm':'')+'">';
       }
       if(view==='section')return glassSection(controls);
       if(view==='scene'||view==='source'||view==='photo'){

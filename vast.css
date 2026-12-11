@@ -122,3 +122,11 @@
   .vast487 .galleryControls .galleryPager span{font-size:11px}
   .vast487 .galleryControls .viewerTools{gap:3px}
 }
+.vast487 .productPhoto .finishViews{margin-top:12px}
+.vast487 .productPhoto .galleryControls{margin-block:8px 12px}
+/* Keep the visible outer frame at 2:1 within the square photo area. */
+.vast487 .fixedPhoto[src$="studio-2000.webp"]{transform:scaleY(1.15)}
+.vast487 .fixedPhoto[src$="gevel-2000.webp"]{transform:scaleY(1.085)}
+.vast487 .fixedPhoto[src$="binnen-2000.webp"]{transform:scaleY(1.065)}
+.vast487 .drawing:not(.zoomed) .gallerySlide:has(.fixedPhoto),.vast487 .viewImage:has(.fixedPhoto){overflow:hidden}
+.vast487 .productPhoto .finishViews .viewImage{aspect-ratio:1}
