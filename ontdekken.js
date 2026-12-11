@@ -34,7 +34,40 @@
   }
   window.addEventListener('pageshow',showRecent);
   if(page==='index'){
-    setupCarousel($('benefits'));
+    const benefits=$('benefits');
+    setupCarousel(benefits);
+    const bar=benefits.closest('.assurances');
+    const rotate=matchMedia('(max-width:760px) and (prefers-reduced-motion:no-preference)');
+    let timer, touching=false, hovering=false, visible=false;
+    function scheduleBenefit(){
+      clearTimeout(timer);
+      if(!visible || document.hidden || !rotate.matches || touching || hovering || bar.querySelector(':focus-visible'))return;
+      timer=setTimeout(()=>{
+        const end=benefits.scrollWidth-benefits.clientWidth;
+        if(end<2)return;
+        if(benefits.scrollLeft>=end-2){
+          // Return directly so intermediate links never flash past.
+          benefits.scrollLeft=0;
+          benefits.firstElementChild.animate([{opacity:0,transform:'translateX(12px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'});
+        }else{
+          benefits.scrollBy({left:benefits.clientWidth,behavior:'smooth'});
+        }
+        scheduleBenefit();
+      },5000);
+    }
+    new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      scheduleBenefit();
+    }).observe(bar);
+    rotate.addEventListener('change',scheduleBenefit);
+    document.addEventListener('visibilitychange',scheduleBenefit);
+    benefits.addEventListener('scroll',scheduleBenefit,{passive:true});
+    bar.addEventListener('pointerenter',e=>{hovering=e.pointerType==='mouse';scheduleBenefit()});
+    bar.addEventListener('pointerleave',()=>{hovering=false;scheduleBenefit()});
+    bar.addEventListener('touchstart',()=>{touching=true;scheduleBenefit()},{passive:true});
+    for(const event of ['touchend','touchcancel'])bar.addEventListener(event,()=>{touching=false;scheduleBenefit()},{passive:true});
+    bar.addEventListener('focusin',scheduleBenefit);
+    bar.addEventListener('focusout',()=>queueMicrotask(scheduleBenefit));
     const slider=$('facadeSlider');
     slider.oninput=()=>slider.parentElement.style.setProperty('--split',slider.value+'%');
     slider.oninput();
