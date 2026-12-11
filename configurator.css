@@ -137,3 +137,35 @@
   #orderForm .priceSnapshot .saving{font-size:10px}
   #orderForm .quickTools button{font-size:11px}
 }
+
+/* Hulp bij meten, glassoorten en de bestelcontrole */
+#orderForm .measureReadings:not([hidden]){
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0;
+}
+#orderForm .measureReadings label{font-size:13px;font-weight:600;min-width:0}
+#orderForm .measureReadings input{width:100%;min-width:0;padding:9px 6px;margin-top:4px;min-height:44px;font-size:16px}
+.measureReadings output,.measureBox small{grid-column:1/-1;display:block;font-size:13px;line-height:1.55}
+#orderForm .glassEstimate,.savedComparison,#orderForm .orderCheck{
+  grid-column:1/-1;background:#f4f6f1;border-radius:8px;color:#294536;
+  padding:14px 16px;font-size:14px;line-height:1.55;margin:12px 0;min-width:0;
+}
+#orderForm .glassEstimate strong{font-size:13px;font-weight:600}
+.glassEstimate summary,.savedComparison summary{cursor:pointer;font-weight:600;line-height:1.5;padding:10px 0}
+.savedComparison summary{padding:0;min-height:44px;align-content:center}
+.savedComparison{padding-block:5px}
+.savedComparison[open]{padding-bottom:16px}
+.savedComparison .compareChoices:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.savedComparison label{min-width:0;display:block;font-size:13px}
+.savedComparison select{display:block;width:100%;min-width:0;min-height:44px;font-size:16px;margin-top:4px;text-overflow:ellipsis}
+.savedComparison p,.glassEstimate p{margin:10px 0;font-size:13px;line-height:1.55}
+.savedComparison table,.glassEstimate table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:13px;text-align:left;background:white}
+:is(.savedComparison,.glassEstimate) :is(td,th){border-bottom:1px solid #dfe4db;text-align:left;overflow-wrap:anywhere;vertical-align:top;padding:8px}
+.savedComparison .different td,.glassEstimate .chosenGlass{background:#e2edde;font-weight:600}
+.glassEstimate a{text-decoration:underline;font-size:13px}
+#orderForm .orderCheck:not([hidden]){display:grid;grid-template-columns:1fr auto;gap:6px 10px}
+#orderForm .orderCheck label{display:flex;align-items:center;gap:10px;grid-column:1/-1;min-height:44px;margin:0;font:500 14px/1.45 Inter,sans-serif;cursor:pointer}
+#orderForm .orderCheck input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:#294536}
+.orderCheck progress{grid-column:1/-1;width:100%;height:8px;accent-color:#294536}
+#orderForm .checkPrices{grid-column:1/-1;text-align:left;min-height:44px;font:600 13px Inter,sans-serif;text-decoration:underline;background:none;border:0;color:#31553e;padding:4px 0}
+#orderForm .priceCheckStatus{display:block;grid-column:1/-1;font-size:13px}
+#orderForm .priceCheckStatus:empty{display:none}

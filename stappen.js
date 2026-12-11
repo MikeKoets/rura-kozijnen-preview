@@ -99,6 +99,35 @@ function installSteps(product,form,fields,controls,choices,accept){
   }
   const stages=[1,0,2,4,3,5].map(i=>({name:stepNames[i],i})).filter(s=>s.i===5||fields.some(f=>stepOf(f.key)===s.i));
   const review=document.createElement('dl');review.className='choiceReview';panel.before(review);
+  const checklist=document.createElement('section');
+  checklist.className='orderCheck';
+  checklist.innerHTML='<strong>Controle vóór bestellen</strong><span role="status"></span><progress></progress>';
+  const checks=[
+    ['Bestelmaat in millimeters gecontroleerd',/external_|verdeling|positie_van|hoogte_bovenlicht|hart_stijl/],
+    ['Draai- of schuifrichting gecontroleerd',/draairichting/],
+    ['Kleur en afwerking gecontroleerd',/color|type_lak/],
+    ['Glaskeuze en uitvoering gecontroleerd',/type_of_glass|spouwbreedte/],
+    ['Aantal en overige opties gecontroleerd',/.*/]
+  ];
+  const progress=checklist.querySelector('progress');
+  function updateChecks(){
+    const boxes=checklist.querySelectorAll('input');
+    const count=checklist.querySelectorAll(':checked').length;
+    progress.max=boxes.length;progress.value=count;
+    checklist.querySelector('span').textContent=count+' van '+boxes.length;
+  }
+  for(const [title,pattern] of checks){
+    if(!fields.some(field=>pattern.test(field.key)))continue;
+    const label=document.createElement('label');
+    const input=document.createElement('input');input.type='checkbox';
+    input.oninput=event=>{event.stopPropagation();updateChecks();};
+    label.append(input,title);checklist.append(label);
+    form.addEventListener('input',event=>{
+      if(pattern.test(event.target.name)){input.checked=false;updateChecks();}
+    });
+  }
+  updateChecks();
+  review.after(checklist);
   const error=document.createElement('p');error.className='inputError';error.setAttribute('role','alert');panel.before(error);
   const actions=document.createElement('div');actions.className='wizardActions';
   actions.innerHTML='<button type="button" class="backStep">Terug</button><button type="button" class="cta forwardStep"></button>';
@@ -143,7 +172,7 @@ function installSteps(product,form,fields,controls,choices,accept){
     box.classList.toggle('allFields',allFields);
     
     for(const row of form.querySelectorAll('[data-phase]'))row.classList.toggle('otherStep',!allFields && Number(row.dataset.phase)!==phase);
-    model.hidden=!allFields && phase!==0;review.hidden=!last;
+    model.hidden=!allFields && phase!==0;review.hidden=!last;checklist.hidden=!last;
     if(last)updateReview();
     panel.querySelector('.quantityControls').hidden=!last;form.querySelector('.montage').hidden=!last;
     back.hidden=allFields||!index;next.hidden=last;submit.hidden=!last;

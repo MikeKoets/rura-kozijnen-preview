@@ -41,7 +41,7 @@ function configureModel(p){
   }
   function changeQuantity(direction){
     if(direction>0)form.elements.qty.stepUp();else form.elements.qty.stepDown();
-    updatePurchase();
+    form.elements.qty.dispatchEvent(new Event('input',{bubbles:true}));
   }
   $('minus').onclick=()=>changeQuantity(-1);
   $('plus').onclick=()=>changeQuantity(1);
@@ -111,6 +111,63 @@ function configureModel(p){
   // Only compare quotes that differ in one field, including dimensions and dependencies.
   const recordedPrices=(bronPrijzen[p.id]||[]).map(([pairs,cents])=>[Object.fromEntries(pairs),cents]);
   const livePrices=[];
+  async function fetchQuote(values,lacquerChanged){
+    const response=await fetch('/prijs',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:p.id,values,lacquerChanged})
+    });
+    if(!response.ok)throw Error('Prijs niet beschikbaar');
+    const result=await response.json();
+    if(!Number.isSafeInteger(result.cents)||result.cents<=0)throw Error('Geen prijs ontvangen');
+    return result;
+  }
+  function installPriceChecks(){
+    for(const [key,control] of controls){
+      if(!control.options||control.options.length<2)continue;
+      // Changing these fields can add or remove other fields from the price request.
+      if(['ventilation_grille_for_glass_products','door_types'].includes(key))continue;
+      const row=control.closest('.originalRow');
+      const check=document.createElement('button');
+      check.type='button';check.className='checkPrices';
+      check.textContent='Prijsverschillen ophalen';
+      const status=document.createElement('small');
+      status.className='priceCheckStatus';status.setAttribute('role','status');
+      row.append(check,status);
+      check.onclick=async()=>{
+        if(quotePending||!unitCents){
+          status.textContent='Wacht op de prijs van uw huidige uitvoering.';
+          return;
+        }
+        const version=quoteVersion;
+        const values=Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,code(f.key)]));
+        const alternatives=[...control.options].filter(option=>{
+          if(option.selected||option.disabled||!option.dataset.code||option.dataset.quoteLabel)return false;
+          if(key==='prod_profile_types'&&option.dataset.code==='flat_profile'&&values.onderdorpel_types==='window_pvc_swelle_buva')return false;
+          const limit=key==='type_of_glass'&&maatwerk.areaLimits[option.dataset.code];
+          return !limit||Number(val(dimensions[0]))*Number(val(dimensions[1]))<=limit*1e6;
+        });
+        check.disabled=true;
+        let checked=0;
+        for(const option of alternatives.slice(0,5)){
+          if(version!==quoteVersion)break;
+          status.textContent='Prijs controleren voor '+option.value+'…';
+          try{
+            const candidate={...values,[key]:option.dataset.code};
+            const result=await fetchQuote(candidate,key==='type_lak');
+            if(version!==quoteVersion)break;
+            livePrices.unshift([candidate,result.cents]);
+            livePrices.splice(250);
+            renderDifferences(values,unitCents,livePrices);
+            checked++;
+          }catch{ /* A failed quote never supplies a price label. */ }
+        }
+        check.disabled=false;
+        if(version!==quoteVersion)return;
+        status.textContent=checked<Math.min(5,alternatives.length)?'Enkele prijzen zijn niet beschikbaar.':
+          alternatives.length>5?'Vijf opties gecontroleerd. Klik opnieuw voor de volgende opties.':'Alle beschikbare verschillen staan bij de opties.';
+      };
+    }
+  }
   function renderDifferences(values,current,records){
     form.querySelectorAll('.optionDelta').forEach(el=>el.remove());
     for(const opt of form.querySelectorAll('option[data-quote-label]')){
@@ -131,6 +188,7 @@ function configureModel(p){
       option.dataset.quoteLabel='1';
       option.label=option.value+' · '+delta;
       const target=[...row.querySelectorAll('.visualOptions button')].find(b=>b.value===option.value)||
+        [...row.querySelectorAll('.doorChoices button')].find(b=>b.dataset.model===option.value)||
         row.querySelector('.optionSet')?.children[option.index];
       if(!target||target.querySelector('.optionDelta'))continue;
       const badge=document.createElement('span');badge.className='optionDelta';
@@ -152,6 +210,7 @@ function configureModel(p){
   }
   function scheduleQuote(changedField){
     showConfiguration();
+    for(const status of form.querySelectorAll('.priceCheckStatus'))status.textContent='';
     const values=Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,code(f.key)]));
     if(!localPrice){
       const recorded=exactQuote(p.id,values);
@@ -178,14 +237,10 @@ function configureModel(p){
     $('quoteInfo').textContent='Maatwerkprijs ophalen…';
     priceTimer=setTimeout(async()=>{
       try{
-        const response=await fetch('/prijs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:p.id,values,lacquerChanged:changedField?.name==='type_lak'})});
-        if(!response.ok)throw Error();
-        const result=await response.json();if(version!==quoteVersion)return;
-        if(!Number.isSafeInteger(result.cents)||result.cents<=0)throw Error('Geen prijs ontvangen');
-        livePrices.unshift([values,result.cents]);livePrices.splice(100);
-        const baseline=exactQuote(p.id,values);
-        const sameDay=deliveryDay()===bronPrijsDatum&&baseline?.[1]===result.cents;
-        renderDifferences(values,result.cents,sameDay?[...livePrices,...recordedPrices]:livePrices);
+        const result=await fetchQuote(values,changedField?.name==='type_lak');
+        if(version!==quoteVersion)return;
+        livePrices.unshift([values,result.cents]);livePrices.splice(250);
+        renderDifferences(values,result.cents,livePrices);
         discount=result.discount||0;netPrice=result.exCents;unitCents=result.cents;$('quotePrice').textContent=money(unitCents)+' incl. btw';$('quoteInfo').textContent=money(result.exCents)+' excl. btw per stuk'+(result.discount?' · '+result.discount+'% korting verwerkt':'');
         showDelivery({period:result.lead,date:result.deliveryDate,checked:deliveryDay()});
       }catch{if(version===quoteVersion){$('quotePrice').textContent='Prijs niet beschikbaar';$('quoteInfo').textContent='Rura kan deze combinatie nu niet prijzen. Pas een keuze aan of bel 010 303 00 05.';}}
@@ -294,5 +349,13 @@ function configureModel(p){
   };
   links.append(exportButton);specs.append(links);form.parentElement.after(specs);
   installVisualTools(p,controls,form);installChoiceGuides(p,controls,form);
+  installMeasurements(form,p);
+  for(const [key,control] of controls)if(key.endsWith('type_of_glass'))installGlassAdvice(p,control);
+  if(localPrice)installPriceChecks();
+  priceCard.after(installSavedComparison(form));
+  const sample=form.querySelector('.sampleRequest');
+  if(sample)sample.textContent='Kleurstaal aanvragen per e-mail';
+  const whatsapp=form.querySelector('[data-wa]');
+  whatsapp.textContent='Delen via WhatsApp';
   refresh();scheduleQuote();
 }
