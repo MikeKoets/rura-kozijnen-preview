@@ -58,3 +58,17 @@ class EditTest(unittest.TestCase):
         self.assertEqual(request.get_header('Authorization'), 'Bearer test')
         self.assertIn('Vast kozijn',json.loads(request.data)['prompt'])
         self.assertEqual(self.handler.wfile.getvalue(), b'\xff\xd8\xff\x00')
+
+
+class LimitTest(unittest.TestCase):
+    def test_sliding_day(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as folder:
+            log = Path(folder) / "times.json"
+            with patch('gevel_ai.time.time',return_value=100000):
+                for _ in range(10):
+                    self.assertTrue(gevel_ai.reserve(log))
+                self.assertFalse(gevel_ai.reserve(log))
+            with patch('gevel_ai.time.time',return_value=186401):
+                self.assertTrue(gevel_ai.reserve(log))

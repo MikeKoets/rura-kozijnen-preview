@@ -1,0 +1,14 @@
+{
+  "name": "Rura AI-geveltest",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "secrets": {
+    "OPENAI_API_KEY": {
+      "description": "OpenAI-testsleutel voor uw privé-gevelpreview. Gebruik uitsluitend een tijdelijke projectsleutel."
+    }
+  },
+  "forwardPorts": [8786],
+  "portsAttributes": {
+    "8786": {"label": "Rura AI-geveltest", "onAutoForward": "openBrowser", "protocol": "http"}
+  },
+  "postStartCommand": "nohup python3 -B preview-server.py >/tmp/rura-preview.log 2>&1 </dev/null &"
+}

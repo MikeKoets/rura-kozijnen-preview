@@ -2,6 +2,8 @@
 import base64
 import json
 import os
+import time
+from pathlib import Path
 from threading import Lock
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
@@ -46,7 +48,20 @@ Return only the edited photograph, no labels, annotations or comparison."""
             "quality": "medium", "size": "auto", "output_format": "jpeg"}
 
 
-def edit(handler, length, catalog, products):
+def reserve(path):
+    # One preview process per Codespace. The edit lock serializes updates.
+    now = time.time()
+    times = json.loads(path.read_text()) if path.exists() else []
+    recent = [t for t in times if t > now - 86400]
+    if len(recent) >= 10:
+        return False
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(recent + [now]))
+    tmp.replace(path)
+    return True
+
+
+def edit(handler, length, catalog, products, limited=False):
     if not enabled():
         return handler.send_quote({"error": "Start de AI-preview met een API-sleutel."}, 503)
     if not 0 < length <= 6000000 or handler.headers.get_content_type() != "application/json":
@@ -58,6 +73,8 @@ def edit(handler, length, catalog, products):
             payload = prepare(json.loads(handler.rfile.read(length)), catalog, products)
         except (ValueError, KeyError, TypeError, AttributeError):
             return handler.send_quote({"error": "Controleer de foto, het model en de kleur."}, 400)
+        if limited and not reserve(Path.home() / ".rura-gevel-requests.json"):
+            return handler.send_quote({"error": "De 10 aanvragen voor deze testomgeving zijn gebruikt. Probeer het later opnieuw."}, 429)
         request = Request("https://api.openai.com/v1/images/edits",
                           data=json.dumps(payload).encode(),
                           headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"].strip(),

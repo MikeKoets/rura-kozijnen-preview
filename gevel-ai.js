@@ -1,5 +1,5 @@
 // The local AI preview sends only re-encoded pixels, never the montage or file metadata.
-function installPhotoEdit(dialog, getDesign, personalTest=false) {
+function installPhotoEdit(dialog, getDesign, privateTest=false) {
   const find = selector => dialog.querySelector(selector);
   const stage = find('.houseImage'), photo = find('img'), output = find('.houseResult');
   const save = find('.saveFacade'), status = find('.fitStatus'), slider = find('#compareHouse');
@@ -20,30 +20,9 @@ function installPhotoEdit(dialog, getDesign, personalTest=false) {
   find('#finishChoice').parentElement.after(actions);
   const consent = actions.querySelector('input'), generate = actions.querySelector('button');
   const controls = [find('#houseModel'), find('#finishChoice'), find('.photoChange'), consent];
-  let frame;
-  if(personalTest){
+  if(privateTest){
     find('#houseTitle').textContent='Uw eigen gevel · AI-test';
-    frame=document.createElement('iframe');
-    frame.title='Persoonlijke AI-test';
-    frame.setAttribute('sandbox','allow-scripts');
-    frame.style.cssText='width:100%;height:84px;border:0';
-    frame.onload=()=>frame.contentWindow.postMessage('init','*');
-    frame.src='gevel-test.html?v=80';
-    const note=document.createElement('small');
-    note.textContent='Alleen voor eigen tests. De sleutel gaat rechtstreeks naar OpenAI en wordt na één aanvraag uit het veld gewist. Gebruik een aparte testsleutel.';
-    actions.prepend(frame,note);
-  }
-  function testEdit(data,signal){
-    return new Promise((resolve,reject)=>{
-      const {port1,port2}=new MessageChannel();
-      signal.onabort=()=>{port1.close();reject(Error());};
-      port1.onmessage=({data})=>{
-        port1.close();
-        resolve(data.error ? Response.json(data,{status:400}) :
-          new Response(data.bytes,{headers:{'Content-Type':'image/jpeg'}}));
-      };
-      frame.contentWindow.postMessage(data,'*',[port2]);
-    });
+    actions.querySelector('small').textContent='Gebruik een foto zonder herkenbare personen. Maximaal 10 aanvragen per 24 uur in deze testomgeving. Elke aanvraag kan API-tegoed kosten.';
   }
   let target, url, busy = false;
   function refresh() {
@@ -106,8 +85,9 @@ function installPhotoEdit(dialog, getDesign, personalTest=false) {
       reference.src = await embeddedSvg(svg);
       await reference.decode();
       const data={model,name,color,target,consent:true,photo:jpeg(photo,1600),reference:jpeg(reference,832)};
-      const response = personalTest ? await testEdit(data,controller.signal) : await fetch('/api/gevel', {
-        method:'POST', headers:{'Content-Type':'application/json'}, signal:controller.signal,
+      const headers={'Content-Type':'application/json'};
+      const response = await fetch('/api/gevel', {
+        method:'POST', headers, signal:controller.signal, credentials:'same-origin', redirect:'error', referrerPolicy:'no-referrer',
         body: JSON.stringify(data)
       });
       if (!response.ok) {
@@ -137,7 +117,7 @@ function installPhotoEdit(dialog, getDesign, personalTest=false) {
     }
   };
   dialog.addEventListener('cancel',e=>{ if(busy)e.preventDefault(); });
-  dialog.addEventListener('close',()=>{ frame?.contentWindow.postMessage('clear','*'); consent.checked = false; refresh(); });
+  dialog.addEventListener('close',()=>{ consent.checked = false; refresh(); });
   refresh();
   return {
     load() { consent.checked = false; select(.5,.5); },

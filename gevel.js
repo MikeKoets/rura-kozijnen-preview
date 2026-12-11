@@ -304,21 +304,26 @@ function installFacade(product,form){
     dialog.close();
   };
   dialog.querySelector('.houseHeading button').onclick=()=>dialog.close();
+  const privateTest=location.hostname.endsWith('-8786.app.github.dev');
   launch.onclick=async()=>{
     if(ai?.busy){dialog.showModal();return;}
-    if(!ai && window===top && new URLSearchParams(location.search).get('geveltest')==='1'
-        && ['https://mikekoets.github.io','http://127.0.0.1:8846'].includes(location.origin)){
-      dialog.classList.add('aiEdit');
-      ai=installPhotoEdit(dialog,()=>reference(),true);
-    }
-    if(!ai && location.origin==='http://127.0.0.1:8786'){
+    if(!ai && (privateTest || location.origin==='http://127.0.0.1:8786')){
       launch.disabled=true;
       try{
         const config=await fetch('/api/gevel',{cache:'no-store'});
         if(config.ok && (await config.json()).enabled){
           dialog.classList.add('aiEdit');
-          ai=installPhotoEdit(dialog,()=>reference());
+          ai=installPhotoEdit(dialog,()=>reference(),privateTest);
+        }else if(privateTest){
+          throw Error();
         }
+      }catch{
+        const notice=document.createElement('p');
+        notice.setAttribute('role','alert');
+        notice.textContent=privateTest?'Controleer OPENAI_API_KEY in GitHub Codespaces en herstart de testomgeving.':'De lokale previewserver is niet bereikbaar.';
+        if(!launch.nextElementSibling?.matches('[role=alert]'))launch.after(notice);
+        launch.scrollIntoView({block:'center'});
+        return;
       }finally{launch.disabled=false;}
     }
     const compatible=products.filter(p=>p.cat===product.cat&&maatwerk.models[p.id]?.length&&
@@ -333,5 +338,18 @@ function installFacade(product,form){
     model.value=product.id;color.replaceChildren();changeModel();
     dialog.showModal();
   };
+  if(location.hostname==='mikekoets.github.io' && new URLSearchParams(location.search).get('geveltest')==='1'){
+    const info=document.createElement('div');
+    info.className='houseOptions';
+    info.innerHTML=`<p>Voor de AI-test hebt u een privéomgeving op GitHub nodig. Uw foto blijft buiten de openbare webshop.</p>
+      <p>Vul bij het aanmaken in GitHub eenmalig de Codespaces-secret <strong>OPENAI_API_KEY</strong> in. Open daarna de privépreview op poort 8786.</p>
+      <a class="cta" href="https://github.com/codespaces/new?repo=1491729720&amp;ref=main">Privétest instellen op GitHub</a>
+      <a href="https://github.com/codespaces">Bestaande testomgeving openen</a>
+      <button class="photoChange" type="button">Doorgaan met de lokale fotomontage</button>`;
+    const layout=dialog.querySelector('.houseLayout');
+    layout.hidden=true;
+    layout.after(info);
+    info.querySelector('button').onclick=()=>{info.remove();layout.hidden=false;};
+  }
   if(location.hash==='#gevel')launch.click();
 }
