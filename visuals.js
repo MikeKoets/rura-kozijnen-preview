@@ -118,24 +118,36 @@ function setupDepth(product,controls,form,drawing,button,bar){
     }
     draw();
   }
+  function closeDepth(){
+    ++version;
+    panel.hidden=true;
+    renderer?.domElement.remove();
+    drawing.classList.remove('inDepth');
+    button.textContent='Bekijk in 3D';
+    button.setAttribute('aria-pressed','false');
+    clear();
+  }
   button.onclick=async()=>{
-    if(!panel.hidden){
-      panel.hidden=true;drawing.classList.remove('inDepth');button.textContent='Bekijk in 3D';button.setAttribute('aria-pressed','false');version++;clear();return;
-    }
+    if(!panel.hidden){closeDepth();return;}
     button.disabled=true;
     try{
       await loadLibrary('drie.js');
       if(!renderer){
         renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setSize(900,900,false);
-        drawing.append(renderer.domElement);
         loader=new THREE.TextureLoader();scene=new THREE.Scene();
         camera=new THREE.PerspectiveCamera(38,1,.1,20);camera.position.z=3.9;
         scene.add(new THREE.HemisphereLight(0xfffaf0,0xdedacc,1.8));
         const sun=new THREE.DirectionalLight(0xfff8ec,1.9);sun.position.set(-2,3,4);scene.add(sun);
       }
+      slider.hidden=false;drawing.append(renderer.domElement);
+      note.textContent='Draai het model met de schuifregelaar. Indicatieve weergave van profiel en beslag.';
       panel.hidden=false;drawing.classList.add('inDepth');button.textContent='Terug naar beelden';button.setAttribute('aria-pressed','true');await rebuild();
-    }catch{panel.hidden=false;note.textContent='3D is hier niet beschikbaar. U kunt de aanzichten in de galerij bekijken.';drawing.classList.remove('inDepth');}
+    }catch{
+      closeDepth();
+      note.textContent='3D is hier niet beschikbaar. U kunt de aanzichten in de galerij bekijken.';
+      panel.hidden=false;slider.hidden=true;button.textContent='Melding sluiten';
+    }
     finally{button.disabled=false;}
   };
-  form.addEventListener('input',()=>{if(!panel.hidden&&renderer)rebuild().catch(()=>{note.textContent='Controleer de afmetingen van uw uitvoering.';});});
+  form.addEventListener('input',()=>{if(drawing.classList.contains('inDepth')&&renderer)rebuild().catch(()=>{note.textContent='Controleer de afmetingen van uw uitvoering.';});});
 }
