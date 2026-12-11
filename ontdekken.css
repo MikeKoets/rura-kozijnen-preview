@@ -1,0 +1,15 @@
+.modelView{display:flex;padding:3px;border:1px solid #c6cbc4;border-radius:8px;background:#fff}
+.modelView button{flex:1;background:none;border:0;border-radius:5px;font-weight:550;font-size:14px;padding:8px 13px}
+.modelView button[aria-pressed=true]{background:#293a31;color:white}
+.shop .model.materialCard>img.modelSketch,.shop.showSketch .model:has(.modelSketch)>img:not(.modelSketch){display:none}
+.shop.showSketch .model.materialCard>img.modelSketch{display:block;object-fit:contain;background:white;padding:10%}
+.presetSize{display:block;color:#415849;font-size:14px;font-weight:550;margin:8px 0}
+.recentModels{margin-block:44px}
+.recentModels h2{font-size:clamp(23px,2.4vw,36px);margin-bottom:20px}
+.recentModels>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.recentModels a{display:flex;align-items:center;gap:14px;font-size:14px;font-weight:550}
+.recentModels img{width:32%;border-radius:4px;aspect-ratio:1;object-fit:contain}
+#sizeOptions .sizeFinder{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1050px){#sizeOptions .sizeFinder{grid-template-columns:repeat(3,minmax(0,1fr))}.recentModels>div{grid-template-columns:repeat(2,minmax(0,1fr))}.catalogControls{flex-wrap:wrap}}
+@media(max-width:760px){.catalogControls .modelView{grid-column:1/-1}.modelView button{min-height:40px}#sizeOptions .sizeFinder{grid-template-columns:repeat(2,minmax(0,1fr))}.recentModels a{display:grid;gap:8px;align-content:start;font-size:13px}.recentModels img{width:100%}.presetSize{font-size:12px}}
+@media(max-width:760px){#sizeOptions label:has([name=richting]){grid-column:1/-1}}
