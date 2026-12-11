@@ -129,18 +129,61 @@ function crumbs(name,cat,section){
   return '<div class="crumb"><a href="index.html">Home</a> / '+parent+child+escapeText(name)+'</div>';
 }
 const categoryLinks=Object.entries(groups).map(([key,title])=>'<a href="'+catUrl(key)+'">'+title+'</a>').join('');
+const menuGuide={
+  kozijnen:['Van een vast raam voor extra licht tot een draaikiepraam om te ventileren.',[[487,'Vast kozijn'],[1181,'Draaikiepkozijn'],[1177,'Draaikiep met zijvak']]],
+  deuren:['Kies een voordeur, achterdeur of dubbele deur naar het terras.',[[1845,'Voordeur Buren'],[3548,'Enkele achterdeur'],[3504,'Dubbele deur']]],
+  schuifpuien:['Verbind uw woning met de tuin. Kies één of twee schuivende delen.',[[1325,'Enkele schuifpui'],[1331,'Dubbele schuifpui']]],
+  aluminium:['Slanke profielen voor ramen en schuifpuien op maat.',[[1701,'Vast kozijn'],[1719,'Draaikiepkozijn'],[2120,'Schuifpui']]],
+  glas:['Kies uw glas op basis van isolatie, veiligheid en de ruimte in uw kozijn.'],
+  zaagbladen:['Kies het juiste reciprozaagblad voor het materiaal dat u gaat zagen.']
+};
+function desktopPanel(cat){
+  const [intro,models]=menuGuide[cat];
+  const advice=cat==='zaagbladen'?[['index.html#veelgestelde-vragen','Veelgestelde vragen'],['advies.html','Vraag om advies']]:
+    [['index.html#modelzoeker','Zoeken op maat'],['assets/meetblad.pdf','Meetblad (pdf)'],['advies.html','Persoonlijk advies']];
+  const links=items=>items.map(([url,label])=>'<a href="'+url+'">'+label+'</a>').join('');
+  return '<div class="menuLead"><h2>'+groups[cat]+'</h2><p>'+intro+'</p><a href="'+catUrl(cat)+'">Bekijk alles<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a></div>'+
+    '<div><h3>'+(cat==='zaagbladen'?'Materiaal':'Kies uw type')+'</h3>'+sectionLinks(cat)+'</div>'+
+    (models?'<div><h3>Direct samenstellen</h3>'+links(models.map(([id,label])=>[itemUrl(id),label]))+'</div>':'')+
+    '<div><h3>Keuzehulp</h3>'+links(advice)+'</div>'+
+    '<a class="menuScene" href="'+catUrl(cat)+'" aria-label="Bekijk alle producten in '+groups[cat]+'"><img class="menuPhoto" src="assets/sfeer/'+cat+'.jpg" loading="lazy" alt=""></a>';
+}
 function categoryMenu(cat,nav){
   const compact=nav==='desktopNav'&&['deuren','schuifpuien'].includes(cat);
   const title=compact?'<span class="fullCategory">'+groups[cat]+'</span><span class="shortCategory">'+(cat==='deuren'?'Deuren':'Schuifpuien')+'</span>':groups[cat];
   const panelId=nav+'-'+cat;
-  return '<div class="categoryMenu"><a href="'+catUrl(cat)+'">'+title+'</a><button type="button" class="subToggle" aria-expanded="false" aria-controls="'+panelId+'" aria-label="Subcategorieën '+groups[cat]+'"><span aria-hidden="true"></span></button><div class="categoryChildren" id="'+panelId+'" hidden>'+(nav==='desktopNav'?'<img class="menuPhoto" src="assets/sfeer/'+cat+'.jpg" loading="lazy" alt="">':'')+sectionLinks(cat)+'</div></div>';
+  return '<div class="categoryMenu"><a href="'+catUrl(cat)+'">'+title+'</a><button type="button" class="subToggle" aria-expanded="false" aria-controls="'+panelId+'" aria-label="Subcategorieën '+groups[cat]+'"><span aria-hidden="true"></span></button><div class="categoryChildren" id="'+panelId+'" hidden>'+(nav==='desktopNav'?desktopPanel(cat):sectionLinks(cat))+'</div></div>';
 }
 for(const nav of ['desktopNav','mobileCats']){
   const menu=$(nav);
   const categories=Object.keys(groups).map(cat=>categoryMenu(cat,nav)).join('');
   menu.innerHTML=nav==='mobileCats'?categories:'<a class="navHome" href="index.html" aria-label="Home"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M2 11 12 2l10 9-1.6 1.8-1.4-1.3V22h-5v-7h-4v7H5V11.5l-1.4 1.3Z"/></svg></a>'+categories+'<a href="inspiratie.html">Inspiratie</a><a href="advies.html">Contact</a>';
 }
+const desktopMenu=$('desktopNav');
+let menuTimer,hoverMenu;
+function openCategory(button){
+  closeSubmenus();
+  button.setAttribute('aria-expanded','true');
+  $(button.getAttribute('aria-controls')).hidden=false;
+}
+for(const item of desktopMenu.querySelectorAll('.categoryMenu')){
+  const toggle=item.querySelector('.subToggle');
+  item.addEventListener('pointerenter',e=>{
+    if(e.pointerType!=='mouse')return;
+    clearTimeout(menuTimer);
+    if(toggle.getAttribute('aria-expanded')==='true')return;
+    menuTimer=setTimeout(()=>{openCategory(toggle);hoverMenu=toggle;},150);
+  });
+  item.addEventListener('pointerleave',e=>{
+    if(e.pointerType!=='mouse')return;
+    clearTimeout(menuTimer);
+    if(!item.querySelector('.categoryChildren:focus-within'))menuTimer=setTimeout(closeSubmenus,220);
+  });
+  item.addEventListener('focusout',e=>{if(e.relatedTarget&&!item.contains(e.relatedTarget))closeSubmenus();});
+}
+matchMedia('(min-width:1024px)').addEventListener('change',closeSubmenus);
 function closeSubmenus(){
+  clearTimeout(menuTimer);hoverMenu=null;
   for(const button of document.querySelectorAll('.subToggle[aria-expanded="true"]')){
     button.setAttribute('aria-expanded','false');
     $(button.getAttribute('aria-controls')).hidden=true;
@@ -148,12 +191,8 @@ function closeSubmenus(){
 }
 document.addEventListener('click',event=>{
   const button=event.target.closest('.subToggle');
-  const opening=button?.getAttribute('aria-expanded')==='false';
-  closeSubmenus();
-  if(opening){
-    button.setAttribute('aria-expanded','true');
-    $(button.getAttribute('aria-controls')).hidden=false;
-  }
+  if(button&&(button===hoverMenu||button.getAttribute('aria-expanded')==='false'))openCategory(button);
+  else closeSubmenus();
 });
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape')return;
