@@ -1,4 +1,8 @@
 """Serveer de winkelpreview op de Mac met Rura's publieke maatwerkprijs."""
+import sys
+sys.dont_write_bytecode = True
+import team
+from http.cookies import SimpleCookie
 import html
 import json
 import re
@@ -19,17 +23,26 @@ class Preview(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if path == "/api/team" and self.headers.get("Host")==ADDRESS:
+            return self.team_request(None)
         if path == "/":
             self.path = "/index.html"
-        elif not re.fullmatch(r"/(?:[a-z-]+\.(?:html|css|js)|assets/[\w./-]+\.(?:jpg|png|webp|css|woff2|pdf))", path) or ".." in path:
+        elif not re.fullmatch(r"/(?:[a-z-]+\.(?:html|css|js)|assets/[\w./-]+\.(?:jpg|png|webp|css|woff2|pdf|js))", path) or ".." in path:
             return self.send_error(404)
         super().do_GET()
 
     def do_POST(self):
-        if self.path != "/prijs" or self.headers.get("Host") != ADDRESS or self.headers.get("Origin") != "http://" + ADDRESS:
+        if self.path not in ("/prijs","/api/team") or self.headers.get("Host") != ADDRESS or self.headers.get("Origin") != "http://" + ADDRESS:
             return self.send_error(403)
         try:
             length = int(self.headers.get("Content-Length", "0"))
+            if self.path == "/api/team":
+                if not 0 < length <= 1500000:
+                    return self.send_error(413)
+                body = json.loads(self.rfile.read(length))
+                if not isinstance(body,dict):
+                    raise ValueError()
+                return self.team_request(body)
             if not 0 < length < 16000:
                 raise ValueError()
             request = json.loads(self.rfile.read(length))
@@ -69,9 +82,22 @@ class Preview(SimpleHTTPRequestHandler):
                          "lead": lead[1].strip() if lead else ""})
         self.send_quote(result)
 
-    def send_quote(self, result):
+    def team_request(self, data):
+        cookies = SimpleCookie(self.headers.get('Cookie',''))
+        token = cookies.get('rura_session')
+        try:
+            result,cookie = team.handle(data,token.value if token else '')
+            self.send_quote(result,cookie=cookie)
+        except team.TeamError as error:
+            self.send_quote({'error':str(error)},error.status)
+        except (ValueError,TypeError,KeyError,AttributeError):
+            self.send_quote({'error':'Controleer uw gegevens.'},400)
+
+    def send_quote(self, result, status=200, cookie=None):
         body=json.dumps(result).encode()
-        self.send_response(200)
+        self.send_response(status)
+        if cookie is not None:
+            self.send_header('Set-Cookie',f'rura_session={cookie}; HttpOnly; SameSite=Strict; Path=/api/team; Max-Age={43200 if cookie else 0}')
         self.send_header("Content-Type","application/json")
         self.send_header("Cache-Control","no-store")
         self.send_header("Content-Length",str(len(body)))
