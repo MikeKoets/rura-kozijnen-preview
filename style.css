@@ -25,7 +25,7 @@
 .basket:hover{color:#755921}
 .basket b{min-width:22px;text-align:center}
 @media(max-width:720px){.head .basket b{right:-2px;bottom:auto;top:0;min-width:18px;border:1px solid white;line-height:16px;padding:0 4px}}
-#desktopNav{justify-content:space-between;gap:8px;flex-wrap:nowrap;padding:0}
+#desktopNav{justify-content:flex-start;gap:8px;flex-wrap:nowrap;padding:0}
 #desktopNav>a,#desktopNav .categoryMenu>a{display:flex;align-items:center;min-height:52px;white-space:nowrap}
 #desktopNav .subToggle{height:40px}
 header .subToggle span::before{content:"";display:block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
@@ -34,7 +34,7 @@ header .subToggle[aria-expanded=true] span::before{transform:translateY(2px) rot
 @media(min-width:1024px) and (max-width:1279.98px){
   #desktopNav .shortCategory{display:inline}
   #desktopNav .fullCategory{display:none}
-  #desktopNav{font-size:13px;gap:6px}
+  #desktopNav{font-size:13px;gap:8px}
   #desktopNav .subToggle{width:24px}
 }
 .inlineMenu{display:none}
@@ -598,9 +598,11 @@ html:has(.withPurchaseBar){scroll-padding-bottom:calc(80px + env(safe-area-inset
   .head .basketLabel{display:none}
   .head .basket b{position:absolute;top:0;right:-1px;min-width:18px;line-height:16px;font-size:10px;color:white;background:#42634e;border:1px solid white;padding:0 4px}
   .head .cartIcon{width:23px;height:23px;stroke-width:1.55}
-  #desktopNav{font-size:13px;gap:6px}
+  #desktopNav{font-size:13px;gap:8px}
   #desktopNav>a,#desktopNav .categoryMenu>a{min-height:44px}
-  #desktopNav .navHome{min-width:26px}
+  #desktopNav .navHome{min-width:30px}
+  #desktopNav .categoryMenu~a{padding-inline:5px}
+  #desktopNav .subToggle{width:24px}
   #desktopNav .subToggle{color:inherit}
 }
 @media(min-width:721px) and (max-width:1023.98px){
