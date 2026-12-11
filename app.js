@@ -177,8 +177,8 @@ function fitsModel(p,width,height){
 }
 function finderForm(home=false){
   const family=home?'<label>Product<select name="cat">'+Object.entries(groups).filter(([id])=>id!=='zaagbladen').map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('')+'</select></label>':'';
-  const keep=home?'':['cat','sub','sort','q'].filter(k=>query.get(k)).map(k=>'<input type="hidden" name="'+k+'" value="'+escapeText(query.get(k))+'">').join('');
-  return '<form class="sizeFinder" action="assortiment.html'+(home?'':'#modellen')+'">'+family+keep+['breedte','hoogte'].map(k=>'<label>'+k[0].toUpperCase()+k.slice(1)+' (mm)<input type="number" inputmode="numeric" step="1" min="1" max="99999" name="'+k+'" value="'+(measurement(k)||'')+'" placeholder="Bijv. '+(k==='breedte'?'1200':'1000')+'"></label>').join('')+'<button class="cta" type="submit">Toon modellen</button></form>';
+  const keep=home?'':['cat','sort','q'].filter(k=>query.get(k)).map(k=>'<input type="hidden" name="'+k+'" value="'+escapeText(query.get(k))+'">').join('');
+  return '<form class="sizeFinder" action="assortiment.html'+(home?'':'#modellen')+'">'+family+keep+(!home?filterFields(Object.hasOwn(groups,query.get('cat'))?query.get('cat'):''):'')+['breedte','hoogte'].map(k=>'<label>'+k[0].toUpperCase()+k.slice(1)+' (mm)<input type="number" inputmode="numeric" step="1" min="1" max="99999" name="'+k+'" value="'+(measurement(k)||'')+'" placeholder="Bijv. '+(k==='breedte'?'1200':'1000')+'"></label>').join('')+'<button class="cta" type="submit">Toon modellen</button></form>';
 }
 function carrySize(url){
   const params=new URLSearchParams();
@@ -189,12 +189,23 @@ function cardSources(product){
   if(!hasMaterialImage(product))return '';
   return ' srcset="assets/kaartbeelden/'+product.id+'.webp 420w, '+productImage(product)+' 900w" sizes="(max-width:720px) 45vw, (max-width:1100px) 30vw, 320px" width="900" height="900"';
 }
+function cardAmount(p){
+  const entry=typeof bronPrijzen!=='undefined'&&bronPrijzen[p.id]?.[0];
+  return entry?entry[1]:p.id===3253?null:p.price;
+}
+function cardPriceText(p){
+  const n=cardAmount(p);
+  return n===null?'Prijs op aanvraag':money(n);
+}
 function card(p){
   const [width,height]=modelLimits(p);
   const lead=typeof bronPrijzen!=='undefined'&&bronPrijzen[p.id]?.[0]?.[3];
+  const discount=typeof bronPrijzen!=='undefined'&&bronPrijzen[p.id]?.[0]?.[2];
+  const hover=architecture(p)?'<img class="facadePreview" loading="lazy" src="assets/'+(p.id===1181?'draaikiep/gevel':p.id===487?'vast/gevel':'gevelmodellen/'+p.id)+'.webp" alt="">':'';
+  const action=maatwerk.models[p.id]?.length?'Samenstellen':'Bekijken';
   const period=lead?'<span class="catalogLead">Levertijd · '+escapeText(deliveryText({period:lead}))+'</span>':'';
   const sizes=width&&height?'<dl class="cardMeasures"><dt>Breedte</dt><dd>'+width.min+'–'+width.max+' mm</dd><dt>Hoogte</dt><dd>'+height.min+'–'+height.max+' mm</dd></dl>':'';
-  return '<a class="model '+(hasMaterialImage(p)?'materialCard':'')+'" href="'+carrySize(itemUrl(p.id))+'"><img loading="lazy" src="'+productImage(p)+'"'+cardSources(p)+' alt=""><div><small>'+groups[p.cat]+'</small><h3>'+escapeText(p.name)+'</h3>'+sizes+'<span class="cardPrice"><span>Vanaf <b>'+money(p.price)+'</b></span></span>'+period+'</div></a>';
+  return '<a class="model '+(hasMaterialImage(p)?'materialCard':'')+'" href="'+carrySize(itemUrl(p.id))+'"><img loading="lazy" src="'+productImage(p)+'"'+cardSources(p)+' alt="">'+hover+'<div><small>'+groups[p.cat]+'</small><h3>'+escapeText(p.name)+'</h3>'+sizes+'<span class="cardPrice"><b>'+cardPriceText(p)+'</b>'+(discount?'<em>'+discount+'% korting</em>':'')+'</span>'+period+'<span class="cardAction">'+action+'</span></div></a>';
 }
 function searchWords(value){
   return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+]+/g,' ').replace(/draai\s+kiep/g,'draaikiep').trim().split(/\s+/).filter(Boolean);
@@ -252,26 +263,40 @@ function assortment(){
   const title=term?'Zoekresultaten voor “'+term+'”':section?.[1]||groups[current]||'Alle producten';
   const terms=searchWords(term);
   const matches=products.filter(p=>(!current||p.cat===current)&&(!section||belongs(p,section))&&fitsModel(p,measurement('breedte'),measurement('hoogte'))&&
-    matchesSearch(p,terms));
-  if(query.get('sort')==='laag')matches.sort((a,b)=>a.price-b.price);
-  else if(query.get('sort')==='hoog')matches.sort((a,b)=>b.price-a.price);
+    matchesSearch(p,terms)&&extraMatch(p));
+  if(query.get('sort')==='laag')matches.sort((a,b)=>(cardAmount(a)??Infinity)-(cardAmount(b)??Infinity));
+  else if(query.get('sort')==='hoog')matches.sort((a,b)=>(cardAmount(b)??-1)-(cardAmount(a)??-1));
   document.title=title+' | Rura Kozijnen';
-  const sizeFilter=measurement('breedte')||measurement('hoogte');
+  const sizeFilter=measurement('breedte')||measurement('hoogte')||measurement('vakken')||priceLimit('minprijs')||priceLimit('maxprijs')||section;
   const reset=new URLSearchParams(query);
-  reset.delete('breedte');reset.delete('hoogte');
+  for(const key of ['breedte','hoogte','minprijs','maxprijs','vakken','sub'])reset.delete(key);
   const dimensions=['breedte','hoogte'].filter(key=>measurement(key)).map(key=>key+' '+measurement(key)+' mm');
+  if(section)dimensions.unshift(section[1]);
+  if(measurement('vakken'))dimensions.push(measurement('vakken')+' vakken');
+  for(const k of ['minprijs','maxprijs'])if(priceLimit(k))dimensions.push((k==='minprijs'?'vanaf ':'tot ')+money(priceLimit(k)));
   const resetUrl='assortiment.html?'+escapeText(reset.toString())+'#modellen';
-  const resetLink=sizeFilter?'<a class="appliedSize" href="'+resetUrl+'" aria-label="Wis maatfilter, '+dimensions.join(', ')+'">'+dimensions.join(' · ')+'<span aria-hidden="true">×</span></a>':'';
-  const filter=current==='zaagbladen'?'':'<button type="button" class="filterTrigger" id="toggleSize" aria-controls="sizeOptions" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Maatfilter</button>';
+  const resetLink=sizeFilter?'<a class="appliedSize" href="'+resetUrl+'" aria-label="Wis filters, '+dimensions.join(', ')+'">'+dimensions.join(' · ')+'<span aria-hidden="true">×</span></a>':'';
+  const filter=current==='zaagbladen'?'':'<button type="button" class="filterTrigger" id="toggleSize" aria-controls="sizeOptions" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h6m4 0h8M3 17h10m4 0h4"/><circle cx="11" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Filters</button>';
   const sort='<label class="catalogSort"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h12M4 18h7"/></svg><select id="sort" aria-label="Sorteer producten"><option value="">Sorteren</option><option value="laag">Laagste prijs</option><option value="hoog">Hoogste prijs</option></select></label>';
-  const panel=filter?'<div class="catalogFilterPanel" id="sizeOptions" hidden><p>Vul de buitenwerkse breedte, hoogte of beide in.</p>'+finderForm()+'</div>':'';
-  const toolbar='<div class="catalogTools" id="modellen"><div class="catalogControls">'+filter+sort+'</div>'+panel+resetLink+'<div class="catalogCount"><strong>'+matches.length+(matches.length===1?' product':' producten')+'</strong><span>Vanafprijzen incl. btw</span></div></div>';
+  const panel=filter?'<div class="catalogFilterPanel" id="sizeOptions" hidden><p>Filter op standaardprijs of vul uw maat in millimeters in.</p>'+finderForm()+'</div>':'';
+  const toolbar='<div class="catalogTools" id="modellen"><div class="catalogControls">'+filter+sort+'</div>'+panel+resetLink+'<div class="catalogCount"><strong>'+matches.length+(matches.length===1?' product':' producten')+'</strong><span>Standaardprijzen incl. btw</span></div></div>';
   const subcategories=current?sectionLinks(current,true):'';
   const shelves=subcategories?'<section class="categoryCarousel" aria-label="Subcategorieën"><h2>Kies uw type</h2><div class="shelfControls" hidden><button type="button" aria-label="Vorige subcategorie" aria-controls="subcategories">Vorige</button><button type="button" aria-label="Volgende subcategorie" aria-controls="subcategories">Volgende</button></div><div class="shelves" id="subcategories">'+subcategories+'</div></section>':'';
   const heading=current ? '<div class="collectionBanner"><img src="'+photoUrl(current)+'" alt=""><h1>'+escapeText(title)+'</h1></div>' : '<h1>'+escapeText(title)+'</h1>';
-  screen.innerHTML=crumbs(section?.[1]||groups[current]||'Assortiment',section?current:null)+heading+(current?'':'<div class="chips"><a href="assortiment.html">Alles</a>'+categoryLinks+'</div>')+shelves+toolbar+'<div class="grid">'+matches.map(card).join('')+'</div>'+(!matches.length?'<div class="emptyResults"><h2>Geen passend model gevonden</h2><p>'+(sizeFilter?'Controleer de maten of verwijder de maatfilter om meer modellen te zien.':'Probeer een kortere zoekterm, zoals ‘kozijn’ of ‘schuifpui’.')+'</p><a class="textLink" href="'+(sizeFilter?resetUrl:'assortiment.html')+'">'+(sizeFilter?'Toon modellen zonder maatfilter':'Bekijk alle producten')+'</a></div>':'');
+  screen.innerHTML=crumbs(section?.[1]||groups[current]||'Assortiment',section?current:null)+heading+(current?'':'<div class="chips"><a href="assortiment.html">Alles</a>'+categoryLinks+'</div>')+shelves+toolbar+'<div class="grid">'+matches.map(card).join('')+'</div>'+(!matches.length?'<div class="emptyResults"><h2>Geen passend model gevonden</h2><p>'+(sizeFilter?'Probeer een andere maat of wis uw filters.':'Probeer een kortere zoekterm, zoals ‘kozijn’ of ‘schuifpui’.')+'</p><a class="textLink" href="'+(sizeFilter?resetUrl:'assortiment.html')+'">'+(sizeFilter?'Wis filters':'Bekijk alle producten')+'</a></div>':'');
+  if(matches.length)compareModels(matches);
+  if(!term)catalogAdvice(current);
+  if(filter){
+    const form=$('sizeOptions').querySelector('form');
+    const min=form.elements.minprijs,max=form.elements.maxprijs;
+    form.oninput=()=>max.setCustomValidity(max.value&&min.valueAsNumber>max.valueAsNumber?'Vul een hogere maximumprijs in.':'');
+  }
   if(section)screen.querySelector('.shelves a[href="'+sectionUrl(current,section)+'"]')?.setAttribute('aria-current','page');
-  for(const a of screen.querySelectorAll('.chips a,.shelves a'))if(!a.href.includes('cat=zaagbladen'))a.href=carrySize(a.getAttribute('href'));
+  for(const a of screen.querySelectorAll('.chips a,.shelves a'))if(!a.href.includes('cat=zaagbladen')){
+    const next=new URL(carrySize(a.getAttribute('href')),location.href);
+    for(const k of ['minprijs','maxprijs','sort','q','vakken'])if(query.get(k)&& (k!=='vakken'||current))next.searchParams.set(k,query.get(k));
+    a.href='assortiment.html?'+next.searchParams;
+  }
   if(subcategories)setupCarousel($('subcategories'));
   if(filter)$('toggleSize').onclick=()=>{
     const options=$('sizeOptions');
@@ -290,7 +315,23 @@ function installPurchaseBar(product,action){
   button.textContent=action;
   document.body.append(bar);
   document.body.classList.add('withPurchaseBar');
-  function visibility(){bar.hidden=window.scrollY<32;}
+  const forward=document.querySelector('#orderForm .forwardStep');
+  const desktop=matchMedia('(min-width:1000px)');
+  const next=document.createElement('button');
+  if(forward){
+    bar.querySelector('.purchaseName').insertAdjacentHTML('beforeend','<small class="chosenLine"></small>');
+    next.type='button';next.className='cta dockNext';next.onclick=()=>forward.click();
+    bar.querySelector('.purchaseInner').append(next);
+    new MutationObserver(visibility).observe(forward,{attributes:true,childList:true});
+    new ResizeObserver(visibility).observe(forward);
+  }
+  function visibility(){
+    bar.hidden=window.scrollY<32&&!(desktop.matches&&forward);
+    if(!forward)return;
+    next.hidden=!desktop.matches||forward.hidden||forward.getBoundingClientRect().bottom<=innerHeight-bar.offsetHeight;
+    if(next.textContent!==forward.textContent)next.textContent=forward.textContent;
+  }
+  window.addEventListener('resize',visibility);
   window.addEventListener('scroll',visibility,{passive:true});
   window.addEventListener('pageshow',visibility);
   visibility();
@@ -304,7 +345,7 @@ function product(){
   document.title=p.name+' | Rura Kozijnen';
   if(maatwerk.models[p.id]?.length){configureModel(p);return;}
   const accessory=p.cat==='zaagbladen';
-  screen.innerHTML='<h1 class="productTitle">'+escapeText(p.name)+'</h1><div class="productLayout"><figure class="productPhoto"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></figure><section><p class="price">'+money(p.price)+'</p>'+deliveryLine(null)+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen</button></form>':'<p>Voor dit model kunt u de uitvoering rechtstreeks met Rura bespreken.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura</a>')+'</section></div>';
+  screen.innerHTML='<h1 class="productTitle">'+escapeText(p.name)+'</h1><div class="productLayout"><figure class="productPhoto"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></figure><section><p class="price">'+cardPriceText(p)+'</p>'+deliveryLine(null)+(accessory?'<form id="orderForm"><label>Aantal<input type="number" name="qty" value="1" min="1" max="99" required></label><button class="cta">In winkelwagen</button></form>':'<p>Voor dit model kunt u de uitvoering rechtstreeks met Rura bespreken.</p><a class="textLink" href="'+escapeText(p.url)+'">Bekijk het model bij Rura</a>')+'</section></div>';
   if(accessory){
     const quantity=$('orderForm').elements.qty;
     const updateBar=installPurchaseBar(p,'In winkelwagen');

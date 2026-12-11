@@ -626,3 +626,73 @@ html:has(.withPurchaseBar){scroll-padding-bottom:calc(80px + env(safe-area-inset
   .head img{width:128px}
   .head .search{margin-inline:8px}
 }
+
+/* Product cards, filters and inline comparison */
+.model{position:relative;min-width:0}
+.model.materialCard>img.facadePreview{position:absolute;inset:0 0 auto;opacity:0;pointer-events:none;transition:opacity .25s ease}
+@media(hover:hover) and (pointer:fine){.model.materialCard:hover>img.facadePreview{opacity:1}}
+.model .cardPrice{flex-wrap:wrap;font-size:18px}
+.model .cardPrice em{font:600 11px Inter,sans-serif;color:#32513d;background:#edf3e9;padding:4px 6px;border-radius:4px}
+.model>div>.catalogLead{margin-top:5px}
+.model>div>.cardAction{display:grid;place-items:center;margin-top:16px;width:100%;min-height:44px;border-radius:6px;color:#fff;background:#263c30;font:600 14px Inter,sans-serif}
+.model:is(:hover,:focus-visible) .cardAction{background:#152a20}
+.catalogItem{min-width:0;display:flex;flex-direction:column}
+.catalogItem .model{flex:1}
+.catalogItem>label{margin:0;display:flex;align-items:center;gap:8px;cursor:pointer;font:500 13px Inter,sans-serif;min-height:44px;padding:0 4px}
+.catalogItem input{width:17px;height:17px;accent-color:#263c30;margin:0}
+.catalogItem>label:has(:disabled){opacity:.55}
+.catalogItem:has(:checked) .model{outline:2px solid #34543f;outline-offset:-2px}
+.catalogFilterPanel form.sizeFinder{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));max-width:none;gap:12px}
+.catalogFilterPanel .sizeFinder :is(input,select){width:100%;min-width:0;margin:6px 0 0;background:white}
+.catalogFilterPanel .cta{justify-content:center}
+.comparison{background:#f4f2eb;position:sticky;top:0;z-index:5;border:1px solid var(--line);border-radius:8px;margin:0 0 16px;box-shadow:0 4px 12px #24372d0d;scroll-margin-top:12px}
+.comparison>div:first-child{display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:14px}
+.comparison strong{margin-right:auto}
+.comparison button{font:600 14px Inter,sans-serif;min-height:44px;padding:0 16px}
+.comparison button:last-child{background:none;border:0;color:var(--ink);text-decoration:underline}
+.comparison button:disabled{opacity:.55}
+.compareTable{overflow:auto;max-height:52vh;background:white}
+.compareTable table{border-collapse:collapse;width:100%;font-size:14px}
+.compareTable caption{padding:10px;text-align:left}
+.compareTable :is(th,td){min-width:146px;padding:12px 16px;text-align:left;border-top:1px solid var(--line);vertical-align:top}
+.compareTable th{position:sticky;left:0;background:#f8f7f2;min-width:110px}
+.compareTable a{font-weight:650;text-decoration:underline}
+.catalogAdvice{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin:40px 0;padding:36px 0;border-top:1px solid var(--line);line-height:1.6}
+.catalogAdvice h2{margin:0 0 12px;font-size:24px}
+.catalogAdvice details{border-bottom:1px solid var(--line)}
+.catalogAdvice summary{cursor:pointer;font-weight:600;padding:14px 0}
+.catalogAdvice p{margin:0 0 16px;color:#46534a}
+@media(min-width:1000px){
+  [data-page=assortiment] .shop>.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 20px}
+  .shop .collectionBanner{min-height:0;margin-block:14px 20px;grid-template-columns:1fr 34%}
+  .shop .collectionBanner img{height:124px;aspect-ratio:auto}
+  .shop .collectionBanner h1{font-size:clamp(30px,3vw,44px);padding:16px 32px}
+  .categoryCarousel .shelves a img{width:56px}
+  .shop .categoryCarousel h2{font-size:20px;margin:0}
+  .categoryCarousel{margin-block:14px}
+  .catalogTools{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+  .catalogCount{grid-area:1/1;margin:0;justify-content:flex-start;gap:16px}
+  .catalogControls{grid-area:1/2}
+  .catalogFilterPanel,.appliedSize{grid-column:1/-1}
+}
+@media(max-width:999px){
+  .catalogAdvice{grid-template-columns:1fr;gap:16px;padding:22px 0;font-size:14px}
+  .comparison{top:0;scroll-margin-top:120px}
+}
+@media(max-width:720px){
+  .comparison{top:auto;position:relative}
+  .comparison>div:first-child{padding:6px 8px;gap:4px;font-size:12px}
+  .comparison button{font-size:13px;padding:0 10px}
+  .compareTable :is(th,td){font-size:12px;padding:10px 8px;min-width:108px}
+  .compareTable th{min-width:84px}
+  .catalogFilterPanel form.sizeFinder{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalogFilterPanel .sizeFinder label:has(select){grid-column:auto}
+  .catalogFilterPanel .sizeFinder :is(input,select){font-size:16px;padding-inline:6px}
+  .model>div>.cardAction{font-size:13px;margin-top:12px}
+  .model .cardPrice{font-size:16px}
+  .catalogItem>label{font-size:12px}
+}
+@media(max-width:720px){
+  .comparison{position:sticky;top:var(--header-edge,110px);scroll-margin-top:var(--header-edge,110px);z-index:3}
+  .compareTable{max-height:min(48dvh,380px)}
+}
