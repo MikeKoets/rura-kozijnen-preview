@@ -1,0 +1,27 @@
+name: Controle AI-gevel
+on: workflow_dispatch
+permissions: {}
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Controleer beeldtoegang zonder generatie
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          key = os.environ['OPENAI_API_KEY'].strip()
+          if not key or not key.isascii() or any(c.isspace() for c in key):
+              raise SystemExit('Controleer de sleutelindeling')
+          req = urllib.request.Request('https://api.openai.com/v1/models', headers={'Authorization':'Bearer '+key})
+          try:
+              with urllib.request.urlopen(req,timeout=20) as res:
+                  models = {m['id'] for m in json.load(res)['data']}
+              for name in ('gpt-image-2.6-flare','gpt-image-2','gpt-image-1.5'):
+                  print(name, name in models)
+          except urllib.error.HTTPError as err:
+              raise SystemExit('Modelcontrole HTTP '+str(err.code))
+          PY
