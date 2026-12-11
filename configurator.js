@@ -168,10 +168,27 @@ function configureModel(p){
       };
     }
   }
+  let previousQuote;
+  function showChange(values,current){
+    const change=priceCard.querySelector('.lastChange');
+    change.hidden=true;
+    if(current && previousQuote){
+      const changed=fields.filter(f=>values[f.key]!==previousQuote.values[f.key]);
+      const difference=current-previousQuote.current;
+      if(changed.length===1 && difference){
+        change.textContent=changed[0].label+' · '+(difference>0?'+ ':'− ')+money(Math.abs(difference))+' per stuk';
+        change.hidden=false;
+      }
+    }
+    previousQuote=current?{values,current}:null;
+  }
   function renderDifferences(values,current,records){
     form.querySelectorAll('.optionDelta').forEach(el=>el.remove());
     for(const opt of form.querySelectorAll('option[data-quote-label]')){
       opt.removeAttribute('label');delete opt.dataset.quoteLabel;
+    }
+    for(const chip of form.querySelectorAll('.swatches button[data-base-label]')){
+      chip.setAttribute('aria-label',chip.dataset.baseLabel);chip.title=chip.dataset.color;
     }
     if(!current)return;
     const keys=Object.keys(values);
@@ -187,6 +204,11 @@ function configureModel(p){
       if(option.dataset.quoteLabel)continue;
       option.dataset.quoteLabel='1';
       option.label=option.value+' · '+delta;
+      const chip=[...row.querySelectorAll('.swatches button')].find(b=>b.title===option.value);
+      if(chip){
+        chip.dataset.baseLabel=chip.getAttribute('aria-label');chip.dataset.color=option.value;
+        chip.title=option.label;chip.setAttribute('aria-label',chip.dataset.baseLabel+' · '+delta);
+      }
       const target=[...row.querySelectorAll('.visualOptions button')].find(b=>b.value===option.value)||
         [...row.querySelectorAll('.doorChoices button')].find(b=>b.dataset.model===option.value)||
         row.querySelector('.optionSet')?.children[option.index];
@@ -215,7 +237,7 @@ function configureModel(p){
     if(!localPrice){
       const recorded=exactQuote(p.id,values);
       unitCents=recorded?.[1]??null;
-      renderDifferences(values,unitCents,recordedPrices);
+      showChange(values,unitCents);renderDifferences(values,unitCents,recordedPrices);
       discount=recorded?.[2]||0;
       netPrice=unitCents===null?null:Math.round(unitCents/1.21);
       showDelivery(recorded?{period:recorded[3],date:recorded[4],checked:bronPrijsDatum}:null);
@@ -224,7 +246,7 @@ function configureModel(p){
         'Voor deze combinatie berekent Rura de prijs op maat. U kunt uw uitvoering bewaren in de winkelwagen.';
       updatePurchase();return;
     }
-    renderDifferences(values,null,[]);
+    priceCard.querySelector('.lastChange').hidden=true;renderDifferences(values,null,[]);
     const version=++quoteVersion;clearTimeout(priceTimer);unitCents=null;
     discount=0;netPrice=null;showDelivery(null);
     submitWhenReady=false;$('next').disabled=false;
@@ -240,7 +262,7 @@ function configureModel(p){
         const result=await fetchQuote(values,changedField?.name==='type_lak');
         if(version!==quoteVersion)return;
         livePrices.unshift([values,result.cents]);livePrices.splice(250);
-        renderDifferences(values,result.cents,livePrices);
+        showChange(values,result.cents);renderDifferences(values,result.cents,livePrices);
         discount=result.discount||0;netPrice=result.exCents;unitCents=result.cents;$('quotePrice').textContent=money(unitCents)+' incl. btw';$('quoteInfo').textContent=money(result.exCents)+' excl. btw per stuk'+(result.discount?' · '+result.discount+'% korting verwerkt':'');
         showDelivery({period:result.lead,date:result.deliveryDate,checked:deliveryDay()});
       }catch{if(version===quoteVersion){$('quotePrice').textContent='Prijs niet beschikbaar';$('quoteInfo').textContent='Rura kan deze combinatie nu niet prijzen. Pas een keuze aan of bel 010 303 00 05.';}}
@@ -254,7 +276,7 @@ function configureModel(p){
     <div class="priceSummary">
       <div class="unitHeading">Prijs per stuk <span class="saving" hidden></span></div>
       <div class="unitValue"><strong></strong><span>incl. btw</span></div>
-      <p class="netValue"></p>
+      <small class="lastChange" hidden></small><p class="netValue"></p>
     </div>
     <div class="priceDelivery">
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17H2V5h13v12H9m6-9h4l3 5v4h-1m-6 0h2"/><circle cx="6" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/></svg>

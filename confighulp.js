@@ -1,7 +1,20 @@
 function installMeasurements(form, product){
   const box=form.querySelector('.measureBox');
   const axes=box.querySelectorAll('button');
+  const sketch=box.querySelector('.measureSketch');
+  const preview=document.createElement('img');
+  preview.alt='';
+  preview.src=productImage(product);
+  sketch.append(preview);
+  const indicator=document.createElement('span');
+  sketch.append(indicator);
+  function point(index,n){
+    const value=[12,50,88][n]+'%';
+    sketch.style.setProperty('--at',value);
+    indicator.textContent=positions[index][n];
+  }
   const positions=[['Boven','Midden','Onder'],['Links','Midden','Rechts']];
+  point(0,0);
   for(const [index,names] of positions.entries()){
     const group=document.createElement('div');
     group.className='measureReadings';
@@ -10,6 +23,12 @@ function installMeasurements(form, product){
       '<output aria-live="polite">Noteer drie metingen in mm.</output>';
     const output=group.querySelector('output');
     const inputs=[...group.querySelectorAll('input')];
+    inputs.forEach((input,n)=>{
+      input.addEventListener('focus',()=>point(index,n));
+      input.addEventListener('keydown',e=>{
+        if(e.key==='Enter'&&n<2)inputs[n+1].focus();
+      });
+    });
     group.oninput=event=>{
       event.stopPropagation();
       const values=inputs.map(input=>input.value.trim());
@@ -24,7 +43,7 @@ function installMeasurements(form, product){
       }
     };
     group.onkeydown=event=>{if(event.key==='Enter')event.preventDefault();};
-    axes.forEach((button,i)=>button.addEventListener('click',()=>{group.hidden=index!==i;}));
+    axes.forEach((button,i)=>button.addEventListener('click',()=>{group.hidden=index!==i;if(!group.hidden)point(index,0);}));
     box.append(group);
   }
   const note=document.createElement('small');
@@ -33,6 +52,14 @@ function installMeasurements(form, product){
   box.append(note);
 }
 
+const glassFigures=[['Enkel','5,8',0,0],['Dubbel','2,7–3,0',3,5],['HR++','≤ 1,2',10,12],['Triple','0,4–0,9',11,13]];
+function glassClass(value,id){
+  if(/triple|HR\+\+\+/i.test(value))return 3;
+  if(/HR\+\+/i.test(value))return 2;
+  if(/dubbel glas/i.test(value))return 1;
+  if(/enkel glas/i.test(value)||id===2974)return 0;
+  return -1;
+}
 function installGlassAdvice(product,control){
   const panel=document.createElement('div');
   panel.className='glassEstimate';
@@ -40,21 +67,30 @@ function installGlassAdvice(product,control){
     <table><thead><tr><th>Glas</th><th>Ug (W/m²K)</th><th>Gas per jaar bespaard per m²</th></tr></thead><tbody></tbody></table>
     <p>Indicatie bij vervanging van enkel glas in een gemiddelde woning met standaard stookgedrag. Een lagere Ug betekent betere glasisolatie. De precieze waarde hangt af van de glasopbouw en spouw.</p>
     <a target="_blank" rel="noopener" href="https://www.eigenhuis.nl/kennisbank/hoe-kan-ik-enkel-glas-vervangen-door-gesoleerd-glas-met-behoud-van-mijn-bestaande-kozijnen-1415">Bron en rekenvoorbeeld bij Vereniging Eigen Huis</a></details>`;
-  const estimates=[['Enkel','5,8','0'],['Dubbel','2,7–3,0','3–5'],['HR++','≤ 1,2','10–12'],['Triple','0,4–0,9','11–13']];
-  panel.querySelector('tbody').innerHTML=estimates.map(([name,ug,gas])=>
-    '<tr><th>'+name+'</th><td>'+ug+'</td><td>'+gas+' m³</td></tr>').join('');
+  const calc=document.createElement('div');
+  calc.className='gasCalc';
+  calc.innerHTML='<label>Glasoppervlak (m²)<input inputmode="decimal" placeholder="Bijv. 8" maxlength="7"></label><label>Gasprijs (€/m³)<input inputmode="decimal" placeholder="Optioneel" maxlength="6"></label><output aria-live="polite"></output>';
+  const details=panel.querySelector('details');
+  details.querySelector('summary').textContent='Wat bespaar ik ten opzichte van enkel glas?';
+  details.querySelector('table').before(calc);
+  calc.oninput=e=>{e.stopPropagation();update();};
+  calc.onkeydown=e=>{if(e.key==='Enter')e.preventDefault();};
+  panel.querySelector('tbody').innerHTML=glassFigures.map(([name,ug,lo,hi])=>
+    '<tr><th>'+name+'</th><td>'+ug+'</td><td>'+(hi?lo+'–'+hi:0)+' m³</td></tr>').join('');
   function update(){
-    const value=control.value;
-    let index=-1;
-    if(/triple|HR\+\+\+/i.test(value))index=3;
-    else if(/HR\+\+/i.test(value))index=2;
-    else if(/dubbel glas/i.test(value))index=1;
-    else if(/enkel glas/i.test(value)||product.id===2974)index=0;
+    const index=glassClass(control.value,product.id);
     panel.hidden=index<0;
     if(panel.hidden)return;
-    const [name,ug,gas]=estimates[index];
-    panel.querySelector('strong').textContent=name+' · Ug '+ug+' W/m²K · '+(index?
-      'circa '+gas+' m³ gasbesparing per m² per jaar t.o.v. enkel glas':'referentie voor de besparing');
+    const [name,ug,lo,hi]=glassFigures[index];
+    panel.querySelector('strong').textContent=name+' · Ug '+ug+' W/m²K';
+    const [area,rate]=[...calc.querySelectorAll('input')].map(el=>el.value.trim().replace(',','.'));
+    const number=v=>/^\d+(?:\.\d+)?$/.test(v)&&Number(v)>0;
+    const fmt=v=>v.toLocaleString('nl-NL',{maximumFractionDigits:1});
+    calc.querySelector('output').textContent=!index?'Enkel glas is het uitgangspunt.':
+      !area?'Vul alleen de glasoppervlakte in, zonder kozijn.':
+      !number(area)||rate&&!number(rate)?'Vul een getal groter dan nul in.':
+      'Geschat per jaar: '+fmt(area*lo)+'–'+fmt(area*hi)+' m³ gas'+
+      (rate?' · '+money(Math.round(area*lo*rate*100))+' – '+money(Math.round(area*hi*rate*100)):'');
     panel.querySelectorAll('tbody tr').forEach((row,i)=>row.classList.toggle('chosenGlass',i===index));
   }
   control.closest('.originalRow').append(panel);
@@ -124,7 +160,29 @@ function installSavedComparison(parent){
     for(const [key,label] of labels){
       if(a.values[key]||b.values[key])line(label,a.values[key],b.values[key]);
     }
-    result.append(table);
+    const ug=row=>glassFigures[glassClass(row.values.type_of_glass,row.id)]?.[1];
+    if(ug(a)||ug(b))line('Ug glas (W/m²K)',ug(a),ug(b));
+    const pictures=document.createElement('div');
+    pictures.className='compareViews';
+    for(const [i,row] of [a,b].entries()){
+      const fig=document.createElement('figure'),img=new Image(),caption=document.createElement('figcaption');
+      caption.textContent=(i?'B':'A')+' · '+byId(row.id).name;
+      img.alt=caption.textContent;img.src=productImage(byId(row.id));
+      fig.append(img,caption);pictures.append(fig);
+      rasterDrawing(row,'studio').then(src=>{if(version===current)img.src=src;}).catch(()=>{});
+    }
+    const show=document.createElement('button');
+    show.type='button';show.className='textLink';
+    const identical=[...body.rows].slice(4).filter(tr=>!tr.classList.contains('different'));
+    function toggle(all){
+      identical.forEach(tr=>tr.hidden=!all);
+      show.textContent=all?'Alleen verschillen tonen':'Alle kenmerken tonen';
+      show.setAttribute('aria-expanded',String(all));
+    }
+    show.onclick=()=>toggle(show.getAttribute('aria-expanded')!=='true');
+    toggle(false);
+    result.append(pictures,table);
+    if(identical.length)result.append(show);
     if(first&&second){
       const diff=second*b.qty-first*a.qty;
       status.textContent=diff?'B is in totaal '+money(Math.abs(diff))+(diff>0?' duurder':' goedkoper')+' dan A.':'Beide uitvoeringen hebben dezelfde totaalprijs.';

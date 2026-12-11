@@ -82,7 +82,7 @@ function installSteps(product,form,fields,controls,choices,accept){
           const term=search.value.toLowerCase().trim();
           let count=0;
           for(const chip of palette.querySelectorAll('button')){
-            chip.hidden=!chip.title.toLowerCase().includes(term);
+            chip.hidden=!(chip.dataset.color||chip.title).toLowerCase().includes(term);
             if(!chip.hidden)count++;
           }
           status.textContent=term?count+' kleurstalen gevonden':'';
