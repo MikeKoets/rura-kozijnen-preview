@@ -16,11 +16,39 @@ async function detectOpening(photo,x=.5,y=.5){
   canvas.width=Math.round(photo.naturalWidth*scale);
   canvas.height=Math.round(photo.naturalHeight*scale);
   canvas.getContext('2d').drawImage(photo,0,0,canvas.width,canvas.height);
-  const result=segmenter.segment(canvas,{keypoint:{x,y}});
-  try{
-    const mask=result.categoryMask;
-    return fitOpening(mask.getAsUint8Array(),mask.width,mask.height,x,y,canvas);
-  }finally{result.close()}
+  // If a reflection cuts through the mask, try a nearby point. The fitted
+  // window must still contain the original tap.
+  for(const [dx,dy] of [[0,0],[.08,.06],[-.08,-.06]]){
+    const u=x+dx,v=y+dy;
+    if(u<0||u>1||v<0||v>1)continue;
+    const result=segmenter.segment(canvas,{keypoint:{x:u,y:v}});
+    try{
+      const mask=result.categoryMask;
+      const points=fitOpening(mask.getAsUint8Array(),mask.width,mask.height,u,v,canvas);
+      if(points&&points.every(([a,b],i)=>{
+        const [c,d]=points[(i+1)%4];
+        return (c-a)*(y-b)>=(d-b)*(x-a);
+      }))return points;
+    }finally{result.close()}
+  }
+  return null;
+}
+
+// Convexity alone still allows a near-triangle. Check angles and opposite
+// edge lengths in photo pixels, independent of the screen aspect ratio.
+function stableOpening(points,w,h,automatic=false){
+  const edges=points.map(([x,y],i)=>{
+    const [u,v]=points[(i+1)%4];
+    return [(u-x)*w,(v-y)*h];
+  });
+  const lengths=edges.map(([dx,dy])=>Math.hypot(dx,dy));
+  return edges.every(([dx,dy],i)=>{
+    const j=(i+1)%4,[ex,ey]=edges[j];
+    const cross=dx*ey-dy*ex;
+    if(automatic && (i%2 ? Math.abs(dx)>.48*Math.abs(dy) : Math.abs(dy)>.62*Math.abs(dx)))return false;
+    return cross>.001*w*h && cross>(automatic ? .65 : .42)*lengths[i]*lengths[j]
+      && lengths[i]>(automatic ? .52 : .32)*lengths[(i+2)%4];
+  });
 }
 
 function fitOpening(mask,w,h,x,y,canvas){
@@ -136,6 +164,8 @@ function fitOpening(mask,w,h,x,y,canvas){
   }
   const points=[cross(l,t),cross(r,t),cross(r,b),cross(l,b)];
   if(!points.flat().every(v=>v>=-.015&&v<=1.015))return null;
+  const clipped=points.map(pair=>pair.map(v=>Math.max(0,Math.min(1,v))));
+  if(!stableOpening(clipped,w,h,true))return null;
   let area=0;
   for(let i=0;i<4;i++){
     const [u,v]=points[i],[a,b]=points[(i+1)%4],[c,d]=points[(i+2)%4];
@@ -143,5 +173,5 @@ function fitOpening(mask,w,h,x,y,canvas){
     area+=(u*b-v*a)/2;
   }
   if(count/(area*w*h)<.63||count/(area*w*h)>1.3)return null;
-  return points.map(pair=>pair.map(v=>Math.max(0,Math.min(1,v))));
+  return clipped;
 }

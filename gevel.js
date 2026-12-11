@@ -25,14 +25,16 @@ function installFacade(product,form){
         <button type="button" class="photoPick">Kies een gevelfoto<small>JPG, PNG of WebP · maximaal 20 MB</small></button>
         <div class="fitLayer" hidden><div class="fitPanel"></div></div>
       </div>
+      <div class="fitActions">
+        <button type="button" class="chooseOpening" hidden>Zelf vier hoeken kiezen</button>
+        <button type="button" class="adjustFit" aria-pressed="false" hidden>Hoeken aanpassen</button>
+      </div>
       <label class="photoCompare">Voor<input type="range" min="0" max="100" value="100" aria-label="Voor en na" id="compareHouse">Na</label>
     </div><div class="houseOptions">
       <p>Kies een foto met het raam in het midden. De AI zoekt het kozijn op uw apparaat. U kunt ook een ander raam aantikken.</p>
       <button type="button" class="photoChange" hidden>Andere foto kiezen</button>
       <input hidden id="housePhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Gevelafbeelding">
       <span role="alert"></span><span class="fitStatus" role="status"></span>
-      <button type="button" class="chooseOpening" hidden>Zelf vier hoeken kiezen</button>
-      <button type="button" class="adjustFit" aria-pressed="false" hidden>Hoeken aanpassen</button>
       <a class="saveFacade" download="Rura-gevel.jpg" hidden>Bewaar gevelfoto</a>
       <label>Model<select id="houseModel"></select></label>
       <label>Buitenkleur<select id="finishChoice"></select></label>
@@ -93,7 +95,7 @@ function installFacade(product,form){
     guide.textContent=status.textContent;
   }
   const guide=document.createElement('p');
-  guide.className='cornerGuide';guide.hidden=true;stage.after(guide);
+  guide.className='cornerGuide';guide.hidden=true;dialog.querySelector('.fitActions').after(guide);
   function resetCursor(){
     cursor=[[.25,.25],[.75,.25],[.75,.75],[.25,.75]][corners.length].slice();
     drawCursor();
@@ -121,12 +123,13 @@ function installFacade(product,form){
     }
     if(current!==attempt)return;
     if(!match){
-      guide.textContent='Tik midden op het raam of kies zelf de vier hoeken.';
+      beginSelection();
+      guide.textContent='Raam niet goed herkend. Tik linksboven op de buitenrand (1 van 4).';
       return;
     }
     points=match;
     layer.hidden=adjust.hidden=guide.hidden=false;
-    guide.textContent='Tik op een ander raam om de plaatsing te veranderen.';
+    guide.textContent='Tik op een ander raam of pas de hoeken aan.';
     editing(false);position();compose();
   }
   function beginSelection(){
@@ -158,11 +161,11 @@ function installFacade(product,form){
     const dot=document.createElement('i');dot.className='cornerDot';
     dot.style.left=x*100+'%';dot.style.top=y*100+'%';stage.append(dot);
     if(corners.length<4){cornerPrompt();resetCursor();return;}
-    const valid=corners.every(([x,y],i)=>{
-      const [ax,ay]=corners[(i+1)%4],[bx,by]=corners[(i+2)%4];
-      return (ax-x)*(by-y)-(ay-y)*(bx-x)>.001;
-    });
-    if(!valid){beginSelection();guide.textContent='De hoeken kruisen elkaar. Begin opnieuw linksboven.';return;}
+    if(!stableOpening(corners,img.naturalWidth,img.naturalHeight)){
+      beginSelection();
+      guide.textContent='De hoeken vormen geen duidelijk kozijn. Tik opnieuw linksboven.';
+      return;
+    }
     points=corners;corners=null;stage.tabIndex=-1;stage.removeAttribute('aria-label');
     stage.querySelectorAll('.cornerDot').forEach(el=>el.remove());
     stage.classList.remove('selectOpening');
@@ -178,11 +181,7 @@ function installFacade(product,form){
       const clamp=n=>Math.min(.995,Math.max(.005,n));
       const next=points.slice();
       next[i]=[clamp(x),clamp(y)];
-      // Keep the frame convex to prevent a flipped or singular projection.
-      if(next.some(([x,y],j)=>{
-        const [ax,ay]=next[(j+1)%4],[bx,by]=next[(j+2)%4];
-        return (ax-x)*(by-y)-(ay-y)*(bx-x)<.002;
-      }))return;
+      if(!stableOpening(next,img.naturalWidth,img.naturalHeight))return;
       points=next;
       position();compose();
     }
