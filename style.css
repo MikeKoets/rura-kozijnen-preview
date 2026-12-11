@@ -579,10 +579,25 @@ html:has(.withPurchaseBar){scroll-padding-bottom:calc(80px + env(safe-area-inset
 .productIntro details p{font-size:14px}.productIntro a{text-decoration:underline}
 .related{margin-top:64px;border-top:1px solid #dcdad2;padding-bottom:24px}
 .related .model .fitNote{display:block;color:#54634e;font-size:13px;font-weight:500;margin:0 0 12px}
-.related .model{min-width:0}
+.relatedHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:32px 0 24px}
+.shop .relatedHeading h2{margin:0}
+.related .shelfControls{gap:8px}
+.related .shelfControls button{display:grid;place-items:center;min-width:44px;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid #c7cec6;color:#25342e;transition:background .18s,color .18s}
+.related .shelfControls button:first-child svg{transform:rotate(180deg)}
+.related .shelfControls button:enabled:hover{background:#25342e;color:white}
+.shop .related .grid{grid-template-columns:none;grid-auto-flow:column;gap:24px;grid-auto-columns:calc((100% - 72px)/4);overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding-bottom:8px}
+.related .grid::-webkit-scrollbar{display:none}
+.related .model{min-width:0;scroll-snap-align:start}
+.related .model:focus-visible{outline-offset:-4px}
+.related .model h3{overflow-wrap:anywhere;min-height:2.6em}
+.related .model .cardPrice{margin-top:auto;padding-top:12px}
+@media(min-width:721px) and (max-width:1023.98px){
+  .shop .related .grid{gap:16px;grid-auto-columns:calc((100% - 32px)/3)}
+}
 @media(max-width:720px){
   .productIntro{font-size:14px;margin:8px 0}
   .related{margin-top:32px}
-  .shop .related .grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:73%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
-  .related .model{scroll-snap-align:start}
+  .shop .related .grid{gap:12px;grid-auto-columns:min(73%,300px)}
+  .relatedHeading{margin:24px 0 16px}
+  .related .shelfControls{display:none}
 }

@@ -205,8 +205,8 @@ function matchesSearch(product,terms){
   const words=searchWords([product.name,groups[product.cat],...product.tags,...labels].join(' '));
   return terms.every(term=>words.some(word=>term.startsWith('hr+')?word===term:word.includes(term)));
 }
-function setupCategoryCarousel(track){
-  const cards=Array.from(track.children);
+function setupCarousel(track){
+  let cards=Array.from(track.children);
   const buttons=track.parentElement.querySelector('.shelfControls');
   const [prev,next]=buttons.children;
   function refresh(){
@@ -233,6 +233,11 @@ function setupCategoryCarousel(track){
   track.addEventListener('scroll',refresh,{passive:true});
   new ResizeObserver(refresh).observe(track);
   refresh();
+  return ()=>{
+    cards=Array.from(track.children);
+    track.scrollLeft=0;
+    refresh();
+  };
 }
 function assortment(){
   const cat=query.get('cat');
@@ -263,7 +268,7 @@ function assortment(){
   screen.innerHTML=crumbs(section?.[1]||groups[current]||'Assortiment',section?current:null)+heading+(current?'':'<div class="chips"><a href="assortiment.html">Alles</a>'+categoryLinks+'</div>')+shelves+toolbar+'<div class="grid">'+matches.map(card).join('')+'</div>'+(!matches.length?'<div class="emptyResults"><h2>Geen passend model gevonden</h2><p>'+(sizeFilter?'Controleer de maten of verwijder de maatfilter om meer modellen te zien.':'Probeer een kortere zoekterm, zoals ‘kozijn’ of ‘schuifpui’.')+'</p><a class="textLink" href="'+(sizeFilter?resetUrl:'assortiment.html')+'">'+(sizeFilter?'Toon modellen zonder maatfilter':'Bekijk alle producten')+'</a></div>':'');
   if(section)screen.querySelector('.shelves a[href="'+sectionUrl(current,section)+'"]')?.setAttribute('aria-current','page');
   for(const a of screen.querySelectorAll('.chips a,.shelves a'))if(!a.href.includes('cat=zaagbladen'))a.href=carrySize(a.getAttribute('href'));
-  if(subcategories)setupCategoryCarousel($('subcategories'));
+  if(subcategories)setupCarousel($('subcategories'));
   if(filter)$('toggleSize').onclick=()=>{
     const options=$('sizeOptions');
     options.hidden=!options.hidden;

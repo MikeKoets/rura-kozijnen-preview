@@ -72,16 +72,18 @@ function productAdvice(p){
   const alternatives=products.filter(q=>q.id!==p.id&&relatedFamily(q)===family&&(maatwerk.models[q.id]?.length||q.cat==='zaagbladen'));
   if(!alternatives.length)return;
   const block=document.createElement('section');block.className='related';block.setAttribute('aria-labelledby','relatedTitle');
-  block.innerHTML='<h2 id="relatedTitle">Gerelateerde producten</h2><div class="grid"></div>';
+  const arrow='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
+  block.innerHTML='<div class="relatedHeading"><h2 id="relatedTitle">Gerelateerde producten</h2><div class="shelfControls" hidden><button type="button" aria-label="Vorig product" aria-controls="relatedTrack">'+arrow+'</button><button type="button" aria-label="Volgend product" aria-controls="relatedTrack">'+arrow+'</button></div></div><div class="grid" id="relatedTrack"></div>';
   screen.append(block);
   const grid=block.querySelector('.grid'),form=$('orderForm');
+  const reset=setupCarousel(grid);
   function update(){
     const size=dimensionKeys.map(k=>form?.elements.namedItem(k));
     const valid=size.every(c=>c?.validity.valid&&c.valueAsNumber>0);
     const [width,height]=size.map(c=>c?.valueAsNumber);
     const fits=q=>valid&&fitsModel(q,width,height);
     const score=q=>(fits(q)?100:0)+(q.cat===p.cat?10:0)+(section&&belongs(q,section)?5:0);
-    const best=alternatives.slice().sort((a,b)=>score(b)-score(a)||Math.abs(a.price-p.price)-Math.abs(b.price-p.price)).slice(0,3);
+    const best=alternatives.slice().sort((a,b)=>score(b)-score(a)||Math.abs(a.price-p.price)-Math.abs(b.price-p.price)).slice(0,8);
     grid.innerHTML=best.map(q=>card(q)).join('');
     best.forEach((q,i)=>{
       const link=grid.children[i];
@@ -92,6 +94,7 @@ function productAdvice(p){
         link.querySelector('h3').after(note);
       }
     });
+    reset();
   }
   for(const key of dimensionKeys)form?.elements.namedItem(key)?.addEventListener('input',update);
   update();
