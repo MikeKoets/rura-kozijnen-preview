@@ -1,6 +1,6 @@
 /* Fixed PVC window 487. Points in a profile section are [inset, depth] in mm.
    Each section sweeps around four mitred edges, independently of the glass. */
-function buildFixedFrame(width,height,unit,values,garden){
+function buildFixedFrame(width,height,unit,values,garden,sash=false){
   const T=THREE,root=new T.Group();
   const front=profileColor(values.prod_color_profile_exterior)||'#eeeae2';
   const back=profileColor(values.prod_color_inside)||'#eeeae2';
@@ -76,7 +76,7 @@ function buildFixedFrame(width,height,unit,values,garden){
     const glass=put(new T.PlaneGeometry(width-132*unit,height-132*unit),pane);
     glass.position.z=glassZ*unit;
     root.userData.turn=a=>{angle.value=a;};
-  }else garden.dispose();
+  }else garden?.dispose();
   if(values.ventilation_grille==='Ja'){
     const bar=(y,h,z,color)=>{
       const item=put(new T.BoxGeometry(width-122*unit,h*unit,7*unit),color);
@@ -85,6 +85,7 @@ function buildFixedFrame(width,height,unit,values,garden){
     bar(97,72,-lip+2,pvc);
     for(let i=0;i<6;i++)bar(75+i*8,3,-lip+6,edge);
   }
+  if(sash)return root;
   const canvas=document.createElement('canvas');canvas.width=768;canvas.height=96;
   const ctx=canvas.getContext('2d');
   for(const [blur,opacity,offset] of [[15,.34,38],[5,.49,0]]){
@@ -94,4 +95,45 @@ function buildFixedFrame(width,height,unit,values,garden){
   const shadow=put(new T.PlaneGeometry(width*1.25,.44),new T.MeshStandardMaterial({map:new T.CanvasTexture(canvas),transparent:true,depthWrite:false,roughness:1,side:2}));
   shadow.position.set(.025,-height/2-.004,-depth*unit*.77);shadow.rotation.x=-1.53;
   return root;
+}
+
+// Seen from outside, the indoor left hinge is on the viewer's right.
+function buildTiltFrame(width,height,u,values,garden){
+  const T=THREE;
+  const frame=buildFixedFrame(width,height,u,{...values,type_of_glass:'Geen glas',ventilation_grille:'Nee'},null);
+  const sash=buildFixedFrame(width-136*u,height-136*u,u,{...values,
+    prod_color_profile_exterior:values.prod_color_moving_part_profile_exterior,
+    product_scale:'Nee',prod_profile_types:'Vlak profiel'},garden,true);
+  const side=values.prod_draairichting__volgorde.startsWith('Links')?1:-1;
+  const depth=/verdiept/i.test(values.prod_profile_types)?115:76;
+  const edge=width/2-68*u,bottom=-height/2+68*u;
+  const pivot=new T.Group();
+  frame.add(pivot);pivot.add(sash);
+  const finish=new T.MeshStandardMaterial({color:profileColor(values.prod_color_inside)||'#dededb',roughness:.36});
+  const metal=new T.MeshStandardMaterial({color:0xbfc4c6,metalness:.45,roughness:.35});
+  const grip=/aluminium/.test(values.prod_kruk)?metal:finish;
+  const cylinder=(parent,r,h,x,y,z,mat,axial=false)=>{
+    const part=new T.Mesh(new T.CylinderGeometry(r*u,r*u,h*u,24),mat);
+    part.position.set(x,y,z*u);if(axial)part.rotation.x=Math.PI/2;
+    parent.add(part);return part;
+  };
+  for(const y of [bottom+88*u,-bottom-88*u]){
+    cylinder(frame,10,80,side*edge,y,-depth-12,finish);
+    cylinder(frame,10.3,2,side*edge,y,-depth-12,metal);
+  }
+  const handle=new T.Group();sash.add(handle);
+  handle.position.set(-side*(edge-30*u),0,-76*u);
+  cylinder(handle,17,9,0,0,-4,grip,true);
+  cylinder(handle,11,45,0,0,-25,grip,true);
+  cylinder(handle,10,127,0,-55*u,-48,grip);
+  if(/sleutel/.test(values.prod_kruk))cylinder(handle,6,3,0,0,-59,metal,true);
+  frame.userData.pose=mode=>{
+    const swing=mode==='turn',tilt=mode==='tilt';
+    pivot.position.set(swing?side*edge:0,tilt?bottom:0,(-depth-12)*u);
+    sash.position.set(-pivot.position.x,-pivot.position.y,76*u);
+    pivot.rotation.set(tilt?-.19:0,swing?-side*.58:0,0);
+    handle.rotation.z=tilt?Math.PI:swing?side*Math.PI/2:0;
+  };
+  frame.userData.turn=a=>sash.userData.turn?.(a+pivot.rotation.y);
+  return frame;
 }

@@ -1,135 +1,135 @@
-.vast487 .configurator .drawing{aspect-ratio:1;width:100%;height:auto;max-height:none;background:#eeeae4}
-.vast487 .configurator .drawing .modelStack img.fixedPhoto,.vast487 .finishViews .viewImage img.fixedPhoto{object-fit:cover}
-.vast487 .configurator .drawing.inDepth{background:radial-gradient(ellipse at 38% 30%,#faf9f6 5%,#ebe7e0 65%,#ded7ce)}
-.vast487 .drawing.inDepth canvas{touch-action:pan-y;cursor:grab}
-.vast487 .drawing.inDepth canvas:active{cursor:grabbing}
-.vast487 .depthPanel p{margin:4px 0;color:#526058}
-.vast487 #orderForm .unitHeading{justify-content:flex-start;gap:8px}
-.vast487 #orderForm .unitHeading button{display:inline-flex;align-items:center;gap:6px;margin:-6px 0 -6px auto;padding:7px 0 7px 5px;background:none;border:0;color:#44574d;font:550 13px Inter,sans-serif}
-.vast487 #orderForm .quickTools{grid-template-columns:1fr 1fr 1.85fr;align-items:stretch;gap:6px;padding:10px}
-.vast487 #orderForm .quickTools button{border:0;border-radius:6px;font-size:13px;font-weight:600;min-height:46px;gap:7px;padding:6px;flex-direction:row}
-.vast487 #orderForm .quickTools button[hidden],.vast487 #orderForm .backStep[hidden]{display:none}
-.vast487 #orderForm .quickTools .cta{width:100%;margin:0;background:#263e31;color:white}
-.vast487 #orderForm .quickTools .cta:hover{background:#385942}
-.vast487 #orderForm .quickTools .forwardStep:after{content:"";width:13px;height:13px;background:currentColor;border:0;transform:none;clip-path:polygon(0 44%,78% 44%,46% 12%,55% 3%,100% 50%,55% 97%,46% 88%,78% 56%,0 56%)}
-.vast487 #orderForm .backStep{border:none;background:none;display:flex;align-items:center;gap:8px;padding:8px 4px;color:#294233;font:600 13px Inter,sans-serif;text-decoration:none}
-.vast487 #orderForm .backStep:before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
-.vast487 #orderForm .backStep:not([hidden])+.stepMeta{border-left:1px solid #c9cfc5;padding-left:12px}
+.studioModel .configurator .drawing{aspect-ratio:1;width:100%;height:auto;max-height:none;background:#eeeae4}
+.studioModel .configurator .drawing .modelStack img.fixedPhoto,.studioModel .finishViews .viewImage img.fixedPhoto{object-fit:cover}
+.studioModel .configurator .drawing.inDepth{background:radial-gradient(ellipse at 38% 30%,#faf9f6 5%,#ebe7e0 65%,#ded7ce)}
+.studioModel .drawing.inDepth canvas{touch-action:pan-y;cursor:grab}
+.studioModel .drawing.inDepth canvas:active{cursor:grabbing}
+.studioModel .depthPanel p{margin:4px 0;color:#526058}
+.studioModel #orderForm .unitHeading{justify-content:flex-start;gap:8px}
+.studioModel #orderForm .unitHeading button{display:inline-flex;align-items:center;gap:6px;margin:-6px 0 -6px auto;padding:7px 0 7px 5px;background:none;border:0;color:#44574d;font:550 13px Inter,sans-serif}
+.studioModel #orderForm .quickTools{grid-template-columns:1fr 1fr 1.85fr;align-items:stretch;gap:6px;padding:10px}
+.studioModel #orderForm .quickTools button{border:0;border-radius:6px;font-size:13px;font-weight:600;min-height:46px;gap:7px;padding:6px;flex-direction:row}
+.studioModel #orderForm .quickTools button[hidden],.studioModel #orderForm .backStep[hidden]{display:none}
+.studioModel #orderForm .quickTools .cta{width:100%;margin:0;background:#263e31;color:white}
+.studioModel #orderForm .quickTools .cta:hover{background:#385942}
+.studioModel #orderForm .quickTools .forwardStep:after{content:"";width:13px;height:13px;background:currentColor;border:0;transform:none;clip-path:polygon(0 44%,78% 44%,46% 12%,55% 3%,100% 50%,55% 97%,46% 88%,78% 56%,0 56%)}
+.studioModel #orderForm .backStep{border:none;background:none;display:flex;align-items:center;gap:8px;padding:8px 4px;color:#294233;font:600 13px Inter,sans-serif;text-decoration:none}
+.studioModel #orderForm .backStep:before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
+.studioModel #orderForm .backStep:not([hidden])+.stepMeta{border-left:1px solid #c9cfc5;padding-left:12px}
 @container editor (max-width:440px){
-  .vast487 #orderForm .backStep:not([hidden])+.stepMeta{display:none}
+  .studioModel #orderForm .backStep:not([hidden])+.stepMeta{display:none}
 }
 @container (max-width:420px){
-  .vast487 #orderForm .quickTools{padding:8px;grid-template-columns:1fr 1fr;gap:5px}
-  .vast487 #orderForm .quickTools .cta{grid-column:1/-1;font-size:14px}
-  .vast487 #orderForm .unitHeading button{font-size:12px}
-  .vast487 #orderForm .unitHeading{gap:4px;font-size:12px}
+  .studioModel #orderForm .quickTools{padding:8px;grid-template-columns:1fr 1fr;gap:5px}
+  .studioModel #orderForm .quickTools .cta{grid-column:1/-1;font-size:14px}
+  .studioModel #orderForm .unitHeading button{font-size:12px}
+  .studioModel #orderForm .unitHeading{gap:4px;font-size:12px}
 }
-.vast487 .priceToggle{display:none}
-.vast487 main{overflow-anchor:none}
+.studioModel .priceToggle{display:none}
+.studioModel main{overflow-anchor:none}
 @media(min-width:1000px){
-  .vast487 .productLayout.configurator{gap:0;align-items:stretch;border:1px solid #dcded6;border-radius:14px;background:white;box-shadow:0 6px 24px #26382d06;grid-template-columns:1.04fr 1fr}
-  .vast487 .configurator .productGallery{padding:clamp(16px,1.7vw,24px);min-width:0;background:#fafaf7;border-radius:14px 0 0 14px}
-  .vast487 .configurator .productPhoto{border:0;background:none;margin:0;padding:0;position:sticky;top:16px}
-  .vast487 .configurator .drawing{border-radius:9px}
-  .vast487 .configurator #orderForm.originalConfig{border:0;border-left:1px solid #e0e2db;border-radius:0 14px 14px 0;align-self:stretch}
-  .vast487 #orderForm .stepHeader{border-radius:0 14px 0 0}
-  .vast487 .configurator .galleryPager{margin-top:14px}
-  .vast487 .productPhoto .finishViews{padding-inline:2px}
+  .studioModel .productLayout.configurator{gap:0;align-items:stretch;border:1px solid #dcded6;border-radius:14px;background:white;box-shadow:0 6px 24px #26382d06;grid-template-columns:1.04fr 1fr}
+  .studioModel .configurator .productGallery{padding:clamp(16px,1.7vw,24px);min-width:0;background:#fafaf7;border-radius:14px 0 0 14px}
+  .studioModel .configurator .productPhoto{border:0;background:none;margin:0;padding:0;position:sticky;top:16px}
+  .studioModel .configurator .drawing{border-radius:9px}
+  .studioModel .configurator #orderForm.originalConfig{border:0;border-left:1px solid #e0e2db;border-radius:0 14px 14px 0;align-self:stretch}
+  .studioModel #orderForm .stepHeader{border-radius:0 14px 0 0}
+  .studioModel .configurator .galleryPager{margin-top:14px}
+  .studioModel .productPhoto .finishViews{padding-inline:2px}
 }
 @media(max-width:720px){
-  .vast487 #orderForm.originalConfig{--pad:14px;padding-bottom:12px}
-  .vast487 #orderForm .stepHeader{padding-block:5px}
-  .vast487 #orderForm .stepRail{margin-block:10px 12px}
-  .vast487 #orderForm .stepTop{margin-bottom:10px}
-  .vast487 #orderForm .stepTop h2{font-size:20px}
-  .vast487 #orderForm .dimensionPair{gap:8px 12px;margin-bottom:12px}
-  .vast487 #orderForm .form-row{margin-bottom:5px;gap:4px}
-  .vast487 #orderForm .dimensionPair .form-row{margin-bottom:3px}
-  .vast487 #orderForm .dimensionPair .input-text{min-height:44px;padding-block:8px}
-  .vast487 #orderForm .optionSet button{padding:8px;gap:6px;min-height:44px;font-size:12px}
-  .vast487 #orderForm .originalRow:not(.dimensionPair .originalRow){margin-bottom:10px}
-  .vast487 #orderForm .fieldGuide{font-size:12px;line-height:1.4;margin:4px 0}
-  .vast487 #orderForm .dimensionPair .fieldGuide{font-size:11px;margin:0}
-  .vast487 #orderForm .priceSnapshot{margin-top:12px;background:#f6f7f3}
-  .vast487 #orderForm .priceSummary{padding:5px 10px 6px}
-  .vast487 #orderForm .unitHeading{gap:6px;font-size:12px}
-  .vast487 #orderForm .unitHeading button{font-size:0;gap:0;margin:-3px -6px -4px auto;padding:8px}
-  .vast487 #orderForm .unitValue{margin:0;gap:5px;align-items:baseline}
-  .vast487 #orderForm .unitValue strong{font-size:20px;line-height:1.15}
-  .vast487 #orderForm .unitValue span{font-size:11px}
-  .vast487 #orderForm .priceToggle{display:inline-flex;align-items:center;margin-left:auto;gap:6px;color:#314f3c;background:none;border:0;font:600 11px Inter,sans-serif;min-height:28px;padding:0 2px}
-  .vast487 #orderForm .priceToggle:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
-  .vast487 #orderForm .priceToggle[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
-  .vast487 #orderForm .priceSnapshot:not(.expandedPrice) :is(.netValue,.priceDelivery){display:none}
-  .vast487 #orderForm .priceDelivery{margin-inline:10px;padding-block:8px}
-  .vast487 #orderForm .netValue{font-size:12px}
-  .vast487 #orderForm .quickTools{grid-template-columns:48px 48px minmax(0,1fr);gap:4px;padding:6px}
-  .vast487 #orderForm .quickTools button{min-height:44px;padding:3px 1px}
-  .vast487 #orderForm .quickTools button:not(.cta){font-size:10px;flex-direction:column;gap:3px}
-  .vast487 #orderForm .quickTools .cta{grid-column:auto;font-size:12px;padding:6px;gap:5px}
-  .vast487 #orderForm .quickTools .cta:after{flex:none}
-  .vast487 #orderForm .swatches{gap:7px;margin:8px 0;flex-wrap:nowrap;overflow-x:auto;padding:5px 4px;scrollbar-width:thin}
-  .vast487 #orderForm .swatches button{flex:none}
-  .vast487 #orderForm .swatches:has(.allColors){flex-wrap:wrap}
-  .vast487 #orderForm .sampleRequest{margin:4px 0;font-size:12px}
-  .vast487 #orderForm .visualOptions[data-choices=type_of_glass] button{padding:8px;align-content:center;gap:4px;font-size:12px}
-  .vast487 .glassSample{padding:3px}
-  .vast487 .glassSample i{height:25px}
-  .vast487 #orderForm .visualOptions[data-choices=prod_profile_types] button{padding-block:5px}
-  .vast487 #orderForm .visualOptions[data-choices=prod_profile_types] img{height:46px}
-  .vast487 #orderForm .visualOptions{gap:6px}
-  .vast487 #orderForm .glassHelp{margin-top:6px}
-  .vast487 #orderForm .formModes button{font-size:11px;padding-inline:7px}
+  .studioModel #orderForm.originalConfig{--pad:14px;padding-bottom:12px}
+  .studioModel #orderForm .stepHeader{padding-block:5px}
+  .studioModel #orderForm .stepRail{margin-block:10px 12px}
+  .studioModel #orderForm .stepTop{margin-bottom:10px}
+  .studioModel #orderForm .stepTop h2{font-size:20px}
+  .studioModel #orderForm .dimensionPair{gap:8px 12px;margin-bottom:12px}
+  .studioModel #orderForm .form-row{margin-bottom:5px;gap:4px}
+  .studioModel #orderForm .dimensionPair .form-row{margin-bottom:3px}
+  .studioModel #orderForm .dimensionPair .input-text{min-height:44px;padding-block:8px}
+  .studioModel #orderForm .optionSet button{padding:8px;gap:6px;min-height:44px;font-size:12px}
+  .studioModel #orderForm .originalRow:not(.dimensionPair .originalRow){margin-bottom:10px}
+  .studioModel #orderForm .fieldGuide{font-size:12px;line-height:1.4;margin:4px 0}
+  .studioModel #orderForm .dimensionPair .fieldGuide{font-size:11px;margin:0}
+  .studioModel #orderForm .priceSnapshot{margin-top:12px;background:#f6f7f3}
+  .studioModel #orderForm .priceSummary{padding:5px 10px 6px}
+  .studioModel #orderForm .unitHeading{gap:6px;font-size:12px}
+  .studioModel #orderForm .unitHeading button{font-size:0;gap:0;margin:-3px -6px -4px auto;padding:8px}
+  .studioModel #orderForm .unitValue{margin:0;gap:5px;align-items:baseline}
+  .studioModel #orderForm .unitValue strong{font-size:20px;line-height:1.15}
+  .studioModel #orderForm .unitValue span{font-size:11px}
+  .studioModel #orderForm .priceToggle{display:inline-flex;align-items:center;margin-left:auto;gap:6px;color:#314f3c;background:none;border:0;font:600 11px Inter,sans-serif;min-height:28px;padding:0 2px}
+  .studioModel #orderForm .priceToggle:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+  .studioModel #orderForm .priceToggle[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+  .studioModel #orderForm .priceSnapshot:not(.expandedPrice) :is(.netValue,.priceDelivery){display:none}
+  .studioModel #orderForm .priceDelivery{margin-inline:10px;padding-block:8px}
+  .studioModel #orderForm .netValue{font-size:12px}
+  .studioModel #orderForm .quickTools{grid-template-columns:48px 48px minmax(0,1fr);gap:4px;padding:6px}
+  .studioModel #orderForm .quickTools button{min-height:44px;padding:3px 1px}
+  .studioModel #orderForm .quickTools button:not(.cta){font-size:10px;flex-direction:column;gap:3px}
+  .studioModel #orderForm .quickTools .cta{grid-column:auto;font-size:12px;padding:6px;gap:5px}
+  .studioModel #orderForm .quickTools .cta:after{flex:none}
+  .studioModel #orderForm .swatches{gap:7px;margin:8px 0;flex-wrap:nowrap;overflow-x:auto;padding:5px 4px;scrollbar-width:thin}
+  .studioModel #orderForm .swatches button{flex:none}
+  .studioModel #orderForm .swatches:has(.allColors){flex-wrap:wrap}
+  .studioModel #orderForm .sampleRequest{margin:4px 0;font-size:12px}
+  .studioModel #orderForm .visualOptions[data-choices=type_of_glass] button{padding:8px;align-content:center;gap:4px;font-size:12px}
+  .studioModel .glassSample{padding:3px}
+  .studioModel .glassSample i{height:25px}
+  .studioModel #orderForm .visualOptions[data-choices=prod_profile_types] button{padding-block:5px}
+  .studioModel #orderForm .visualOptions[data-choices=prod_profile_types] img{height:46px}
+  .studioModel #orderForm .visualOptions{gap:6px}
+  .studioModel #orderForm .glassHelp{margin-top:6px}
+  .studioModel #orderForm .formModes button{font-size:11px;padding-inline:7px}
 }
-.vast487 .stepTop h2[tabindex="-1"]:focus{outline:none}
+.studioModel .stepTop h2[tabindex="-1"]:focus{outline:none}
 @media(max-width:720px){
-  .vast487 #orderForm .swatches:not(:has(.allColors)){display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5px;margin:6px 0 4px;overflow:visible}
-  .vast487 #orderForm .swatches:not(:has(.allColors)) button{width:100%;height:auto;aspect-ratio:1;max-width:38px;border-radius:6px}
-  .vast487 #orderForm .sampleRequest{margin:0;min-height:32px;display:inline-flex;align-items:center}
-  .vast487 #orderForm .quickTools .cta{scroll-margin-bottom:90px}
+  .studioModel #orderForm .swatches:not(:has(.allColors)){display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:5px;margin:6px 0 4px;overflow:visible}
+  .studioModel #orderForm .swatches:not(:has(.allColors)) button{width:100%;height:auto;aspect-ratio:1;max-width:38px;border-radius:6px}
+  .studioModel #orderForm .sampleRequest{margin:0;min-height:32px;display:inline-flex;align-items:center}
+  .studioModel #orderForm .quickTools .cta{scroll-margin-bottom:90px}
 }
 @media(max-width:350px){
-  .vast487 #orderForm .stepHeader .stepMeta{display:none}
-  .vast487 #orderForm .stepHeader .formModes{margin-inline:auto}
-  .vast487 #orderForm .optionSet:not(.longOptions){grid-template-columns:repeat(2,minmax(0,1fr))}
-  .vast487 #orderForm .swatches:not(:has(.allColors)){grid-template-columns:repeat(5,minmax(0,1fr))}
+  .studioModel #orderForm .stepHeader .stepMeta{display:none}
+  .studioModel #orderForm .stepHeader .formModes{margin-inline:auto}
+  .studioModel #orderForm .optionSet:not(.longOptions){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .studioModel #orderForm .swatches:not(:has(.allColors)){grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 
-.vast487 .galleryControls{container-type:inline-size;display:flex;align-items:center;justify-content:space-between;margin:12px clamp(6px,2%,16px);gap:4px}
-.vast487 .configurator .galleryControls .galleryPager,.vast487 .galleryControls .viewerTools{margin:0;gap:6px;flex-wrap:nowrap}
-.vast487 .galleryControls .galleryPager span{text-align:center;white-space:nowrap;min-width:0}
-.vast487 .galleryControls .viewerTools button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border-radius:6px;padding:0 16px;min-width:44px;transition:background .18s,border-color .18s}
-.vast487 .viewerTools button:last-child{background:#263c30;color:#fff;border-color:#263c30}
-.vast487 .galleryControls .viewerTools button::before{content:"";width:18px;height:18px;background:currentColor;mask:var(--symbol) center/contain no-repeat;-webkit-mask:var(--symbol) center/contain no-repeat}
-.vast487 .viewerTools button:first-child{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.8' fill='none' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6M7 10h6M10 7v6'/%3E%3C/svg%3E")}
-.vast487 .viewerTools button:first-child[aria-pressed=true]{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.8' fill='none' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6M7 10h6'/%3E%3C/svg%3E")}
-.vast487 .viewerTools button:last-child{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.6' stroke-linejoin='round' fill='none'%3E%3Cpath d='M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10'/%3E%3C/svg%3E")}
-.vast487 .viewerTools button:last-child[aria-pressed=true]{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E")}
-.vast487 .productGallery:has(.inDepth) .galleryControls{justify-content:center}
-.vast487 .galleryControls button:focus-visible{outline:2px solid #927234;outline-offset:2px}
+.studioModel .galleryControls{container-type:inline-size;display:flex;align-items:center;justify-content:space-between;margin:12px clamp(6px,2%,16px);gap:4px}
+.studioModel .configurator .galleryControls .galleryPager,.studioModel .galleryControls .viewerTools{margin:0;gap:6px;flex-wrap:nowrap}
+.studioModel .galleryControls .galleryPager span{text-align:center;white-space:nowrap;min-width:0}
+.studioModel .galleryControls .viewerTools button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border-radius:6px;padding:0 16px;min-width:44px;transition:background .18s,border-color .18s}
+.studioModel .viewerTools button:last-child{background:#263c30;color:#fff;border-color:#263c30}
+.studioModel .galleryControls .viewerTools button::before{content:"";width:18px;height:18px;background:currentColor;mask:var(--symbol) center/contain no-repeat;-webkit-mask:var(--symbol) center/contain no-repeat}
+.studioModel .viewerTools button:first-child{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.8' fill='none' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6M7 10h6M10 7v6'/%3E%3C/svg%3E")}
+.studioModel .viewerTools button:first-child[aria-pressed=true]{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.8' fill='none' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6M7 10h6'/%3E%3C/svg%3E")}
+.studioModel .viewerTools button:last-child{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.6' stroke-linejoin='round' fill='none'%3E%3Cpath d='M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10'/%3E%3C/svg%3E")}
+.studioModel .viewerTools button:last-child[aria-pressed=true]{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E")}
+.studioModel .productGallery:has(.inDepth) .galleryControls{justify-content:center}
+.studioModel .galleryControls button:focus-visible{outline:2px solid #927234;outline-offset:2px}
 @media(hover:hover){
-  .vast487 .galleryControls button:enabled:hover{border-color:#263c30;box-shadow:0 2px 6px #263c3026}
-  .vast487 .galleryControls .viewerTools button:last-child:hover{background:#16291f}
+  .studioModel .galleryControls button:enabled:hover{border-color:#263c30;box-shadow:0 2px 6px #263c3026}
+  .studioModel .galleryControls .viewerTools button:last-child:hover{background:#16291f}
 }
 @container(max-width:440px){
-  .vast487 .galleryControls .viewerTools button:first-child{font-size:0;padding:0;gap:0}
-  .vast487 .galleryControls .viewerTools button:last-child{padding:0 12px;gap:6px;font-size:12px}
-  .vast487 .configurator .galleryControls .galleryPager{gap:1px}
-  .vast487 .galleryControls .galleryPager button{background:transparent;border:0}
+  .studioModel .galleryControls .viewerTools button:first-child{font-size:0;padding:0;gap:0}
+  .studioModel .galleryControls .viewerTools button:last-child{padding:0 12px;gap:6px;font-size:12px}
+  .studioModel .configurator .galleryControls .galleryPager{gap:1px}
+  .studioModel .galleryControls .galleryPager button{background:transparent;border:0}
 }
 @container(max-width:305px){
-  .vast487 .galleryControls .viewerTools button:last-child{padding:0 8px;font-size:11px;gap:4px}
-  .vast487 .galleryControls .galleryPager span{font-size:11px}
-  .vast487 .galleryControls .viewerTools{gap:3px}
+  .studioModel .galleryControls .viewerTools button:last-child{padding:0 8px;font-size:11px;gap:4px}
+  .studioModel .galleryControls .galleryPager span{font-size:11px}
+  .studioModel .galleryControls .viewerTools{gap:3px}
 }
-.vast487 .productPhoto .finishViews{margin-top:12px}
-.vast487 .productPhoto .galleryControls{margin-block:8px 12px}
+.studioModel .productPhoto .finishViews{margin-top:12px}
+.studioModel .productPhoto .galleryControls{margin-block:8px 12px}
 /* Keep the visible outer frame at 2:1 within the square photo area. */
-.vast487 .fixedPhoto[src$="studio-2000.webp"]{transform:scaleY(1.15)}
-.vast487 .fixedPhoto[src$="gevel-2000.webp"]{transform:scaleY(1.085)}
-.vast487 .fixedPhoto[src$="binnen-2000.webp"]{transform:scaleY(1.065)}
-.vast487 .drawing:not(.zoomed) .gallerySlide:has(.fixedPhoto),.vast487 .viewImage:has(.fixedPhoto){overflow:hidden}
-.vast487 .productPhoto .finishViews .viewImage{aspect-ratio:1}
+.studioModel .fixedPhoto[src$="studio-2000.webp"]{transform:scaleY(1.15)}
+.studioModel .fixedPhoto[src$="gevel-2000.webp"]{transform:scaleY(1.085)}
+.studioModel .fixedPhoto[src$="binnen-2000.webp"]{transform:scaleY(1.065)}
+.studioModel .drawing:not(.zoomed) .gallerySlide:has(.fixedPhoto),.studioModel .viewImage:has(.fixedPhoto){overflow:hidden}
+.studioModel .productPhoto .finishViews .viewImage{aspect-ratio:1}
 
 .shop .productIntro.fixedWindowInfo{
   display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,96px);
@@ -151,3 +151,8 @@
   .fixedWindowInfo details:last-child{border-bottom:0}
   .fixedWindowInfo .frameDescription dl{padding:16px}
 }
+.tiltModes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 auto 14px}
+.tiltModes button{background:white;border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;font:600 13px Inter,sans-serif;color:var(--ink);cursor:pointer}
+.tiltModes button[aria-pressed=true]{background:#263c30;color:#fff}
+@media(max-width:500px){.tiltModes{display:grid;grid-template-columns:repeat(2,1fr)}}
+.studioModel #orderForm .visualOptions .fixedPhoto{width:76px;height:76px;border-radius:4px;object-fit:cover}

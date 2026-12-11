@@ -66,24 +66,48 @@ const frameContours={
   'gevel-2000':'M21 109H378.5V274H21Z M33 121.5H366V262H33Z',
   'binnen-2000':'M31 107H374V260H31Z M41.5 117H365.5V250H41.5Z'
 };
+const tiltMasks={
+  studio:['M56 41.6L341 30 348 33V347L341 349.5 56 340Z','M72.5 58L323.5 49V330L72.5 324Z','M90 74.6L307 67.5V311L90 307Z'],
+  gevel:['M68 49H332V312.5H68Z','M81 63.5H319V300.5H81Z','M95 77.8H305V287H95Z'],
+  binnen:['M72.5 37H348V319.5H72.5Z','M97 61.5H322.5V293H97Z'],
+  detail:['M48 0H175V170L400 187V337L48 303Z']
+};
+function tiltPhoto(view,id,controls){
+  const read=key=>controls.get(key).value;
+  const [name,label]={exterior:['studio','Draaikiepkozijn'],facade:['gevel','Draaikiepkozijn in de gevel'],interior:['binnen','Draaikiepraam van binnen'],source:['detail','Onderscharnier aan de binnenzijde']}[view];
+  const [outer,seam,pane]=tiltMasks[name],inside=!pane;
+  const frame=read(inside?'prod_color_inside':'prod_color_profile_exterior');
+  const leaf=inside?frame:read('prod_color_moving_part_profile_exterior');
+  const flip=inside&&read('prod_draairichting__volgorde').startsWith('Rechts');
+  const src='assets/draaikiep/'+name+'.webp';
+  const title=escapeText(label+' · '+frame+(frame!==leaf?' · vleugel '+leaf:''));
+  const grip=name==='binnen'&&read('prod_kruk').includes('aluminium');
+  const handle='M328 165Q333 159 337 165L337.5 206H331V186L328 184Z';
+  const layers=inside?[[outer+(seam||'')+(grip?handle:''),frame]]:[[outer+seam,frame],[seam+pane,leaf]];
+  if(grip)layers.push([handle,'Aluminium']);
+  return framePhoto(src,title,id,layers,1,flip);
+}
 function fixedFramePhoto(name,alt,finish,id){
-  const src='assets/vast/'+name+'.webp',color=profileColor(finish);
-  const title=escapeText(alt+' · '+finish);
-  if(finish==='Wit glad')return '<img class="galleryRaster fixedPhoto" src="'+src+'" alt="'+title+'">';
-  // Preserve photographic shading and brighter bevels while remapping the white profile.
-  const channels=['R','G','B'].map((channel,i)=>{
-    const value=parseInt(color.slice(1+i*2,3+i*2),16)/255;
-    const curve=Array.from({length:17},(_,j)=>{
-      const x=j/16;
-      return Math.min(1,value*Math.pow(x/.88,1.55)+Math.max(0,x-.92)*1.6).toFixed(3);
-    });
-    return '<feFunc'+channel+' type="table" tableValues="'+curve.join(' ')+'"/>';
-  }).join('');
   const crop={'studio-2000':1.15,'gevel-2000':1.085,'binnen-2000':1.065}[name]||1;
+  return framePhoto('assets/vast/'+name+'.webp',escapeText(alt+' · '+finish),id,[[frameContours[name],finish]],crop);
+}
+function framePhoto(src,title,prefix,layers,crop=1,flip=false){
   const photo='<image href="'+src+'" width="400" height="400"/>';
-  return `<svg class="galleryRaster fixedPhoto" viewBox="0 0 400 400" role="img" aria-label="${title}">
-    <defs>
-      <clipPath id="${id}-frame"><path clip-rule="evenodd" d="${frameContours[name]}"/></clipPath>
+  const overlay=layers.map(([path,finish],i)=>{
+    if(finish==='Wit glad')return '';
+    const id=prefix+i,color=finish==='Aluminium'?'#aab0b2':profileColor(finish);
+    if(!color)return '';
+    // Preserve photographic shading and brighter bevels while remapping the white profile.
+    const channels=['R','G','B'].map((channel,i)=>{
+      const value=parseInt(color.slice(1+i*2,3+i*2),16)/255;
+      const curve=Array.from({length:17},(_,j)=>{
+        const x=j/16;
+        return Math.min(1,value*Math.pow(x/.88,1.55)+Math.max(0,x-.92)*1.6).toFixed(3);
+      });
+      return '<feFunc'+channel+' type="table" tableValues="'+curve.join(' ')+'"/>';
+    }).join('');
+    return `    <defs>
+      <clipPath id="${id}-frame"><path clip-rule="evenodd" d="${path}"/></clipPath>
       <filter id="${id}-finish" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
         <feColorMatrix type="saturate" values="0"/><feComponentTransfer>${channels}</feComponentTransfer>
       </filter>
@@ -91,16 +115,20 @@ function fixedFramePhoto(name,alt,finish,id){
         <path d="M1 0Q3 12 1 25T1 51M4 0Q3 16 4 25T4 51" stroke="#382611" stroke-width=".55" fill="none" opacity=".19"/>
       </pattern>
     </defs>
-    <g transform="translate(0 ${200*(1-crop)}) scale(1 ${crop})">${photo}
       <g clip-path="url(#${id}-frame)"><g filter="url(#${id}-finish)">${photo}</g>
       ${/houtnerf/i.test(finish)?'<rect width="400" height="400" fill="url(#'+id+'-grain)"/>':''}</g>
-    </g></svg>`;
+`;
+  }).join('');
+  if(!overlay&&!flip)return '<img class="galleryRaster fixedPhoto" src="'+src+'" alt="'+title+'">';
+  return `<svg class="galleryRaster fixedPhoto" viewBox="0 0 400 400" role="img" aria-label="${title}">
+    <g transform="translate(${flip?400:0} ${200*(1-crop)}) scale(${flip?-1:1} ${crop})">${photo}${overlay}</g></svg>`;
 }
+function studioModel(id){return id===487||id===1181;}
 function productViewer(product,controls){
   const fig=document.querySelector('.productPhoto'),drawing=fig.querySelector('.drawing'),caption=$('measures');
   const arch=architecture(product);
-  const special=product.id===487;
-  if(special)document.body.classList.add('vast487');
+  const special=studioModel(product.id);
+  if(special)document.body.classList.add('studioModel');
   const views=special?[['exterior','Product'],['facade','In de gevel'],['interior','Binnen'],['source','Detail'],['config','Op maat']]:arch?[['exterior','Buiten'],['facade','In de gevel'],['interior','Binnen'],['config','Op maat'],['source','Modeldetail'],['scene','Sfeerbeeld']]:[['photo','Product'],['section','Glasopbouw'],['scene','Sfeerbeeld']];
   const tabs=document.createElement('div');
   tabs.className='imageTabs galleryViews finishViews';
@@ -160,7 +188,12 @@ function productViewer(product,controls){
     function render(view,prefix){
       const inside=view==='interior'||view==='source';
       const finish=controls.get(inside?'prod_color_inside':'prod_color_profile_exterior')?.value;
-      if(special&&view!=='config'&&(standard||view==='source')&&profileColor(finish)){
+      if(product.id===1181&&view!=='config'){
+        const clearGlass=!/mat|geen glas/i.test(controls.get('type_of_glass').value);
+        const matching=width===1000&&height===1000&&clearGlass&&controls.get('ventilation_grille').value==='Nee'&&controls.get('prod_profile_types').value==='Vlak profiel';
+        if(view==='source'||(matching&&profileColor(finish)&&(inside||profileColor(controls.get('prod_color_moving_part_profile_exterior').value))))return tiltPhoto(view,prefix,controls);
+      }
+      if(product.id===487&&view!=='config'&&(standard||view==='source')&&profileColor(finish)){
         const [name,alt]={exterior:['studio','Vast kozijn van buiten gezien'],facade:['gevel','Vast kozijn in een lichte bakstenen gevel'],interior:['binnen','Binnenzijde met uitzicht op de tuin'],source:['detail','Profielhoek en glasafdichting aan de binnenzijde']}[view];
         const wide=width===2000&&view!=='source';
         return fixedFramePhoto(name+(wide?'-2000':''),alt+(wide?' · 2000 × 1000 mm':''),finish,prefix);
@@ -188,7 +221,7 @@ function productViewer(product,controls){
   return field=>{
     if(field&&field.name!=='qty'){
       if(!arch)mode='section';
-      else if(/color_inside|interior_color/.test(field.name))mode='interior';
+      else if((product.id===1181&&/draairichting|prod_kruk/.test(field.name))||/color_inside|interior_color/.test(field.name))mode='interior';
       else if(mode==='scene'||mode==='source'||(mode==='interior'&&/exterior|extirior/.test(field.name)))mode='exterior';
     }
     paint();

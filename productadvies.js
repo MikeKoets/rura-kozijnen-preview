@@ -80,13 +80,32 @@ function fixedWindowInfo(w,h){
     <details><summary>Hoe onderhoud ik het kozijn?</summary><p>Verwijder los vuil met water. Maak het profiel schoon met een zachte doek en een mild sopje. Gebruik geen schuurspons en houd de afwateringsopeningen vrij.</p></details>
   </div>`;
 }
+function tiltWindowInfo(w,h){
+  return `<div class="frameDescription">
+    <h2>Kunststof draaikiepkozijn</h2>
+    <p>Met één raamkruk kiest u hoe ver het raam opengaat. In de kiepstand komt de bovenkant een stukje naar binnen. Wilt u de kamer snel luchten of de buitenkant van de ruit schoonmaken? Dan draait u het raam naar binnen.</p>
+    <h3>Links of rechts in uw kamer?</h3>
+    <p>Ga binnen voor het raam staan. Bij een linksdraaiend raam zitten de scharnieren links en de kruk rechts. Houd bij uw keuze rekening met gordijnen, meubels en de ruimte boven de vensterbank.</p>
+    <dl><dt>Materiaal</dt><dd>Kunststof</dd><dt>Indeling</dt><dd>Eén draaikiepraam</dd>
+    <dt>Breedte</dt><dd>${w.min} – ${w.max} mm</dd><dt>Hoogte</dt><dd>${h.min} – ${h.max} mm</dd></dl>
+  </div>
+  <div class="frameQuestions">
+    <h2>Veelgestelde vragen</h2>
+    <details><summary>Hoe controleer ik de draairichting?</summary><p>Kies bij Model de kant waar u van binnenuit de scharnieren wilt zien. Open daarna de 3D-weergave en kies Binnenzijde en Draaien. Zo ziet u aan welke kant de kruk zit en hoe het raam de kamer in draait.</p></details>
+    <details><summary>Wat is het verschil tussen het kozijn en de vleugel?</summary><p>Het kozijn is de vaste rand in de gevel. De vleugel is het deel dat met het glas meebeweegt. Aan de buitenkant kunt u beide delen apart kleuren. Kies voor allebei dezelfde afwerking als u één kleur wilt.</p></details>
+    <details><summary>Hoe wissel ik tussen draaien en kiepen?</summary><p>Sluit het raam eerst helemaal en druk de vleugel zacht tegen het kozijn. Zet de kruk daarna in de gewenste stand. Zo voorkomt u dat het raam tegelijk probeert te draaien en te kiepen.</p></details>
+    <details><summary>Kan ik een hor of ventilatierooster toevoegen?</summary><p>Bij Opties kunt u een inzethor of een ventilatierooster kiezen. De hor houdt insecten buiten als u het raam opent. Met een rooster kunt u ook ventileren als het raam dicht is.</p></details>
+    <details><summary>Welke maat geef ik door voor de montage?</summary><p>Vul de buitenwerkse breedte en hoogte van het volledige kozijn in millimeters in. Meet de opening op meerdere plaatsen en laat de benodigde montageruimte controleren. U kunt ook <a href="https://rurakozijnen.nl/montage-formulier/">montage bij Rura aanvragen</a>.</p></details>
+    <details><summary>Hoe onderhoud ik het draaikiepraam?</summary><p>Reinig de profielen en rubbers met een zachte doek en een mild sopje. Houd de afwateringsopeningen vrij. Volg voor het smeren van de scharnieren en sluitpunten de instructies van de beslagfabrikant.</p></details>
+  </div>`;
+}
 function productAdvice(p){
   if(!p)return;
   const intro=document.createElement('section');intro.className='productIntro';
   const [w,h]=modelLimits(p);
-  if(p.id===487){
+  if(p.id===487||p.id===1181){
     intro.classList.add('fixedWindowInfo');
-    intro.innerHTML=fixedWindowInfo(w,h);
+    intro.innerHTML=p.id===1181?tiltWindowInfo(w,h):fixedWindowInfo(w,h);
   }else{
     intro.innerHTML='<h2>Productbeschrijving</h2><p>'+escapeText(descriptionFor(p))+'</p>';
     if(w&&h)intro.insertAdjacentHTML('beforeend','<details><summary>Afmetingen en maatadvies</summary><dl><dt>Breedte</dt><dd>'+w.min+' – '+w.max+' mm</dd><dt>Hoogte</dt><dd>'+h.min+' – '+h.max+' mm</dd></dl><p>Heeft u een afwijkende maat? <a href="advies.html">Vraag Rura om advies</a>.</p></details>');

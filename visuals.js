@@ -9,7 +9,7 @@ function installVisualTools(product,controls,form){
     zoom.textContent=large?'Verkleinen':'Vergroten';zoom.setAttribute('aria-pressed',String(large));
   };
   if(rotate)setupDepth(product,controls,form,drawing,rotate,bar);
-  if(product.id===487){
+  if(studioModel(product.id)){
     const row=document.createElement('div'),pager=fig.querySelector('.galleryPager');
     row.className='galleryControls';
     pager.before(row);
@@ -62,7 +62,14 @@ function installVisualTools(product,controls,form){
       }else{
         const variant=new Map(controls);
         variant.set(key,{value:option.value,options:select.options});
-        const paint=()=>{button.innerHTML=configuredImage(product,variant,'interior','direction-'+option.index);button.append(label);};
+        const paint=()=>{
+          const id='direction-'+option.index;
+          if(product.id===1181){
+            label.textContent=option.value.split(' (')[0];
+            button.innerHTML=tiltPhoto('interior',id,variant);
+          }else button.innerHTML=configuredImage(product,variant,'interior',id);
+          button.append(label);
+        };
         paint();form.addEventListener('input',paint);
       }
       button.append(label);cards.append(button);
@@ -118,11 +125,32 @@ function setupDepth(product,controls,form,drawing,button,bar){
   const slider=document.createElement('input');slider.type='range';slider.min=-55;slider.max=55;slider.value=-24;slider.setAttribute('aria-label','3D-aanzicht draaien');
   panel.append(slider);bar.after(panel);
   const note=document.createElement('p');note.textContent='Draai het model met de schuifregelaar. Indicatieve weergave van profiel en beslag.';panel.append(note);
+  const tilt=product.id===1181;
+  let pose='closed',indoor=false;
+  if(tilt){
+    const modes=document.createElement('div');modes.className='tiltModes';
+    for(const [key,text] of [['closed','Dicht'],['turn','Draaien'],['tilt','Kiepen'],['side','Binnenzijde']]){
+      const option=document.createElement('button');option.type='button';option.textContent=text;
+      option.dataset.pose=key;option.setAttribute('aria-pressed',String(key===pose));
+      option.onclick=()=>{
+        if(key==='side'){indoor=!indoor;option.textContent=indoor?'Buitenzijde':'Binnenzijde';}
+        else pose=key;
+        for(const b of modes.children)b.setAttribute('aria-pressed',String(b.dataset.pose==='side'?indoor:b.dataset.pose===pose));
+        draw();
+      };
+      modes.append(option);
+    }
+    panel.prepend(modes);
+  }
   function draw(){
     if(!model)return;
-    model.rotation.y=Number(slider.value)*Math.PI/180;
-    model.rotation.x=product.id===487?.115:.075;
-    if(product.id===487)model.userData.turn?.(model.rotation.y);
+    model.rotation.y=Number(slider.value)*Math.PI/180+(indoor?Math.PI:0);
+    if(tilt){
+      model.userData.pose(pose);
+      camera.position.z=pose==='turn'?5.15:pose==='tilt'?4.6:4.24;
+    }
+    model.rotation.x=studioModel(product.id)?.115:.075;
+    if(studioModel(product.id))model.userData.turn?.(model.rotation.y);
     renderer.render(scene,camera);
   }
   slider.oninput=draw;
@@ -139,10 +167,10 @@ function setupDepth(product,controls,form,drawing,button,bar){
     if(!w||!h)return;
     const unit=2/Math.max(w,h),width=w*unit,height=h*unit;
     const values=Object.fromEntries([...controls].map(([key,c])=>[key,c.value]));
-    if(product.id===487){
+    if(studioModel(product.id)){
       const texture=await loader.loadAsync('assets/vast/tuin.webp');
       if(version!==token){texture.dispose();return;}
-      clear();model=buildFixedFrame(width,height,unit,values,texture);
+      clear();model=(tilt?buildTiltFrame:buildFixedFrame)(width,height,unit,values,texture);
       scene.add(model);draw();return;
     }
     const src=await rasterDrawing({id:product.id,values},'exterior');
@@ -187,7 +215,7 @@ function setupDepth(product,controls,form,drawing,button,bar){
     if(!panel.hidden){closeDepth();return;}
     button.disabled=true;
     try{
-      await Promise.all([loadLibrary('drie.js'),product.id===487?loadLibrary('vast.js?v=51'):null]);
+      await Promise.all([loadLibrary('drie.js'),studioModel(product.id)?loadLibrary('vast.js?v=59'):null]);
       if(!renderer){
         renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setSize(900,900,false);
         loader=new THREE.TextureLoader();scene=new THREE.Scene();
@@ -195,7 +223,7 @@ function setupDepth(product,controls,form,drawing,button,bar){
         scene.add(new THREE.HemisphereLight(0xfffaf0,0xdedacc,1.8));
         const sun=new THREE.DirectionalLight(0xfff8ec,1.9);sun.position.set(-2,3,4);scene.add(sun);
       }
-      if(product.id===487&&!renderer.domElement.dataset.drag){
+      if(studioModel(product.id)&&!renderer.domElement.dataset.drag){
         const canvas=renderer.domElement;canvas.dataset.drag='true';
         let drag;
         canvas.onpointerdown=e=>{drag=[e.clientX,Number(slider.value)];canvas.setPointerCapture(e.pointerId);};
@@ -209,7 +237,7 @@ function setupDepth(product,controls,form,drawing,button,bar){
         const bounce=new THREE.DirectionalLight(0xdce9ff,.62);bounce.position.set(4,1,-1);scene.add(bounce);
       }
       slider.hidden=false;drawing.append(renderer.domElement);
-      note.textContent=product.id===487?'Sleep om te draaien of gebruik de schuifregelaar.':'Draai het model met de schuifregelaar. Indicatieve weergave van profiel en beslag.';
+      note.textContent=studioModel(product.id)?'Sleep om te draaien of gebruik de schuifregelaar.':'Draai het model met de schuifregelaar. Indicatieve weergave van profiel en beslag.';
       panel.hidden=false;drawing.classList.add('inDepth');button.textContent='Terug naar beelden';button.setAttribute('aria-pressed','true');await rebuild();
     }catch{
       closeDepth();

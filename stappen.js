@@ -1,5 +1,5 @@
 const stepNames=['Model','Afmetingen','Afwerking','Opties','Glas','Overzicht'];
-function stepOf(key){
+function defaultStep(key){
   if(['prod_profile_types','door_types'].includes(key))return 0;
   if(/external_|verdeling|draairichting|positie_van|product_scale|hoogte_bovenlicht|hart_stijl/.test(key))return 1;
   if(key!=='ventilation_grille_ral_color' && /color|type_lak/.test(key))return 2;
@@ -7,6 +7,7 @@ function stepOf(key){
   return 3;
 }
 function installSteps(product,form,fields,controls,choices,accept){
+  const stepOf=key=>product.id===1181&&key==='prod_draairichting__volgorde'?0:defaultStep(key);
   const panel=form.querySelector('.orderBottom');
   const box=document.createElement('div');box.className='stepTop';
   box.innerHTML='<div class="stepHeader"><span class="stepMeta" aria-live="polite"></span></div><div class="stepRail" aria-label="Configuratiestappen"></div><h2></h2>';
@@ -158,7 +159,7 @@ function installSteps(product,form,fields,controls,choices,accept){
     if(focus){box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true});const header=document.querySelector('header');
       const inset=getComputedStyle(header).position==='sticky'?header.getBoundingClientRect().height:0;
       const top=window.scrollY+box.getBoundingClientRect().top;
-      if(product.id===487){
+      if(studioModel(product.id)){
         const hidden=top-previousY<inset-8;
         if(hidden||Math.abs(window.scrollY-previousY)>1){
           window.scrollTo({top:hidden?top-inset-6:previousY,behavior:hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
