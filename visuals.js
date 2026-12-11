@@ -19,7 +19,18 @@ function installVisualTools(product,controls,form){
   refresh();form.addEventListener('input',refresh);
   const measure=document.createElement('details');measure.className='measureHelp';
   measure.innerHTML='<summary>Hoe meet ik mijn '+(product.cat==='glas'?'ruit':'kozijn')+'?</summary><div class="measureBox"><button type="button" aria-pressed="true">Breedte</button><button type="button" aria-pressed="false">Hoogte</button><div class="measureSketch" aria-hidden="true"></div><p></p></div>';
-  controls.get('prod_external_width_in_mm').closest('.originalRow').append(measure);
+  const dimensions=document.createElement('div');dimensions.className='dimensionPair';
+  const widthRow=controls.get(dimensionKeys[0]).closest('.originalRow');
+  widthRow.before(dimensions);
+  for(const [i,key] of dimensionKeys.entries()){
+    const control=controls.get(key),row=control.closest('.originalRow');
+    dimensions.append(row);
+    row.querySelector('label').textContent=i?'Hoogte':'Breedte';
+    row.querySelector('.fieldGuide').textContent=control.min+' – '+control.max+' mm';
+    const unit=document.createElement('span');unit.className='unitMm';unit.textContent='mm';
+    control.after(unit);
+  }
+  dimensions.append(measure);
   const axes=measure.querySelectorAll('button');
   function axis(vertical){
     axes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===Number(vertical))));
@@ -31,6 +42,7 @@ function installVisualTools(product,controls,form){
     const select=controls.get(key);
     if(!select||select.options.length<2)continue;
     const cards=document.createElement('div');cards.className='visualOptions';
+    cards.dataset.choices=key;
     const options=[...select.options];
     const visible=key==='type_of_glass'?options.filter(o=>/^(Dubbel glas HR\+\+|Triple glas HR\+\+\+|Dubbel glas mat HR\+\+|Dubbel glas éénzijde gelaagd HR\+\+)$/.test(o.value)):options;
     for(const option of visible){
@@ -48,12 +60,43 @@ function installVisualTools(product,controls,form){
         paint();form.addEventListener('input',paint);
       }
       button.append(label);cards.append(button);
+      if(key==='prod_profile_types'){
+        const caption=document.createElement('small');
+        caption.textContent=/HVL/i.test(option.value)?'Met rechte hoekverbinding':/vlak/i.test(option.value)?'Vlak in de gevel':'Glas ligt dieper';
+        button.append(caption);
+      }
       button.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event('input',{bubbles:true}));};
     }
     const sync=()=>{for(const child of cards.children)child.setAttribute('aria-pressed',String(child.value===select.value));};
     sync();select.addEventListener('input',sync);
-    if(cards.children.length)select.closest('.originalRow').append(cards);
+    if(cards.children.length){
+      const row=select.closest('.originalRow');
+      row.append(cards);
+      cards.setAttribute('role','group');cards.setAttribute('aria-label',row.querySelector('label').textContent.trim());
+      if(cards.children.length===options.length)useCards(row,select,cards);
+      else if(key==='type_of_glass'){
+        const list=select.closest('.woocommerce-input-wrapper');
+        const extra=document.createElement('details');extra.className='glassVariants';
+        extra.innerHTML='<summary>Alle '+options.length+' glasvarianten</summary>';
+        row.querySelector('.form-row').after(cards);cards.after(extra);extra.append(list);
+        const mark=()=>{if(!visible.some(o=>o.selected))extra.open=true;};
+        select.addEventListener('input',mark);mark();
+      }
+    }
   }
+  improveChoices(form,controls);
+  const marker=form.querySelector('.choiceReview');
+  for(const phase of [1,0,2,4,3]){
+    const rows=[...form.querySelectorAll('.originalRow[data-phase="'+phase+'"]')];
+    if(!rows.length)continue;
+    const heading=document.createElement('h3');
+    heading.className='sectionTitle';heading.textContent=stepNames[phase];
+    marker.before(heading);
+    if(phase===1)marker.before(dimensions);
+    if(phase===0)marker.before(form.querySelector('.modelChoice'));
+    for(const row of rows)if(!dimensions.contains(row))marker.before(row);
+  }
+  const end=document.createElement('h3');end.className='sectionTitle';end.textContent='Overzicht';marker.before(end);
   const color=controls.get('prod_color_profile_exterior')||controls.get('aluminum_product_extirior_color');
   if(color){
     const sample=document.createElement('a');sample.className='sampleRequest textLink';sample.textContent='Gratis kleurstaal aanvragen';
@@ -150,4 +193,53 @@ function setupDepth(product,controls,form,drawing,button,bar){
     finally{button.disabled=false;}
   };
   form.addEventListener('input',()=>{if(drawing.classList.contains('inDepth')&&renderer)rebuild().catch(()=>{note.textContent='Controleer de afmetingen van uw uitvoering.';});});
+}
+
+function useCards(row,select,buttons){
+  select.closest('.woocommerce-input-wrapper').hidden=true;
+  const label=row.querySelector('label');
+  label.onclick=e=>{
+    e.preventDefault();
+    (buttons.querySelector('[aria-pressed=true]')||buttons.querySelector('button'))?.focus();
+  };
+}
+
+function improveChoices(form,controls){
+  const paths={
+    product_scale:'M4 20V4h10v5h6v11H4Zm5-5h6M9 10v5',
+    ventilation_grille:'M3 5h18v14H3zM6 9h12M6 12h12M6 15h12',
+    prod_inzethor:'M4 3h16v18H4zM9 3v18m6-18v18M4 9h16M4 15h16',
+    prod_kruk:'M8 3H4v18h4V3Zm0 8h11a2 2 0 0 1 0 4H8',
+    pre_drilling_free:'M4 4h16v16H4zM8 8h.1M16 8h.1M8 16h.1M16 16h.1',
+    prod_brievenbus:'M3 6h18v12H3zM3 6l9 7 9-7',
+    type_cilinder:'M13 9a5 5 0 1 0-5 5l2-1 8 8 3-3-2-2 1-1-2-2-1 1-4-4Z',
+    onderdorpel_types:'M5 18V4h14v14M2 21h20M3 17h18'
+  };
+  for(const [key,c] of controls){
+    const row=c.closest('.originalRow');
+    const label=row.querySelector('label');
+    if(!label)continue;
+    if(paths[key])label.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>');
+    if(c.tagName!=='SELECT'||row.querySelector('.visualOptions,.swatches,.doorChoices')||c.options.length<2||c.options.length>4||[...c.options].some(o=>!o.value))continue;
+    const group=document.createElement('div');group.className='optionSet';
+    group.setAttribute('role','group');group.setAttribute('aria-label',label.textContent.trim());
+    const options=[...c.options];
+    if(options.some(o=>o.value.length>26))group.classList.add('longOptions');
+    function sync(){
+      for(const [i,button] of [...group.children].entries()){
+        button.setAttribute('aria-pressed',String(options[i].selected));
+        button.disabled=options[i].disabled;
+      }
+    }
+    for(const option of options){
+      const button=document.createElement('button');button.type='button';
+      button.textContent=option.value;
+      button.onclick=()=>{c.selectedIndex=option.index;c.dispatchEvent(new Event('input',{bubbles:true}));};
+      group.append(button);
+    }
+    row.querySelector('.form-row').after(group);
+    useCards(row,c,group);sync();
+    form.addEventListener('input',()=>queueMicrotask(sync));
+    new MutationObserver(sync).observe(c,{subtree:true,attributes:true,attributeFilter:['disabled']});
+  }
 }

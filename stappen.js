@@ -9,7 +9,7 @@ function stepOf(key){
 function installSteps(product,form,fields,controls,choices,accept){
   const panel=form.querySelector('.orderBottom');
   const box=document.createElement('div');box.className='stepTop';
-  box.innerHTML='<div class="stepMeta"></div><div class="stepRail" aria-label="Configuratiestappen"></div><h2></h2>';
+  box.innerHTML='<div class="stepHeader"><span class="stepMeta" aria-live="polite"></span></div><div class="stepRail" aria-label="Configuratiestappen"></div><h2></h2>';
   form.prepend(box);
   const model=document.createElement('div');model.className='modelChoice';
   model.innerHTML='<details><summary>Ander model kiezen</summary><label>Productfamilie<select></select></label><label>Model<select></select></label><p class="modelNote"></p><button type="button" class="changeModel">Open dit model</button></details>';
@@ -70,7 +70,7 @@ function installSteps(product,form,fields,controls,choices,accept){
       for(const [index,value] of field.options.entries()){
         const hue=profileColor(value);if(!hue)continue;
         const b=document.createElement('button');b.type='button';b.title=value;b.setAttribute('aria-label',field.label+' · '+value);b.setAttribute('aria-pressed',String(c.value===value));b.style.setProperty('--swatch',sample(value)?'url("'+sample(value)+'") center/cover':hue);
-        b.onclick=()=>{c.value=value;c.dispatchEvent(new Event('input',{bubbles:true}));paint();};(index<10?palette:paletteGrid).append(b);
+        b.onclick=()=>{c.value=value;c.dispatchEvent(new Event('input',{bubbles:true}));};(index<10?palette:paletteGrid).append(b);
       }
       if(paletteGrid.children.length){
         const search=document.createElement('input');search.type='search';search.placeholder='Zoek op kleurnaam of RAL-code';
@@ -104,9 +104,10 @@ function installSteps(product,form,fields,controls,choices,accept){
   form.append(actions);const back=actions.firstElementChild,next=actions.lastElementChild;
   const submit=$('next');actions.append(submit);
   let current=0,allFields=false,editingReview=false;
+  const completed=new Set();
   const modeSwitch=document.createElement('div');modeSwitch.className='formModes';
   modeSwitch.innerHTML='<button type="button">Alle opties</button><button type="button">Stap voor stap</button>';
-  box.prepend(modeSwitch);
+  box.querySelector('.stepHeader').append(modeSwitch);
   function updateReview(){
     const values=choices();
     review.replaceChildren();
@@ -130,7 +131,9 @@ function installSteps(product,form,fields,controls,choices,accept){
   form.addEventListener('input',()=>{if(allFields)updateReview();});
 
   const rail=box.querySelector('.stepRail');
-  stages.forEach(({name},i)=>{const b=document.createElement('button');b.type='button';b.title=name;b.textContent=name;b.setAttribute('aria-label','Stap '+(i+1)+' · '+name);b.onclick=()=>{if(i<=current)show(i,true);};rail.append(b);});
+  stages.forEach(({name},i)=>{const b=document.createElement('button');b.type='button';b.title=name;
+    const label={Afmetingen:'Maat',Afwerking:'Kleur',Overzicht:'Check'}[name]||name;
+    b.innerHTML='<span class="stepIndex">'+(i+1)+'</span><span class="stepLabel">'+label+'</span>';b.setAttribute('aria-label','Stap '+(i+1)+' · '+name);b.onclick=()=>{if(i<current||validate(false)){editingReview=false;show(i,true);}};rail.append(b);});
   function show(index,focus){
     current=index;const phase=stages[index].i,last=allFields||phase===5;
     modeSwitch.firstElementChild.setAttribute('aria-pressed',String(allFields));
@@ -144,18 +147,22 @@ function installSteps(product,form,fields,controls,choices,accept){
     back.hidden=allFields||!index;next.hidden=last;submit.hidden=!last;
     if(!last)next.textContent=editingReview?'Terug naar overzicht':'Verder naar '+stages[index+1].name.toLowerCase();
     box.querySelector('.stepMeta').textContent='Stap '+(index+1)+' van '+stages.length;
-    box.querySelector('h2').textContent=allFields?'Stel uw uitvoering samen':['Welk model en profiel wilt u?','Welke maten heeft u nodig?','Welke afwerking past bij uw woning?','Welke extra’s heeft u nodig?','Welk glas wilt u?','Klopt uw samenstelling?'][phase];
-    [...rail.children].forEach((b,i)=>{b.disabled=i>index;b.classList.toggle('passed',i<=index);if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+    box.querySelector('h2').textContent=allFields?'Stel uw uitvoering samen':['Model en profiel','Maat en uitvoering','Kleur en afwerking','Extra opties','Beglazing','Uw samenstelling'][phase];
+    [...rail.children].forEach((b,i)=>{b.disabled=false;b.classList.toggle('passed',i===index||completed.has(i));if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+    form.classList.toggle('showTotal',last);
+    form.classList.toggle('showAll',allFields);
     error.textContent='';
-    if(focus){box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true});box.scrollIntoView({block:'start'});}
+    if(focus){box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true});const header=document.querySelector('header');
+      const inset=getComputedStyle(header).position==='sticky'?header.getBoundingClientRect().height:0;
+      window.scrollTo({top:window.scrollY+box.getBoundingClientRect().top-inset-12,behavior:'instant'});}
   }
   function validate(all){
     const bad=[...controls.values(),form.elements.qty].find(c=>!c.disabled && !c.validity.valid && (all || Number(c.closest('[data-phase]')?.dataset.phase)===stages[current].i));
-    if(!bad)return true;
+    if(!bad){if(!allFields)completed.add(current);return true;}
     const i=bad===form.elements.qty?stages.length-1:stages.findIndex(s=>s.i===Number(bad.closest('[data-phase]')?.dataset.phase));if(all&&i>=0)show(i,false);
     const f=fields.find(f=>f.key===bad.name);
     const message=bad.validity.customError?bad.validationMessage:bad.validity.valueMissing?'Vul dit veld in.':f?.min && f?.max?'Kies een maat tussen '+f.min+' en '+f.max+' mm.':'Vul een geldig aantal in.';
-    error.textContent=(f?.label||'Aantal')+' · '+message;bad.focus();bad.setAttribute('aria-invalid','true');return false;
+    error.textContent=(f?.label||'Aantal')+' · '+message;const focusTarget=bad.closest('.originalRow')?.querySelector('.visualOptions button[aria-pressed=true],.optionSet button[aria-pressed=true]')||bad;focusTarget.focus();bad.setAttribute('aria-invalid','true');return false;
   }
   form.addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');error.textContent='';});
   back.onclick=()=>show(current-1,true);next.onclick=()=>{if(!validate(false))return;const target=editingReview?stages.length-1:current+1;editingReview=false;show(target,true);};
