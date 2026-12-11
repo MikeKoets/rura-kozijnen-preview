@@ -61,12 +61,36 @@ function relatedFamily(p){
   if(/schuifpui/i.test(p.name))return 'schuifpuien';
   return p.cat==='aluminium'?'kozijnen':p.cat;
 }
+function fixedWindowInfo(w,h){
+  return `<div class="frameDescription">
+    <h2>Vast kunststof kozijn</h2>
+    <p>Met één grote ruit zonder middenstijl houdt u vrij zicht op de tuin of de straat. Het raam blijft dicht en heeft geen handgreep of scharnieren. Daardoor kunt u een bureau of bank vlak bij het raam zetten.</p>
+    <h3>De vorm van uw uitzicht</h3>
+    <p>Een vierkant kozijn van 1000 × 1000 mm past bijvoorbeeld boven een werkblad. Met 2000 × 1000 mm kijkt u over een breder deel van de tuin uit, terwijl de hoogte gelijk blijft.</p>
+    <dl><dt>Materiaal</dt><dd>Kunststof</dd><dt>Indeling</dt><dd>Eén vast glasvak</dd>
+    <dt>Breedte</dt><dd>${w.min} – ${w.max} mm</dd><dt>Hoogte</dt><dd>${h.min} – ${h.max} mm</dd></dl>
+  </div>
+  <div class="frameQuestions">
+    <h2>Veelgestelde vragen</h2>
+    <details><summary>Hoe bepaal ik de bestelmaat?</summary><p>Vul de buitenwerkse maat van het complete kozijn in, inclusief het profiel. Meet de opening op meerdere plaatsen. Hoeveel ruimte u voor montage moet vrijhouden, hangt af van de aansluiting op de gevel. Laat de bestelmaat bij twijfel controleren door uw monteur.</p></details>
+    <details><summary>Kan ik binnen en buiten een andere kleur kiezen?</summary><p>Ja. Kies in de stap Kleur bijvoorbeeld wit aan de binnenkant en antraciet aan de buitenkant. Bekijk beide kanten in de galerij. Licht en scherminstellingen beïnvloeden de kleurweergave. Vraag een kleurstaal aan om de afwerking thuis te beoordelen.</p></details>
+    <details><summary>Hoe ventileer ik met een vast raam?</summary><p>Dit raam kan niet open. Kijk bij Opties of u een ventilatierooster kunt toevoegen. Wilt u het raam ook kunnen openen om te luchten? Bekijk dan het <a href="product.html?id=1181">draaikiepkozijn</a>.</p></details>
+    <details><summary>Welk glas past bij mijn woning?</summary><p>HR++ is dubbel isolatieglas. Triple glas heeft een extra glasplaat en is zwaarder. Bespreek bij een grote ruit of glas dicht bij de vloer met een vakman welke glasopbouw en veiligheidsbeglazing bij uw situatie passen.</p></details>
+    <details><summary>Kan ik de montage laten verzorgen?</summary><p>U kunt <a href="https://rurakozijnen.nl/montage-formulier/">montage aanvragen bij Rura</a>. Vermeld de afmetingen, de verdieping en of het oude kozijn verwijderd moet worden. Spreek vooraf af wie inmeet en hoe de binnenzijde wordt afgewerkt.</p></details>
+    <details><summary>Hoe onderhoud ik het kozijn?</summary><p>Verwijder los vuil met water. Maak het profiel schoon met een zachte doek en een mild sopje. Gebruik geen schuurspons en houd de afwateringsopeningen vrij.</p></details>
+  </div>`;
+}
 function productAdvice(p){
   if(!p)return;
   const intro=document.createElement('section');intro.className='productIntro';
   const [w,h]=modelLimits(p);
-  intro.innerHTML='<h2>Productbeschrijving</h2><p>'+escapeText(descriptionFor(p))+'</p>';
-  if(w&&h)intro.insertAdjacentHTML('beforeend','<details><summary>Afmetingen en maatadvies</summary><dl><dt>Breedte</dt><dd>'+w.min+' – '+w.max+' mm</dd><dt>Hoogte</dt><dd>'+h.min+' – '+h.max+' mm</dd></dl><p>Heeft u een afwijkende maat? <a href="advies.html">Vraag Rura om advies</a>.</p></details>');
+  if(p.id===487){
+    intro.classList.add('fixedWindowInfo');
+    intro.innerHTML=fixedWindowInfo(w,h);
+  }else{
+    intro.innerHTML='<h2>Productbeschrijving</h2><p>'+escapeText(descriptionFor(p))+'</p>';
+    if(w&&h)intro.insertAdjacentHTML('beforeend','<details><summary>Afmetingen en maatadvies</summary><dl><dt>Breedte</dt><dd>'+w.min+' – '+w.max+' mm</dd><dt>Hoogte</dt><dd>'+h.min+' – '+h.max+' mm</dd></dl><p>Heeft u een afwijkende maat? <a href="advies.html">Vraag Rura om advies</a>.</p></details>');
+  }
   screen.querySelector('.productLayout').after(intro);
   const family=relatedFamily(p),section=sections[p.cat].find(s=>belongs(p,s));
   const alternatives=products.filter(q=>q.id!==p.id&&relatedFamily(q)===family&&(maatwerk.models[q.id]?.length||q.cat==='zaagbladen'));
