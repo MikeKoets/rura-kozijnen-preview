@@ -1,0 +1,56 @@
+.top.audienceBar .projectLink{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.audienceBar .audiencePhone{margin-left:0}
+.menuPhoto{display:block;width:100%;height:100px;object-fit:cover;border-radius:4px}
+#desktopNav .categoryMenu:nth-child(n+5) .categoryChildren{left:auto;right:0}
+.storyBand{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;background:#eeeae0;margin-block:40px 72px;border-radius:8px;overflow:hidden}
+.storyBand>div{padding:clamp(24px,4vw,64px)}
+.storyBand img{width:100%;height:100%;min-height:300px;max-height:460px;object-fit:cover}
+.storyBand .textLink,.sampleRequest,.removeProject,.duplicate{display:inline-flex;align-items:center;min-height:44px;margin-top:8px}
+.storyBand h2{margin:0 0 16px}
+.projectTools,.measureHelp{padding:12px 0;border-block:1px solid #dcdad1;margin:16px 0;text-align:left;font-size:14px}
+.projectTools summary,.measureHelp summary{cursor:pointer;padding:10px 0;font-weight:600}
+.toolBody{padding-block:12px}
+.toolActions,.viewerTools{display:flex;flex-wrap:wrap;gap:8px}
+.viewerTools{justify-content:center;margin:8px 0}
+.toolActions button,.toolActions a,.viewerTools button,.measureBox button,.duplicate,.removeProject{padding:10px 14px;min-height:44px;font:600 13px/1.35 Poppins,Arial,sans-serif;border:1px solid #bfc5bc;border-radius:6px;color:#26382d;background:#fff;cursor:pointer}
+.toolActions a{display:flex;align-items:center}
+.toolActions .cta,.viewerTools button[aria-pressed=true],.measureBox button[aria-pressed=true]{background:#26382d;color:white}
+.projectTools input,.projectTools select,.projectTools textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:5px;font:400 16px Poppins,Arial,sans-serif}
+.projectTools [role=status]{margin-top:8px}
+.projectTools [role=status] a{text-decoration:underline}
+.savedProject{padding:24px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:24px;overflow-wrap:anywhere}
+.savedProject h2{margin-top:0;font-size:32px}
+.savedItem{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.savedItem img{width:100%}.savedItem small{font-weight:400;letter-spacing:0}
+.projectStart{margin:32px 0}.cartLine .duplicate{display:flex;margin-top:12px}
+.visualOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 24px}
+.visualOptions button{display:grid;justify-items:center;align-content:start;gap:8px;min-width:0;background:#fff;color:inherit;padding:12px 8px;border:1px solid #ced1cb;border-radius:6px;font-size:13px;overflow-wrap:anywhere}
+.visualOptions button[aria-pressed=true]{border-color:#344b3b;background:#f6f7f3;box-shadow:0 0 0 1px #344b3b}
+.visualOptions img,.visualOptions .liveSvg{width:100%;height:85px;object-fit:contain}
+.glassSample{display:flex;gap:5px;transform:skewY(-16deg);padding:10px}
+.glassSample i{width:7px;height:40px;background:linear-gradient(90deg,#789795,#d8eeec 80%);box-shadow:2px 2px 3px #344b3b29}
+.glassSample.frost i{background:#e2e4df}
+.measureBox button{margin:8px 8px 4px 0}
+.measureSketch{position:relative;width:min(80%,220px);aspect-ratio:1.45;border:8px double #505d54;background:#e6eeed;margin:24px auto}
+.measureSketch::after{content:"";position:absolute;inset:49% -8px auto;height:12px;border-inline:2px solid #835d20;background:linear-gradient(#835d20,#835d20) center/100% 2px no-repeat}
+.measureSketch.vertical::after{inset:-8px auto -8px 49%;height:auto;width:12px;border-inline:0;border-block:2px solid #835d20;background-size:2px 100%}
+.miniPreview{display:none}
+.productPhoto .drawing.zoomed .gallerySlide{overflow:auto}
+.productPhoto .drawing.zoomed .gallerySlide>*{width:165%!important;height:165%!important}
+.drawing canvas,.drawing.inDepth .galleryTrack{display:none}
+.drawing.inDepth canvas{display:block;width:100%;height:100%}
+.depthPanel{padding:12px;font-size:13px}.depthPanel input{width:90%;accent-color:#344b3b}
+.productGallery:has(.inDepth) .galleryPager,.productGallery:has(.inDepth) .finishViews,.productGallery:has(.inDepth) .viewerTools button:first-child,.productGallery:has(.inDepth) figcaption{display:none}
+@media(min-width:1000px){.productLayout.configurator{grid-template-columns:1.08fr 1fr}.configurator .productGallery{position:static}}
+@media(max-width:720px){
+  .top.audienceBar>.wrap{justify-content:space-between;gap:4px}
+  .audienceChoices button{padding-inline:7px}
+  .top.audienceBar .projectLink{margin-left:0}
+  .storyBand{grid-template-columns:1fr;margin-block:24px 40px}
+  .storyBand img{height:210px;min-height:0}
+  .productGallery .projectTools{margin:8px 0}
+  .savedProject{padding:16px}.savedItem{grid-template-columns:48px 1fr auto;font-size:14px}
+  .miniPreview{display:block;width:44px;height:44px;flex-shrink:0;background:#f3f0e9;border:1px solid var(--line);border-radius:4px;padding:0}
+  .purchaseBar .cta{font-size:13px;padding:10px 8px;max-width:45%}
+  .purchaseBar .purchaseAmount{min-width:0}.purchaseAmount small{white-space:normal}
+}

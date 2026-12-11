@@ -107,12 +107,12 @@ function crumbs(name,cat,section){
 const categoryLinks=Object.entries(groups).map(([key,title])=>'<a href="'+catUrl(key)+'">'+title+'</a>').join('');
 function categoryMenu(cat,nav){
   const panelId=nav+'-'+cat;
-  return '<div class="categoryMenu"><a href="'+catUrl(cat)+'">'+groups[cat]+'</a><button type="button" class="subToggle" aria-expanded="false" aria-controls="'+panelId+'" aria-label="Subcategorieën '+groups[cat]+'"><span aria-hidden="true"></span></button><div class="categoryChildren" id="'+panelId+'" hidden>'+sectionLinks(cat)+'</div></div>';
+  return '<div class="categoryMenu"><a href="'+catUrl(cat)+'">'+groups[cat]+'</a><button type="button" class="subToggle" aria-expanded="false" aria-controls="'+panelId+'" aria-label="Subcategorieën '+groups[cat]+'"><span aria-hidden="true"></span></button><div class="categoryChildren" id="'+panelId+'" hidden>'+(nav==='desktopNav'?'<img class="menuPhoto" src="assets/sfeer/'+cat+'.jpg" loading="lazy" alt="">':'')+sectionLinks(cat)+'</div></div>';
 }
 for(const nav of ['desktopNav','mobileCats']){
   const menu=$(nav);
   const categories=Object.keys(groups).map(cat=>categoryMenu(cat,nav)).join('');
-  menu.innerHTML=nav==='mobileCats'?categories:categories+'<a href="assortiment.html">Assortiment</a><a href="advies.html">Contact</a>';
+  menu.innerHTML=nav==='mobileCats'?categories:categories+'<a href="assortiment.html">Assortiment</a><a href="inspiratie.html">Inspiratie</a><a href="advies.html">Contact</a>';
 }
 function closeSubmenus(){
   for(const button of document.querySelectorAll('.subToggle[aria-expanded="true"]')){
@@ -333,15 +333,16 @@ function cartImage(row,index){
   const controls=new Map(maatwerk.models[p.id].map(i=>{
     const f=maatwerk.fields[i];return [f.key,{value:String(row.values[f.key]||''),options:[{value:f.options?.[0]||''}]}];
   }));
-  const image=architecture(p)?configuredImage(p,controls,'exterior','cart-'+index):glassSection(controls);
+  const image=architecture(p)?configuredImage(p,controls,'config','cart-'+index):glassSection(controls);
   return '<span class="orderPreview">'+image+'</span>';
 }
 function cart(){
   const rows=basket();
   screen.innerHTML=crumbs('Winkelwagen')+'<h1>Uw winkelwagen</h1>'+(rows.length?'<div class="checkoutLayout"><div>'+rows.map((row,i)=>{
     const p=byId(row.id);
-    return '<article class="cartLine">'+cartImage(row,i)+'<div><a href="'+itemUrl(p.id)+'"><strong>'+escapeText(p.name)+'</strong></a>'+deliveryLine(row.delivery)+cartConfiguration(row)+(row.line?'<a class="textLink" href="'+itemUrl(p.id)+'&bewerken='+encodeURIComponent(row.line)+'">Configuratie wijzigen</a>':'')+'<label>Aantal<input aria-label="Aantal '+escapeText(p.name)+'" data-qty="'+i+'" type="number" required inputmode="numeric" min="1" max="99" value="'+row.qty+'"></label><button data-remove="'+i+'">Verwijderen</button></div><b>'+(unitPrice(row)===null?'Prijs op aanvraag':money(row.qty*unitPrice(row)))+'</b></article>';
+    return '<article class="cartLine">'+cartImage(row,i)+'<div><a href="'+itemUrl(p.id)+'"><strong>'+escapeText(p.name)+'</strong></a>'+deliveryLine(row.delivery)+cartConfiguration(row)+(row.line?'<a class="textLink" href="'+itemUrl(p.id)+'&bewerken='+encodeURIComponent(row.line)+'">Configuratie wijzigen</a>':'')+'<button type="button" class="duplicate" data-copy="'+i+'">Dupliceren</button><label>Aantal<input aria-label="Aantal '+escapeText(p.name)+'" data-qty="'+i+'" type="number" required inputmode="numeric" min="1" max="99" value="'+row.qty+'"></label><button data-remove="'+i+'">Verwijderen</button></div><b>'+(unitPrice(row)===null?'Prijs op aanvraag':money(row.qty*unitPrice(row)))+'</b></article>';
   }).join('')+'<a class="textLink" href="assortiment.html">Verder winkelen</a></div>'+summary(rows)+'<a class="cta" href="afrekenen.html">Naar afrekenen</a></aside></div>':empty());
+  if(rows.length)projectTools(screen.querySelector('.summary'),()=>basket());
 }
 function orderLines(rows){
   return rows.map((row,i)=>{
@@ -364,15 +365,38 @@ function receipt(){
   screen.innerHTML=crumbs('Bevestiging')+(order?'<h1>Uw testbestelling is afgerond</h1><p>Bestelnummer '+escapeText(order.number)+'</p>'+summary(order.rows)+orderLines(order.rows)+'</aside>':'<h1>Geen testbestelling gevonden</h1>')+'<a class="textLink" href="assortiment.html">Terug naar de webshop</a>';
 }
 if(page==='index'){
+  const photos=document.querySelectorAll('.heroMedia img');
+  const selectors=document.querySelectorAll('.sceneNav button');
+  function chooseScene(index){
+    photos.forEach((photo,i)=>{photo.hidden=i!==index;selectors[i].setAttribute('aria-pressed',String(i===index));});
+  }
+  selectors.forEach((button,i)=>button.onclick=()=>chooseScene(i));
+  let startX;
+  const hero=document.querySelector('.architectureHero');
+  hero.addEventListener('touchstart',event=>{startX=event.touches[0].clientX;},{passive:true});
+  hero.addEventListener('touchend',event=>{
+    const distance=event.changedTouches[0].clientX-startX;
+    if(Math.abs(distance)>60)chooseScene(([...photos].findIndex(photo=>!photo.hidden)+(distance<0?1:2))%3);
+  });
   $('finder').innerHTML=finderForm(true);
-  $('cards').innerHTML=Object.entries(groups).map(([cat,title])=>'<a class="card collection" href="'+catUrl(cat)+'"><img loading="lazy" src="'+photoUrl(cat)+'" alt=""><div>'+title+'</div></a>').join('');
+  $('cards').innerHTML=Object.entries(groups).map(([cat,title],i)=>'<a class="card collection" href="'+catUrl(cat)+'"><img loading="'+(i<2?'eager':'lazy')+'" src="'+photoUrl(cat)+'" alt=""><div>'+title+'</div></a>').join('');
 }
+if(page==='projecten')renderProjects();
+if(page==='inspiratie')renderInspiration();
 if(page==='assortiment')assortment();
 if(page==='product')product();
 if(page==='winkelwagen'){
   cart();
   screen.onchange=e=>{if(e.target.matches('[data-qty]')){const rows=basket(),row=rows[e.target.dataset.qty];if(!row){cart();return;}if(!e.target.reportValidity()){e.target.value=row.qty;return;}row.qty=e.target.valueAsNumber;if(writeCart(rows))cart();}};
-  screen.onclick=e=>{if(e.target.matches('[data-remove]')){const rows=basket();rows.splice(Number(e.target.dataset.remove),1);writeCart(rows);cart();}};
+  screen.onclick=e=>{
+    if(e.target.matches('[data-copy]')){
+      const rows=basket(),index=Number(e.target.dataset.copy);
+      const item={...rows[index]};
+      if(item.line)item.line=crypto.randomUUID();
+      rows.splice(index+1,0,item);
+      if(writeCart(rows))cart();
+    }
+    if(e.target.matches('[data-remove]')){const rows=basket();rows.splice(Number(e.target.dataset.remove),1);writeCart(rows);cart();}};
 }
 if(page==='afrekenen')checkout();
 if(page==='bevestiging')receipt();

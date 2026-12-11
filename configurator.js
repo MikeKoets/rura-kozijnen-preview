@@ -2,7 +2,8 @@ function configureModel(p){
   const fields=maatwerk.models[p.id].map(i=>maatwerk.fields[i]);
   const dimensions=['prod_external_width_in_mm','prod_external_height_in_mm'];
   const editing=basket().find(row=>row.line && row.line===query.get('bewerken') && row.id===p.id);
-  const old=editing?.values||{};
+  const shared=sharedRows().find(row=>row.id===p.id);
+  const old=editing?.values||shared?.values||{};
   const controls=new Map();
   const records=ruraOriginal.models[p.id];
   const rowsHtml=records.map(([html,help],index)=>{
@@ -11,8 +12,9 @@ function configureModel(p){
     const range=field.key===dimensions[1]?'<div class="ruraLimits">'+fields.filter(f=>dimensions.includes(f.key)).map(f=>(f.key===dimensions[0]?'Breedte':'Hoogte')+' · '+f.min+' – '+f.max+' mm').join('<br>')+'</div>':'';
     return '<div class="originalRow">'+ruraOriginal.html[html]+hint+range+'</div>';
   }).join('');
-  screen.innerHTML=crumbs(p.name,p.cat,sections[p.cat].find(s=>belongs(p,s)))+'<div class="configTitle"><small>'+groups[p.cat]+'</small><h1>'+escapeText(p.name)+'</h1><a class="toConfig" href="#orderForm">Start met samenstellen</a></div><div class="productLayout configurator"><aside class="productGallery"><figure class="productPhoto"><div class="drawing'+(p.cat==='glas'?' studioPhoto':'')+'"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></div><figcaption id="measures"></figcaption></figure></aside><form id="orderForm" class="originalConfig">'+rowsHtml+'<div class="orderBottom"><div class="quantityControls"><button type="button" id="minus" aria-label="Aantal verlagen">−</button><input type="number" aria-label="Productaantal" name="qty" value="'+(editing?.qty||1)+'" min="1" max="99" required><button type="button" id="plus" aria-label="Aantal verhogen">+</button></div><strong id="quotePrice">Vanaf '+money(p.price)+'</strong></div><div id="quoteDelivery" aria-live="polite"></div><p id="quoteInfo">Catalogusprijs. De definitieve maatwerkprijs wordt bij Rura berekend.</p><button class="cta" id="next" type="submit">'+(editing?'Wijzigingen bewaren':'In winkelwagen')+'</button><p class="montage">Montage nodig? <a href="https://rurakozijnen.nl/montage-formulier/">Vul dit formulier in</a></p></form></div>';
+  screen.innerHTML=crumbs(p.name,p.cat,sections[p.cat].find(s=>belongs(p,s)))+'<div class="configTitle"><small>'+groups[p.cat]+'</small><h1>'+escapeText(p.name)+'</h1><a class="toConfig" href="#orderForm">Start met samenstellen</a></div><div class="productLayout configurator"><aside class="productGallery"><figure class="productPhoto"><div class="drawing'+(p.cat==='glas'?' studioPhoto':'')+'"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></div><figcaption id="measures"></figcaption></figure></aside><form id="orderForm" class="originalConfig">'+rowsHtml+'<div class="orderBottom"><div class="quantityControls"><button type="button" id="minus" aria-label="Aantal verlagen">−</button><input type="number" aria-label="Productaantal" name="qty" value="'+(editing?.qty||shared?.qty||1)+'" min="1" max="99" required><button type="button" id="plus" aria-label="Aantal verhogen">+</button></div><strong id="quotePrice">Vanaf '+money(p.price)+'</strong></div><div id="quoteDelivery" aria-live="polite"></div><p id="quoteInfo">Catalogusprijs. De definitieve maatwerkprijs wordt bij Rura berekend.</p><button class="cta" id="next" type="submit">'+(editing?'Wijzigingen bewaren':'In winkelwagen')+'</button><p class="montage">Montage nodig? <a href="https://rurakozijnen.nl/montage-formulier/">Vul dit formulier in</a></p></form></div>';
   const form=$('orderForm');
+  if(location.hash.startsWith('#keuze=')&&!shared)form.insertAdjacentHTML('beforebegin','<p role="alert">Deze gedeelde link is onvolledig. U ziet de standaarduitvoering.</p>');
   for(const [index,f] of fields.entries()){
     const control=form.elements.namedItem(f.key);
     controls.set(f.key,control);
@@ -163,5 +165,10 @@ function configureModel(p){
     if(at>=0)rows[at]=row;else rows.push(row);
     if(writeCart(rows))location.href='winkelwagen.html';
   });
+  projectTools(form.parentElement.querySelector('.productGallery'),()=>{
+    if(quotePending||!form.checkValidity()||(localPrice&&!unitCents))return [];
+    return [{id:p.id,qty:form.elements.qty.valueAsNumber,values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery}];
+  });
+  installVisualTools(p,controls,form);
   refresh();scheduleQuote();
 }
