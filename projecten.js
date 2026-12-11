@@ -226,6 +226,9 @@ async function rasterDrawing(row,view='config'){
   const node=new DOMParser().parseFromString(markup,'image/svg+xml').documentElement;
   node.setAttribute('xmlns','http://www.w3.org/2000/svg');
   node.setAttribute('width','760');node.setAttribute('height','760');
+  return embeddedSvg(node);
+}
+async function embeddedSvg(node){
   const files=new Map();
   for(const image of node.querySelectorAll('image')){
     const src=image.getAttribute('href');

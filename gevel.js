@@ -21,16 +21,18 @@ function installFacade(product,form){
     <div class="houseHeading"><h2 id="houseTitle">Uw eigen gevel</h2><button aria-label="Sluiten" type="button">×</button></div>
     <div class="houseLayout"><div>
       <div class="houseImage">
-        <img alt="Uw gevel" hidden>
+        <img alt="Uw gevel" hidden><img class="houseResult" alt="Uw eigen gevel met het gekozen kozijn" hidden>
         <button type="button" class="photoPick">Kies een gevelfoto<small>JPG, PNG of WebP · maximaal 20 MB</small></button>
         <div class="fitLayer" hidden><div class="fitPanel"></div></div>
       </div>
       <label class="photoCompare">Voor<input type="range" min="0" max="100" value="100" aria-label="Voor en na" id="compareHouse">Na</label>
     </div><div class="houseOptions">
-      <p>Sleep de vier hoekpunten naar de buitenrand van uw kozijn. Uw foto blijft op dit apparaat.</p>
+      <p>Kies een foto van uw gevel. Het gekozen kozijn wordt in de foto geplaatst. Bij meerdere ramen kunt u op een ander raam tikken.</p>
       <button type="button" class="photoChange" hidden>Andere foto kiezen</button>
       <input hidden id="housePhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Gevelafbeelding">
-      <span role="alert"></span>
+      <span role="alert"></span><span class="fitStatus" role="status"></span>
+      <button type="button" class="adjustFit" aria-pressed="false" hidden>Hoeken aanpassen</button>
+      <a class="saveFacade" download="Rura-gevel.jpg" hidden>Bewaar gevelfoto</a>
       <label>Model<select id="houseModel"></select></label>
       <label>Buitenkleur<select id="finishChoice"></select></label>
       <small>Visuele indicatie. Controleer de werkelijke maten en opties bij het samenstellen.</small>
@@ -44,7 +46,55 @@ function installFacade(product,form){
   const exterior=['prod_color_profile_exterior','aluminum_product_extirior_color'];
   const leaf='prod_color_moving_part_profile_exterior';
   const fields=p=>maatwerk.models[p.id].map(i=>maatwerk.fields[i]);
-  let points,objectUrl,selected,values;
+  let points,objectUrl,selected,values,version=0,timer,outputUrl;
+  const result=dialog.querySelector('.houseResult'),save=dialog.querySelector('.saveFacade');
+  const adjust=dialog.querySelector('.adjustFit'),status=dialog.querySelector('.fitStatus');
+  function editing(on){
+    layer.classList.toggle('editingFit',on);
+    adjust.setAttribute('aria-pressed',String(on));
+    adjust.textContent=on?'Positie bevestigen':'Hoeken aanpassen';
+    if(on)status.textContent='Sleep de vier hoeken naar de buitenrand van het kozijn.';
+  }
+  adjust.onclick=()=>{
+    editing(!layer.classList.contains('editingFit'));
+    if(!layer.classList.contains('editingFit'))compose();
+  };
+  function invalidate(){
+    version++;clearTimeout(timer);
+    result.hidden=save.hidden=true;save.removeAttribute('href');
+    if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null;}
+  }
+  function compose(){
+    invalidate();
+    if(!points||img.hidden||!panel.firstElementChild)return;
+    const run=version;
+    timer=setTimeout(async()=>{
+      try{
+        const blob=await makeFacadePhoto(img,panel.firstElementChild,points);
+        if(version!==run)return;
+        outputUrl=URL.createObjectURL(blob);
+        result.src=outputUrl;
+        await result.decode();
+        if(version!==run)return;
+        result.hidden=save.hidden=false;
+        save.href=outputUrl;
+        save.download='Rura-gevel-'+selected.id+'.jpg';
+        if(!layer.classList.contains('editingFit'))status.textContent='Uw gevelfoto is klaar. Controleer de positie.';
+      }catch{if(version===run)status.textContent='Het samenvoegen is mislukt. Pas de positie aan om het opnieuw te proberen.';}
+    },120);
+  }
+  function place(focus){
+    const aspect=Number(values[widthKey])/Number(values[heightKey]);
+    const match=openingInPhoto(img,aspect,focus);
+    points=match.points;editing(!match.detected);
+    status.textContent=match.detected?'Het kozijn wordt geplaatst…':'Raam niet duidelijk herkend. Sleep de hoeken naar de juiste plek.';
+    position();compose();
+  }
+  stage.onclick=e=>{
+    if(img.hidden||e.target.closest('button')||layer.classList.contains('editingFit'))return;
+    const rect=stage.getBoundingClientRect();
+    place([(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height]);
+  };
   const handles=['Linksboven','Rechtsboven','Rechtsonder','Linksonder'].map((name,i)=>{
     const button=document.createElement('button');
     button.type='button';
@@ -60,7 +110,7 @@ function installFacade(product,form){
         return (ax-x)*(by-y)-(ay-y)*(bx-x)<.002;
       }))return;
       points=next;
-      position();
+      position();compose();
     }
     button.onpointerdown=e=>button.setPointerCapture(e.pointerId);
     button.onpointermove=e=>{
@@ -86,7 +136,7 @@ function installFacade(product,form){
   }
   new ResizeObserver(()=>{if(points)position()}).observe(stage);
   $('compareHouse').oninput=e=>{
-    panel.style.clipPath='inset(0 '+(100-e.target.value)+'% 0 0)';
+    stage.style.setProperty('--originalShare',(100-e.target.value)+'%');
   };
   const changePhoto=dialog.querySelector('.photoChange');
   stage.querySelector('.photoPick').onclick=changePhoto.onclick=()=>picker.click();
@@ -98,20 +148,22 @@ function installFacade(product,form){
     if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>20*1024*1024){
       alert.textContent='Kies een JPG, PNG of WebP tot 20 MB.';return;
     }
+    invalidate();points=null;adjust.hidden=layer.hidden=true;
     if(objectUrl)URL.revokeObjectURL(objectUrl);
     objectUrl=URL.createObjectURL(file);
     img.onload=()=>{
-      points=[[.26,.2],[.74,.2],[.74,.8],[.26,.8]];
+      adjust.hidden=false;
       img.hidden=layer.hidden=changePhoto.hidden=false;
       stage.querySelector('.photoPick').hidden=true;
       stage.style.width='min(100%, '+(img.naturalWidth/img.naturalHeight*58)+'dvh)';
-      position();
+      $('compareHouse').value='100';stage.style.setProperty('--originalShare','0%');
+      place();
     };
     img.onerror=()=>{
       alert.textContent='De foto kan niet worden geopend.';
       img.hidden=layer.hidden=changePhoto.hidden=true;stage.querySelector('.photoPick').hidden=false;
     };
-    img.src=objectUrl;
+    img.src=objectUrl;picker.value='';
   };
   function render(){
     const controls=new Map();
@@ -130,6 +182,7 @@ function installFacade(product,form){
     const ratio=Number(values[widthKey])/Number(values[heightKey]);
     svg.setAttribute('viewBox','0 0 '+320*Math.min(1,ratio)+' '+320*Math.min(1,1/ratio));
     svg.setAttribute('preserveAspectRatio','none');
+    compose();
   }
   function changeModel(){
     selected=byId(model.value);
