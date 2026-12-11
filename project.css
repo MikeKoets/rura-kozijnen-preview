@@ -12,10 +12,10 @@
 .toolBody{padding-block:12px}
 .toolActions,.viewerTools{display:flex;flex-wrap:wrap;gap:8px}
 .viewerTools{justify-content:center;margin:8px 0}
-.toolActions button,.toolActions a,.viewerTools button,.measureBox button,.duplicate,.removeProject{padding:10px 14px;min-height:44px;font:600 13px/1.35 Poppins,Arial,sans-serif;border:1px solid #bfc5bc;border-radius:6px;color:#26382d;background:#fff;cursor:pointer}
+.toolActions button,.toolActions a,.viewerTools button,.measureBox button,.duplicate,.removeProject{padding:10px 14px;min-height:44px;font:600 13px/1.35 Inter,Arial,sans-serif;border:1px solid #bfc5bc;border-radius:6px;color:#26382d;background:#fff;cursor:pointer}
 .toolActions a{display:flex;align-items:center}
 .toolActions .cta,.viewerTools button[aria-pressed=true],.measureBox button[aria-pressed=true]{background:#26382d;color:white}
-.projectTools input,.projectTools select,.projectTools textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:5px;font:400 16px Poppins,Arial,sans-serif}
+.projectTools input,.projectTools select,.projectTools textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:5px;font:400 16px Inter,Arial,sans-serif}
 .projectTools [role=status]{margin-top:8px}
 .projectTools [role=status] a{text-decoration:underline}
 .savedProject{padding:24px;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:24px;overflow-wrap:anywhere}
