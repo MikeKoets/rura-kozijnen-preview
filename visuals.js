@@ -12,7 +12,7 @@ function installVisualTools(product,controls,form){
   if(product.id===487){
     const row=document.createElement('div'),pager=fig.querySelector('.galleryPager');
     row.className='galleryControls';
-    fig.querySelector('.finishViews').after(row);
+    pager.before(row);
     row.append(pager,bar);
   }
   const preview=document.createElement('button');preview.type='button';preview.className='miniPreview';
