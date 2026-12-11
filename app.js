@@ -117,7 +117,7 @@ function sectionLinks(cat,withImages=false){
     const members=products.filter(p=>p.cat===cat && belongs(p,section) && (!withImages||fitsModel(p,measurement('breedte'),measurement('hoogte'))));
     if(!members.length)return '';
     if(withImages){
-      const product=members[0],src=hasMaterialImage(product)?'assets/kaartbeelden/'+product.id+'.webp':product.img;
+      const product=members[0],src=hasMaterialImage(product)?productThumbnail(product):product.img;
       return '<a href="'+sectionUrl(cat,section)+'"><img alt="" width="80" height="80" src="'+src+'"><span>'+section[1]+'<small>'+members.length+(members.length===1?' model':' modellen')+'</small></span></a>';
     }
     return '<a href="'+sectionUrl(cat,section)+'"><span>'+section[1]+'</span><b>'+members.length+'</b></a>';
@@ -219,7 +219,10 @@ const photoDescriptions={
 };
 function architecture(p){return ['kozijnen','aluminium','deuren','schuifpuien'].includes(p.cat);}
 function hasMaterialImage(p){return p.cat==='glas'||architecture(p);}
+function collectionRender(p){return architecture(p)&&![487,1181].includes(p.id)}
+function productThumbnail(p){return collectionRender(p)?'assets/atelier/'+p.id+'-kaart.webp':'assets/kaartbeelden/'+p.id+'.webp'}
 function productImage(p){
+  if(collectionRender(p))return 'assets/atelier/'+p.id+'-studio.webp';
   if(p.cat==='kozijnen')return 'assets/kunststof-studio/'+p.id+'.webp';
   if(p.cat==='glas'||p.id===1701||p.id===1719)return 'assets/materiaalstudio/'+p.id+'.webp';
   if(architecture(p))return 'assets/modelstudio/'+p.id+'.webp';
@@ -250,7 +253,7 @@ function carrySize(url){
 }
 function cardSources(product){
   if(!hasMaterialImage(product))return '';
-  return ' srcset="assets/kaartbeelden/'+product.id+'.webp 420w, '+productImage(product)+' 900w" sizes="(max-width:720px) 45vw, (max-width:1100px) 30vw, 320px" width="900" height="900"';
+  return ' srcset="'+productThumbnail(product)+' 420w, '+productImage(product)+(collectionRender(product)?' 1152w':' 900w')+'" sizes="(max-width:720px) 45vw, (max-width:1100px) 30vw, 320px" width="900" height="900"';
 }
 function cardAmount(p){
   const entry=typeof bronPrijzen!=='undefined'&&bronPrijzen[p.id]?.[0];
@@ -264,7 +267,7 @@ function card(p){
   const [width,height]=modelLimits(p);
   const lead=typeof bronPrijzen!=='undefined'&&bronPrijzen[p.id]?.[0]?.[3];
   const discount=typeof bronPrijzen!=='undefined'&&bronPrijzen[p.id]?.[0]?.[2];
-  const hover=architecture(p)?'<img class="facadePreview" loading="lazy" src="assets/'+(p.id===1181?'draaikiep/gevel':p.id===487?'vast/gevel':'gevelmodellen/'+p.id)+'.webp?v=70" alt="">':'';
+  const hover=architecture(p)?'<img class="facadePreview" loading="lazy" src="assets/'+(p.id===1181?'draaikiep/gevel':p.id===487?'vast/gevel':'atelier/'+p.id+'-gevel')+'.webp?v=71" alt="">':'';
   const action=maatwerk.models[p.id]?.length?'Samenstellen':'Bekijken';
   const period=lead?'<span class="catalogLead">Levertijd · '+escapeText(deliveryText({period:lead}))+'</span>':'';
   const sizes=width&&height?'<dl class="cardMeasures"><dt>Breedte</dt><dd>'+width.min+'–'+width.max+' mm</dd><dt>Hoogte</dt><dd>'+height.min+'–'+height.max+' mm</dd></dl>':'';
