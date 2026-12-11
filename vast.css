@@ -245,3 +245,38 @@ html.viewingPhotos{overflow:hidden;scrollbar-gutter:stable}
 @media(max-width:999px){
   .shop h1.productTitle{font-size:clamp(20px,5.5vw,26px);margin:0 0 16px}
 }
+
+#orderForm .choiceGuide{grid-column:1/-1;width:100%;margin-top:6px;border:1px solid #e1e6df;border-radius:8px;background:#f7f8f5;overflow:hidden}
+#orderForm .choiceGuide summary{list-style:none;display:flex;align-items:center;gap:8px;font:600 13px/1.35 Inter,sans-serif;color:#314e41;padding:12px;cursor:pointer}
+.choiceGuide summary::-webkit-details-marker{display:none}
+#orderForm .choiceGuide summary:after{content:"";margin-left:auto;border:solid currentColor;border-width:0 1.5px 1.5px 0;width:6px;height:6px;transform:rotate(45deg);margin-right:4px}
+#orderForm .choiceGuide[open] summary:after{transform:rotate(225deg)}
+.choiceGuide .guideBody{display:grid;grid-template-columns:42% 1fr;gap:12px;padding:0 12px 12px;align-items:center}
+.guideStage{display:grid;place-items:center;background:linear-gradient(145deg,#f3efe8,#e8e4da);border-radius:6px;min-height:174px;overflow:hidden}
+.guideStage svg{display:block;width:100%;max-width:250px}
+.guideInfo>div{display:flex;flex-wrap:wrap;gap:4px}
+#orderForm .guideInfo button{font:600 12px Inter,sans-serif;border:1px solid #cad4cc;background:white;color:#314e41;border-radius:6px;min-height:40px;padding:8px;cursor:pointer}
+#orderForm .guideInfo button[aria-pressed=true]{color:white;background:#2c473a;border-color:#2c473a}
+#orderForm .guideInfo p{font:400 13px/1.5 Inter,sans-serif;color:#47564d;margin:10px 0 0}
+.guideLip{transform-origin:110px 40px;transform:scaleX(0)}
+[data-view="1"] .guideLip{transform:scaleX(1)}
+.guideFrame{width:108px;height:124px;border:7px solid #fff;background:linear-gradient(#c0d3d8,#edf1e8 67%,#9ba990 68%,#788b6b);box-shadow:0 4px 10px #493b2730,0 0 0 1px #918d81;transform-style:preserve-3d}
+.guideSash{position:relative;width:100%;height:100%;border:10px solid #fdfcf9;box-shadow:inset 0 0 0 2px #52655d,0 0 0 2px #637069,2px 3px 4px #26362a40;background:linear-gradient(125deg,#dce8e970 35%,#fff8 36%,#ffffff20 62%);transform-origin:left center;transform-style:preserve-3d}
+.guideSash i{position:absolute;top:44%;right:-7px;width:4px;height:21px;border-radius:5px;background:#35453d;transform-origin:50% 2px}
+.hingeRight .guideSash{transform-origin:right center}
+.hingeRight .guideSash i{left:-7px;right:auto}
+[data-view="1"] .guideSash{transform:perspective(370px) rotateY(-58deg)}
+.hingeRight[data-view="1"] .guideSash{transform:perspective(370px) rotateY(58deg)}
+[data-view="1"] .guideSash i{transform:rotate(90deg)}
+.hingeRight[data-view="1"] .guideSash i{transform:rotate(-90deg)}
+[data-view="2"] .guideSash{transform-origin:center bottom}
+[data-view="2"] .guideSash i{transform:rotate(180deg)}
+@media(prefers-reduced-motion:no-preference){
+  .guideSash{transition:transform .75s ease,transform-origin .75s ease}
+  .guideSash i,.guideLip{transition:transform .45s ease}
+}
+@container(max-width:500px){.choiceGuide .guideBody{grid-template-columns:1fr}}
+@media(max-width:1150px){.choiceGuide .guideBody{grid-template-columns:1fr}}
+[data-view="2"] .guideFrame{transform:perspective(460px) rotateY(-32deg)}
+[data-view="2"] .guideSash{transform:rotateX(-24deg);box-shadow:inset 0 0 0 2px #52655d,0 0 0 2px #637069,5px 5px 10px #26362a38}
+@media(prefers-reduced-motion:no-preference){.guideFrame{transition:transform .75s ease}}

@@ -293,6 +293,6 @@ function configureModel(p){
     const a=document.createElement('a');a.href=url;a.download='Rura-'+p.id+'-uitvoering.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
   };
   links.append(exportButton);specs.append(links);form.parentElement.after(specs);
-  installVisualTools(p,controls,form);
+  installVisualTools(p,controls,form);installChoiceGuides(p,controls,form);
   refresh();scheduleQuote();
 }
