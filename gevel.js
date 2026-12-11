@@ -307,6 +307,10 @@ function installFacade(product,form){
   const privateTest=location.hostname.endsWith('-8786.app.github.dev');
   launch.onclick=async()=>{
     if(ai?.busy){dialog.showModal();return;}
+    if(!ai && location.hostname==='mikekoets.github.io' && location.pathname.startsWith('/rura-kozijnen-preview/')){
+      dialog.classList.add('aiEdit');
+      ai=installPhotoEdit(dialog,()=>reference(),true,facadeConnection());
+    }
     if(!ai && (privateTest || location.origin==='http://127.0.0.1:8786')){
       launch.disabled=true;
       try{
@@ -338,18 +342,5 @@ function installFacade(product,form){
     model.value=product.id;color.replaceChildren();changeModel();
     dialog.showModal();
   };
-  if(location.hostname==='mikekoets.github.io' && new URLSearchParams(location.search).get('geveltest')==='1'){
-    const info=document.createElement('div');
-    info.className='houseOptions';
-    info.innerHTML=`<p>Voor de AI-test hebt u een privéomgeving op GitHub nodig. Uw foto blijft buiten de openbare webshop.</p>
-      <p>Vul bij het aanmaken in GitHub eenmalig de Codespaces-secret <strong>OPENAI_API_KEY</strong> in. Open daarna de privépreview op poort 8786.</p>
-      <a class="cta" href="https://github.com/codespaces/new?repo=1491729720&amp;ref=main">Privétest instellen op GitHub</a>
-      <a href="https://github.com/codespaces">Bestaande testomgeving openen</a>
-      <button class="photoChange" type="button">Doorgaan met de lokale fotomontage</button>`;
-    const layout=dialog.querySelector('.houseLayout');
-    layout.hidden=true;
-    layout.after(info);
-    info.querySelector('button').onclick=()=>{info.remove();layout.hidden=false;};
-  }
   if(location.hash==='#gevel')launch.click();
 }
