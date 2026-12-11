@@ -621,3 +621,8 @@ html:has(.withPurchaseBar){scroll-padding-bottom:calc(80px + env(safe-area-inset
   .head .searchSubmit svg{display:none}
   .head .search input{font-size:16px}
 }
+@media(min-width:721px) and (max-width:767px){
+  .audienceBar .audienceUsp,.head .headerAction,.head .searchSubmit{display:none}
+  .head img{width:128px}
+  .head .search{margin-inline:8px}
+}
