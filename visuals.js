@@ -115,7 +115,8 @@ function setupDepth(product,controls,form,drawing,button,bar){
   function draw(){
     if(!model)return;
     model.rotation.y=Number(slider.value)*Math.PI/180;
-    model.rotation.x=.075;
+    model.rotation.x=product.id===487?.115:.075;
+    if(product.id===487)model.userData.turn?.(model.rotation.y);
     renderer.render(scene,camera);
   }
   slider.oninput=draw;
@@ -132,6 +133,12 @@ function setupDepth(product,controls,form,drawing,button,bar){
     if(!w||!h)return;
     const unit=2/Math.max(w,h),width=w*unit,height=h*unit;
     const values=Object.fromEntries([...controls].map(([key,c])=>[key,c.value]));
+    if(product.id===487){
+      const texture=await loader.loadAsync('assets/vast/tuin.webp');
+      if(version!==token){texture.dispose();return;}
+      clear();model=buildFixedFrame(width,height,unit,values,texture);
+      scene.add(model);draw();return;
+    }
     const src=await rasterDrawing({id:product.id,values},'exterior');
     const texture=await loader.loadAsync(src);
     if(version!==token){texture.dispose();return;}
@@ -174,7 +181,7 @@ function setupDepth(product,controls,form,drawing,button,bar){
     if(!panel.hidden){closeDepth();return;}
     button.disabled=true;
     try{
-      await loadLibrary('drie.js');
+      await Promise.all([loadLibrary('drie.js'),product.id===487?loadLibrary('vast.js?v=51'):null]);
       if(!renderer){
         renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setSize(900,900,false);
         loader=new THREE.TextureLoader();scene=new THREE.Scene();
@@ -182,8 +189,21 @@ function setupDepth(product,controls,form,drawing,button,bar){
         scene.add(new THREE.HemisphereLight(0xfffaf0,0xdedacc,1.8));
         const sun=new THREE.DirectionalLight(0xfff8ec,1.9);sun.position.set(-2,3,4);scene.add(sun);
       }
+      if(product.id===487&&!renderer.domElement.dataset.drag){
+        const canvas=renderer.domElement;canvas.dataset.drag='true';
+        let drag;
+        canvas.onpointerdown=e=>{drag=[e.clientX,Number(slider.value)];canvas.setPointerCapture(e.pointerId);};
+        canvas.onpointermove=e=>{if(drag){slider.value=drag[1]+(e.clientX-drag[0])*140/canvas.clientWidth;draw();}};
+        canvas.onlostpointercapture=()=>{drag=null;};
+        slider.min=-70;slider.max=70;slider.value=-20;
+        camera.position.z=4.04;
+        scene.children[0].color.set(0xf6faff);
+        scene.children[0].groundColor.set(0xdbd1c9);
+        scene.children[1].color.set(0xfffcfa);
+        const bounce=new THREE.DirectionalLight(0xdce9ff,.62);bounce.position.set(4,1,-1);scene.add(bounce);
+      }
       slider.hidden=false;drawing.append(renderer.domElement);
-      note.textContent='Draai het model met de schuifregelaar. Indicatieve weergave van profiel en beslag.';
+      note.textContent=product.id===487?'Sleep om te draaien of gebruik de schuifregelaar.':'Draai het model met de schuifregelaar. Indicatieve weergave van profiel en beslag.';
       panel.hidden=false;drawing.classList.add('inDepth');button.textContent='Terug naar beelden';button.setAttribute('aria-pressed','true');await rebuild();
     }catch{
       closeDepth();

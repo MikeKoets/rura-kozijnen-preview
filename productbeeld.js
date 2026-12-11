@@ -58,7 +58,9 @@ function glassSection(controls){
 function productViewer(product,controls){
   const fig=document.querySelector('.productPhoto'),drawing=fig.querySelector('.drawing'),caption=$('measures');
   const arch=architecture(product);
-  const views=arch?[['exterior','Buiten'],['facade','In de gevel'],['interior','Binnen'],['config','Op maat'],['source','Modeldetail'],['scene','Sfeerbeeld']]:[['photo','Product'],['section','Glasopbouw'],['scene','Sfeerbeeld']];
+  const special=product.id===487;
+  if(special)document.body.classList.add('vast487');
+  const views=special?[['exterior','Product'],['facade','In de gevel'],['interior','Binnen'],['source','Detail'],['config','Op maat']]:arch?[['exterior','Buiten'],['facade','In de gevel'],['interior','Binnen'],['config','Op maat'],['source','Modeldetail'],['scene','Sfeerbeeld']]:[['photo','Product'],['section','Glasopbouw'],['scene','Sfeerbeeld']];
   const tabs=document.createElement('div');
   tabs.className='imageTabs galleryViews finishViews';
   tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Productaanzicht kiezen');
@@ -111,7 +113,14 @@ function productViewer(product,controls){
   function paint(){
     const door=controls.get('door_types')?.value;
     const donor=Object.hasOwn(doorPanels,door)?doorPanels[door]:product.id;
+    const standard=special&&dimensionKeys.every(k=>Number(controls.get(k).value)===1000)&&
+      ['prod_color_inside','prod_color_profile_exterior'].every(k=>controls.get(k).value==='Wit glad')&&
+      controls.get('type_of_glass').value==='Dubbel glas HR++'&&controls.get('prod_profile_types').value==='Vlak profiel'&&controls.get('ventilation_grille').value==='Nee';
     function render(view,prefix){
+      if(special&&view!=='config'&&(standard||view==='source')){
+        const [name,alt]={exterior:['studio','Wit vast kozijn met isolatieglas'],facade:['gevel','Vast kozijn in een lichte bakstenen gevel'],interior:['binnen','Binnenzijde met uitzicht op de tuin'],source:['detail','Voorbeeld van de witte profielhoek en glasafdichting']}[view];
+        return '<img class="galleryRaster fixedPhoto" src="assets/vast/'+name+'.webp" alt="'+alt+'">';
+      }
       if(view==='section')return glassSection(controls);
       if(view==='scene'||view==='source'||view==='photo'){
         const src=view==='scene'?photoUrl(product.cat):view==='source'?'assets/catalogus/'+donor+'.webp':product.img;
@@ -125,6 +134,7 @@ function productViewer(product,controls){
       button.firstElementChild.innerHTML=render(key,'thumb-'+key);
     }
     captions={scene:'Sfeerbeeld · '+groups[product.cat],source:door?'Deurmodel '+door+' · Rura':'Modeldetail · '+product.name,section:[controls.get('type_of_glass')?.value,controls.get('spouwbreedte')?.value].filter(Boolean).join(' · ')};
+    if(special)captions.source='Profielhoek · voorbeeld in wit';
     const unknown='De kleur op aanvraag wordt met u afgestemd.';
     if(/in overleg/i.test(controls.get('prod_color_inside')?.value||''))captions.interior=unknown;
     if([controls.get('prod_color_profile_exterior'),controls.get('prod_color_moving_part_profile_exterior')].some(c=>/in overleg/i.test(c?.value)))for(const view of ['exterior','facade','config'])captions[view]=unknown;
