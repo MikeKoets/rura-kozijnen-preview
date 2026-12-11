@@ -98,7 +98,7 @@
 .vast487 .galleryControls{container-type:inline-size;display:flex;align-items:center;justify-content:space-between;margin:12px clamp(6px,2%,16px);gap:4px}
 .vast487 .configurator .galleryControls .galleryPager,.vast487 .galleryControls .viewerTools{margin:0;gap:6px;flex-wrap:nowrap}
 .vast487 .galleryControls .galleryPager span{text-align:center;white-space:nowrap;min-width:0}
-.vast487 .galleryControls .viewerTools button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border-radius:24px;padding:0 16px;min-width:44px;transition:background .18s,border-color .18s}
+.vast487 .galleryControls .viewerTools button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;border-radius:6px;padding:0 16px;min-width:44px;transition:background .18s,border-color .18s}
 .vast487 .viewerTools button:last-child{background:#263c30;color:#fff;border-color:#263c30}
 .vast487 .galleryControls .viewerTools button::before{content:"";width:18px;height:18px;background:currentColor;mask:var(--symbol) center/contain no-repeat;-webkit-mask:var(--symbol) center/contain no-repeat}
 .vast487 .viewerTools button:first-child{--symbol:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.8' fill='none' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M15 15l6 6M7 10h6M10 7v6'/%3E%3C/svg%3E")}
