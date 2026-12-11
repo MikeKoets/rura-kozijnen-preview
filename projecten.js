@@ -149,11 +149,7 @@ async function priceProject(rows){
   const priced=[];
   for(const row of rows){
     if(!row.values){priced.push({...row});continue;}
-    const values={};
-    for(const index of maatwerk.models[row.id]){
-      const f=maatwerk.fields[index],value=row.values[f.key];
-      if(value!=null)values[f.key]=f.codes?.[f.options.indexOf(value)]||value;
-    }
+    const values=codedSelection(row);
     const item={...row,line:crypto.randomUUID()};
     if(location.hostname==='127.0.0.1'&&location.port==='8786'){
       try{
@@ -164,7 +160,7 @@ async function priceProject(rows){
         item.delivery={period:data.lead,date:data.deliveryDate,checked:deliveryDay()};
       }catch{throw Error('De actuele prijs voor '+byId(row.id).name+' kon niet worden opgehaald. Controleer uw keuzes en probeer het opnieuw.');}
     }else{
-      const match=(bronPrijzen[row.id]||[]).find(([input])=>input.length===Object.keys(values).length&&input.every(([k,v])=>values[k]===v));
+      const match=exactQuote(row.id,values);
       item.unitCents=match?.[1]??null;
       item.delivery=match?{period:match[3],date:match[4],checked:bronPrijsDatum}:null;
     }

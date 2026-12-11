@@ -113,6 +113,9 @@ function configureModel(p){
   const livePrices=[];
   function renderDifferences(values,current,records){
     form.querySelectorAll('.optionDelta').forEach(el=>el.remove());
+    for(const opt of form.querySelectorAll('option[data-quote-label]')){
+      opt.removeAttribute('label');delete opt.dataset.quoteLabel;
+    }
     if(!current)return;
     const keys=Object.keys(values);
     for(const [other,cents] of records){
@@ -123,11 +126,15 @@ function configureModel(p){
       const option=control?.options&&[...control.options].find(o=>o.dataset.code===other[key]);
       if(!option||option.disabled)continue;
       const row=control.closest('.originalRow');
+      const delta=cents===current?'Zelfde prijs':(cents>current?'+ ':'− ')+money(Math.abs(cents-current));
+      if(option.dataset.quoteLabel)continue;
+      option.dataset.quoteLabel='1';
+      option.label=option.value+' · '+delta;
       const target=[...row.querySelectorAll('.visualOptions button')].find(b=>b.value===option.value)||
         row.querySelector('.optionSet')?.children[option.index];
       if(!target||target.querySelector('.optionDelta'))continue;
       const badge=document.createElement('span');badge.className='optionDelta';
-      badge.textContent=cents===current?'Zelfde prijs':(cents>current?'+ ':'− ')+money(Math.abs(cents-current));
+      badge.textContent=delta;
       target.append(badge);
     }
   }
@@ -147,8 +154,7 @@ function configureModel(p){
     showConfiguration();
     const values=Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,code(f.key)]));
     if(!localPrice){
-      const recorded=(bronPrijzen[p.id]||[]).find(([input])=>
-        input.length===Object.keys(values).length && input.every(([key,value])=>values[key]===value));
+      const recorded=exactQuote(p.id,values);
       unitCents=recorded?.[1]??null;
       renderDifferences(values,unitCents,recordedPrices);
       discount=recorded?.[2]||0;
@@ -177,7 +183,9 @@ function configureModel(p){
         const result=await response.json();if(version!==quoteVersion)return;
         if(!Number.isSafeInteger(result.cents)||result.cents<=0)throw Error('Geen prijs ontvangen');
         livePrices.unshift([values,result.cents]);livePrices.splice(100);
-        renderDifferences(values,result.cents,livePrices);
+        const baseline=exactQuote(p.id,values);
+        const sameDay=deliveryDay()===bronPrijsDatum&&baseline?.[1]===result.cents;
+        renderDifferences(values,result.cents,sameDay?[...livePrices,...recordedPrices]:livePrices);
         discount=result.discount||0;netPrice=result.exCents;unitCents=result.cents;$('quotePrice').textContent=money(unitCents)+' incl. btw';$('quoteInfo').textContent=money(result.exCents)+' excl. btw per stuk'+(result.discount?' · '+result.discount+'% korting verwerkt':'');
         showDelivery({period:result.lead,date:result.deliveryDate,checked:deliveryDay()});
       }catch{if(version===quoteVersion){$('quotePrice').textContent='Prijs niet beschikbaar';$('quoteInfo').textContent='Rura kan deze combinatie nu niet prijzen. Pas een keuze aan of bel 010 303 00 05.';}}
@@ -255,8 +263,25 @@ function configureModel(p){
     nav.hidden=true;
   }
   const updateBar=installPurchaseBar(p,editing?'Wijzigingen bewaren':'In winkelwagen');
+  if(p.id===1181){
+    const outside=controls.get('prod_color_profile_exterior');
+    const sash=controls.get('prod_color_moving_part_profile_exterior');
+    const match=document.createElement('button');
+    match.type='button';match.className='matchSash';
+    function updateMatch(){
+      match.hidden=outside.value===sash.value||!profileColor(outside.value);
+      match.textContent='Vleugel ook in '+outside.value;
+    }
+    match.onclick=()=>{
+      sash.value=outside.value;
+      sash.dispatchEvent(new Event('input',{bubbles:true}));
+      sash.focus({preventScroll:true});
+    };
+    sash.closest('.originalRow').append(match);
+    outside.addEventListener('input',updateMatch);sash.addEventListener('input',updateMatch);updateMatch();
+  }
   const specs=document.createElement('details');
-  specs.className='technicalDetails';
+  specs.className='technicalDetails';specs.open=true;
   specs.innerHTML='<summary>Uw uitvoering en technische gegevens</summary><dl class="currentSpecs"></dl>';
   const links=document.createElement('div');links.className='specLinks';
   if(architecture(p))links.innerHTML='<a href="assets/meetblad.pdf" download>Meetblad (PDF)</a>';

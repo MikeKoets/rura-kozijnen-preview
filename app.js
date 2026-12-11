@@ -31,9 +31,33 @@ if(customerButtons.length){
   };
   window.addEventListener('pageshow',event=>{if(event.persisted)restoreCustomerType();});
 }
+function codedSelection(row){
+  const values={};
+  for(const index of maatwerk.models[row.id]||[]){
+    const f=maatwerk.fields[index],value=row.values[f.key];
+    if(value!=null)values[f.key]=f.codes?.[f.options.indexOf(value)]??value;
+  }
+  return values;
+}
+function exactQuote(id,values){
+  const count=Object.keys(values).length;
+  return (bronPrijzen[id]||[]).find(([input])=>input.length===count&&input.every(([k,v])=>values[k]===v));
+}
 function basket(){
   const rows=read(cartKey,[]);
-  return Array.isArray(rows)?rows.filter(row=>row && byId(row.id) && Number.isInteger(row.qty) && row.qty>0):[];
+  const valid=Array.isArray(rows)?rows.filter(row=>row && byId(row.id) && Number.isInteger(row.qty) && row.qty>0):[];
+  // Older demo carts may contain requests for which a verified quote is now available.
+  if(typeof bronPrijzen!=='undefined'&&typeof maatwerk!=='undefined'&&location.port!=='8786'){
+    for(const row of valid){
+      if(!row.values||row.unitCents!=null)continue;
+      const match=exactQuote(row.id,codedSelection(row));
+      if(match){
+        row.unitCents=match[1];
+        row.delivery={period:match[3],date:match[4],checked:bronPrijsDatum};
+      }
+    }
+  }
+  return valid;
 }
 function storeData(key,value){
   try{localStorage.setItem(key,JSON.stringify(value));return true;}

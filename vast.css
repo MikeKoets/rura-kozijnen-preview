@@ -190,3 +190,5 @@
   .currentSpecs{font-size:13px}
   .specLinks{display:grid;gap:0}
 }
+#orderForm .matchSash:not([hidden]){display:inline-flex;align-items:center;min-height:44px;background:#f1f5ee;color:#264031;border:1px solid #cdd9cb;border-radius:6px;padding:8px 12px;font:600 13px/1.35 Inter,sans-serif}
+#orderForm .matchSash:hover{border-color:#264031}
