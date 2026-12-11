@@ -48,6 +48,86 @@ function shareUrl(rows){
 function sharedRows(){
   return location.hash.startsWith('#keuze=')?decodeRows(location.hash.slice(7)):[];
 }
+function roomName(row){
+  return [row.floor,row.room].filter(Boolean).join(' · ');
+}
+
+function roomFields(row={}){
+  const area=document.createElement('div');
+  area.className='roomFields';
+  area.innerHTML='<label>Verdieping<select><option value="">Geen verdieping</option></select></label><label>Ruimte<input type="text" maxlength="28" placeholder="Bijv. Woonkamer"></label>';
+  const floor=area.querySelector('select'),room=area.querySelector('input');
+  for(const name of ['Kelder','Begane grond','1e verdieping','2e verdieping','3e verdieping','Zolder','Bijgebouw'])floor.add(new Option(name,name));
+  floor.value=row.floor||'';room.value=row.room||'';
+  return {area,read:()=>({floor:floor.value,room:room.value.trim()})};
+}
+
+function projectOverview(group,entry,heading){
+  const totalLine=document.createElement('p');
+  totalLine.className='planTotal';
+  heading.after(totalLine);
+  const items=entry.rows.map(row=>{
+    if(!row.values)return row;
+    const match=exactQuote(row.id,codedSelection(row));
+    return {...row,unitCents:match?.[1]??(location.origin==='http://127.0.0.1:8786'?row.unitCents:null)};
+  });
+  const units=items.reduce((sum,row)=>sum+row.qty,0);
+  const priced=items.filter(row=>unitPrice(row)!=null);
+  const price=priced.length===items.length?money(total(items))+' incl. btw':
+    priced.length?'Totaal op aanvraag · '+money(total(priced))+' bekend incl. btw':'Totaal op aanvraag';
+  totalLine.textContent=units+(units===1?' stuk':' stuks')+' · '+price;
+  if(!entry.id)return;
+  const editor=document.createElement('details');
+  editor.className='roomEditor';
+  editor.innerHTML='<summary>Ruimtes en aantallen aanpassen</summary>';
+  const slots=entry.rows.map((row,i)=>{
+    const {area,read}=roomFields(row);
+    const title=document.createElement('b');
+    title.textContent=(i+1)+'. '+byId(row.id).name;
+    const quantity=document.createElement('label');
+    quantity.innerHTML='Aantal<input type="number" min="1" max="99" required>';
+    const input=quantity.querySelector('input');input.value=row.qty;
+    area.append(quantity);
+    editor.append(title,area);
+    return {read,input};
+  });
+  const done=document.createElement('button');
+  done.type='button';done.className='cta';done.textContent='Indeling bewaren';
+  done.onclick=()=>{
+    const invalid=slots.find(slot=>!slot.input.reportValidity());
+    if(invalid)return;
+    const data=projects(),item=data.find(p=>p.id===entry.id);
+    if(!item||JSON.stringify(item.rows)!==JSON.stringify(entry.rows)){
+      done.textContent='Project gewijzigd. Vernieuw de pagina.';return;
+    }
+    item.rows.forEach((row,i)=>Object.assign(row,slots[i].read(),{qty:slots[i].input.valueAsNumber}));
+    if(storeData(projectKey,data)){
+      renderProjects();
+      document.querySelector('[data-local="'+entry.id+'"]')?.scrollIntoView({block:'start'});
+    }
+  };
+  editor.append(done);
+  totalLine.after(editor);
+}
+
+function coverField(){
+  const label=document.createElement('label');
+  label.className='coverField';
+  label.innerHTML='Gevelfoto op omslag (optioneel)<input type="file" accept="image/jpeg,image/png,image/webp">';
+  const file=label.querySelector('input');
+  return {label,async read(){
+    if(!file.files.length)return;
+    const photo=file.files[0];
+    if(photo.size>20000000||!['image/jpeg','image/png','image/webp'].includes(photo.type))throw Error('Kies een JPG, PNG of WebP tot 20 MB.');
+    return {src:URL.createObjectURL(photo),label:'Gevelimpressie',release:true};
+  }};
+}
+async function quoteWithCover(rows,name,brand,field){
+  const cover=await field?.read();
+  try{await downloadQuote(rows,name,brand,cover);}
+  finally{if(cover?.release)URL.revokeObjectURL(cover.src);}
+}
+
 function projectTools(parent,getRows,existing){
   const compact=parent.classList.contains('priceSnapshot');
   const panel=document.createElement(compact?'div':'details');
@@ -79,9 +159,9 @@ function projectTools(parent,getRows,existing){
   const input=panel.querySelector('input'),status=panel.querySelector('[role=status]');
   input.value=existing?.name||'';
   const recent=projects();
-  if(recent.length&&!existing){
+  if(!existing){
     const select=document.createElement('select');
-    select.setAttribute('aria-label','Aan project toevoegen');
+    select.hidden=!recent.length;select.dataset.destination='';select.setAttribute('aria-label','Aan project toevoegen');
     select.add(new Option('Nieuw project',''));
     for(const entry of recent)select.add(new Option('Toevoegen aan '+entry.name,entry.id));
     panel.querySelector('label').before(select);
@@ -89,9 +169,26 @@ function projectTools(parent,getRows,existing){
     if(page==='product'&&original&&Number(query.get('id'))===original.id&&location.hash==='#keuze='+encodeRows([original])){
       select.add(new Option('Huidige uitvoering bijwerken','edit'));select.value='edit';
     }
+    if(compact && !select.value){
+      try{
+        const pending=sessionStorage.getItem('rura-volgend-project');
+        if(pending&&recent.some(p=>p.id===pending)){select.value=pending;sessionStorage.removeItem('rura-volgend-project');}
+      }catch{}
+    }
     select.onchange=()=>{input.closest('label').hidden=!!select.value;panel.querySelector('[data-save]').textContent=select.value==='edit'?'Wijziging bewaren':'Project bewaren';};
     select.onchange();
   }
+  const destination=panel.querySelector('[data-destination]');
+  const original=destination?.value==='edit'?recent.find(p=>p.id===query.get('project'))?.rows[Number(query.get('item'))]:null;
+  const room=compact?roomFields(original||{}):null;
+  if(room){
+    const details=document.createElement('details');details.className='saveRoom';
+    details.innerHTML='<summary>Verdieping en ruimte (optioneel)</summary>';
+    details.append(room.area);
+    panel.querySelector('[data-save]').before(details);
+  }
+  const cover=compact?null:coverField();
+  if(cover)panel.querySelector('.toolActions').before(cover.label);
   function rows(){
     const items=getRows();
     if(!items?.length)throw Error('Controleer eerst uw maten en opties en wacht tot de prijs is geladen.');
@@ -100,7 +197,8 @@ function projectTools(parent,getRows,existing){
   function message(text){status.textContent=text;}
   panel.querySelector('[data-save]').onclick=()=>{
     try{
-      const data=projects(),items=rows(),target=panel.querySelector('select')?.value;
+      const data=projects(),items=rows(),target=destination?.value;
+      if(room)Object.assign(items[0],room.read());
       const project=data.find(p=>p.id===(target==="edit"?query.get("project"):target||existing?.id));
       const name=input.value.trim()||byId(items[0].id).name;
       if(target&&!project)throw Error('Open de pagina opnieuw om de actuele projecten te zien.');
@@ -112,6 +210,12 @@ function projectTools(parent,getRows,existing){
       else if(existing&&project){project.name=name;project.rows=items;}
       else data.push({id:crypto.randomUUID(),name,rows:items});
       if(!storeData(projectKey,data))return;
+      if(!project && destination){
+        destination.add(new Option('Toevoegen aan '+name,data.at(-1).id));
+        destination.hidden=false;
+        destination.value=data.at(-1).id;
+        destination.onchange();
+      }
       message('Bewaard op dit apparaat. ');
       const link=document.createElement('a');link.href='projecten.html';link.textContent='Mijn projecten';status.append(link);
       if(page==='projecten')renderProjects();
@@ -131,7 +235,7 @@ function projectTools(parent,getRows,existing){
   };
   panel.querySelector('[data-pdf]').onclick=async event=>{
     const button=event.currentTarget;
-    try{button.disabled=true;const items=rows();message('Offerte wordt gemaakt…');await loadLibrary('pdf.js');await downloadQuote(page==='projecten'?await priceProject(items):items,input.value.trim()||'Mijn project');message('De PDF is klaar.');}
+    try{button.disabled=true;const items=rows();message('Offerte wordt gemaakt…');await loadLibrary('pdf.js');await quoteWithCover(page==='projecten'?await priceProject(items):items,input.value.trim()||'Mijn project',null,cover);message('De PDF is klaar.');}
     catch(error){message(error.message);}
     finally{button.disabled=false;}
   };
@@ -171,6 +275,12 @@ async function priceProject(rows){
 function renderProjects(){
   const incoming=sharedRows(),saved=projects();
   screen.innerHTML=crumbs('Mijn projecten')+'<h1>Mijn projecten</h1><p>Open een uitvoering om deze aan te passen. Uw projecten blijven in deze browser tot u ze zelf deelt.</p>';
+  if(saved.length){
+    const dashboard=document.createElement('div');dashboard.className='businessSummary';
+    const count=saved.reduce((n,p)=>n+p.rows.reduce((a,r)=>a+r.qty,0),0);
+    dashboard.textContent='Zakelijk overzicht · '+saved.length+(saved.length===1?' project':' projecten')+' · '+count+' stuks';
+    screen.append(dashboard);
+  }
   if(typeof installSavedComparison==='function')installSavedComparison(screen);
   renderWorkspace();
   if(location.hash.startsWith('#keuze=')&&!incoming.length)screen.insertAdjacentHTML('beforeend','<p role="alert">Deze gedeelde link is onvolledig of verlopen.</p>');
@@ -178,15 +288,30 @@ function renderProjects(){
   for(const entry of saved){
     const group=document.createElement('section');group.className='savedProject';screen.append(group);
     const heading=document.createElement('h2');heading.textContent=entry.name;group.append(heading);
+    projectOverview(group,entry,heading);
+    const spaces=new Map();
     for(const [i,row] of entry.rows.entries()){
-      const p=byId(row.id);
-      if(!p)continue;
-      const a=document.createElement('a');a.className='savedItem';
-      a.href=itemUrl(p.id)+(entry.id&&row.values?'&project='+encodeURIComponent(entry.id)+'&item='+i:'')+(row.values?'#keuze='+encodeRows([row]):'');
-      a.innerHTML='<img alt="" src="'+productImage(p)+'"><span>'+row.qty+' × '+escapeText(p.name)+'<small>'+[row.values?.prod_external_width_in_mm,row.values?.prod_external_height_in_mm].filter(Boolean).join(' × ')+(row.values?' mm':'')+'</small></span><u>Openen</u>';
-      group.append(a);
+      const place=roomName(row);
+      if(!spaces.has(place))spaces.set(place,[]);
+      spaces.get(place).push([i,row]);
+    }
+    for(const [place,lines] of spaces){
+      if(place||spaces.size>1){
+        const room=document.createElement('h3');room.className='roomName';room.textContent=place||'Overige producten';group.append(room);
+      }
+      for(const [i,row] of lines){
+        const p=byId(row.id);
+        if(!p)continue;
+        const a=document.createElement('a');a.className='savedItem';
+        a.href=itemUrl(p.id)+(entry.id&&row.values?'&project='+encodeURIComponent(entry.id)+'&item='+i:'')+(row.values?'#keuze='+encodeRows([row]):'');
+        a.innerHTML='<img alt="" src="'+productImage(p)+'"><span>'+row.qty+' × '+escapeText(p.name)+'<small>'+[row.values?.prod_external_width_in_mm,row.values?.prod_external_height_in_mm].filter(Boolean).join(' × ')+(row.values?' mm':'')+'</small></span><u>Openen</u>';
+        if(row.values)rasterDrawing(row,'studio').then(src=>{a.querySelector('img').src=src;}).catch(()=>{});
+        group.append(a);
+      }
     }
     const add=document.createElement('button');add.className='cta';add.textContent='Project in winkelwagen';
+    const more=document.createElement('a');more.className='textLink addToHome';
+    more.href='assortiment.html';more.textContent='Product toevoegen';
     const feedback=document.createElement('p');feedback.setAttribute('role','status');
     add.onclick=async()=>{
       add.disabled=true;feedback.textContent='Prijzen controleren…';
@@ -197,11 +322,16 @@ function renderProjects(){
       }catch(error){feedback.textContent=error.message;}
       finally{add.disabled=false;}
     };
-    group.append(add,feedback);projectTools(group,()=>entry.rows,entry.id?entry:null);
+    if(entry.id)more.onclick=()=>{try{sessionStorage.setItem('rura-volgend-project',entry.id);}catch{}};
+    group.append(add,more,feedback);projectTools(group,()=>entry.rows,entry.id?entry:null);
     projectActions(group,entry,feedback);
     if(entry.id){
+      const extra=document.createElement('details');
+      extra.className='planActions';
+      extra.innerHTML='<summary>Meer projectopties</summary>';
+      group.append(extra);
       const remove=document.createElement('button');remove.className='removeProject';remove.textContent='Project verwijderen';
-      remove.onclick=()=>{remove.textContent='Definitief verwijderen';remove.onclick=()=>{if(storeData(projectKey,projects().filter(p=>p.id!==entry.id)))renderProjects();};};group.append(remove);
+      remove.onclick=()=>{remove.textContent='Definitief verwijderen';remove.onclick=()=>{if(storeData(projectKey,projects().filter(p=>p.id!==entry.id)))renderProjects();};};extra.append(remove);
     }
   }
   screen.insertAdjacentHTML('beforeend','<p class="projectStart"><a class="textLink" href="assortiment.html">Kies een product voor uw project</a></p>');
@@ -330,10 +460,13 @@ function projectActions(group,entry,feedback){
   const actions=document.createElement('div');
   actions.className='toolActions bizActions';
   actions.innerHTML='<button data-clone>Project dupliceren</button><button data-quote aria-expanded="false">Klantofferte met eigen logo</button><button data-sync hidden>Delen met team</button>';
-  feedback.before(actions);
+  const options=group.querySelector('.projectTools');
+  options.querySelector('.toolBody').append(actions);
   if(entry.id)group.dataset.local=entry.id;
   actions.querySelector('[data-clone]').onclick=()=>saveCopy('Kopie van '+entry.name,entry.rows);
   const quote=actions.querySelector('[data-quote]');
+  const summary=options.querySelector('summary');
+  summary.innerHTML='Bewaren, delen of offerte downloaden<span class="businessHint"> · Klantofferte</span>';
   const form=document.createElement('form');
   form.className='bizPanel';form.hidden=true;actions.after(form);
   quote.onclick=()=>{
@@ -384,6 +517,8 @@ function clientQuote(form,entry){
     <div data-costs></div><output aria-live="polite"></output>
     <label class="bizCheck"><input type="checkbox" required> Ik heb de inkoopprijzen gecontroleerd bij mijn leverancier.</label>
     <button class="cta">Klantofferte downloaden (PDF)</button><p role="status"></p>`;
+  const cover=coverField();
+  form.querySelector('.bizGrid').append(cover.label);
   const costs=entry.rows.map(row=>{
     const ref=row.values?exactQuote(row.id,codedSelection(row))?.[1]:unitPrice({id:row.id,qty:row.qty});
     const label=document.createElement('label');
@@ -417,7 +552,7 @@ function clientQuote(form,entry){
       button.disabled=true;status.textContent='Offerte wordt gemaakt…';
       const brand={...calculate(),company:fields.company.value.trim(),contact:fields.contact.value.trim(),logo:await logoImage(fields.logo.files[0])};
       await loadLibrary('pdf.js');
-      await downloadQuote(entry.rows.map(row=>({...row,delivery:null})),entry.name,brand);
+      await quoteWithCover(entry.rows.map(row=>({...row,delivery:null})),entry.name,brand,cover);
       status.textContent='Uw klantofferte is klaar.';
     }catch(error){status.textContent=error.message;}
     finally{button.disabled=false;}

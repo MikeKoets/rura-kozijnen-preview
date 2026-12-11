@@ -102,3 +102,38 @@
 .bizPanel output{display:block;font-weight:600;margin:12px 0}
 .teamRow{justify-content:space-between;border-top:1px solid var(--line);padding-top:10px}
 @media(max-width:800px){.bizWorkspace{grid-template-columns:1fr}.bizPanel{padding:14px}.bizPanel .bizCost{grid-template-columns:1fr;gap:6px}.bizActions button{flex-grow:1}}
+.roomFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;min-width:0;margin:8px 0 16px}
+.roomEditor .roomFields{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 92px}
+.roomFields label,.coverField{display:grid;gap:6px;min-width:0;color:#3e5046;font:500 13px/1.5 Inter,sans-serif}
+.coverField{margin:12px 0}
+.bizGrid .coverField{margin:0}
+.roomFields :is(input,select),.coverField input{min-width:0;width:100%;padding:10px;border:1px solid #d5dad4;border-radius:6px;font-size:16px;background:#fff;min-height:44px}
+#saveChoices .roomFields label{min-width:0}
+#saveChoices .saveRoom{flex:1 0 100%;min-width:0}
+#saveChoices .saveRoom summary,.roomEditor summary,.planActions summary{font:600 14px/1.5 Inter,sans-serif;cursor:pointer;min-height:44px;padding:12px 0;color:#344d41}
+.savedProject .roomName{font-size:16px;margin:24px 0 12px;color:#425548}
+.savedProject .planTotal{font-size:16px;font-weight:600;margin:0 0 8px}
+.savedProject h2{margin-bottom:10px}
+.savedProject .roomEditor[open]{background:#f6f5f0;padding:4px 16px 16px;border-radius:8px;margin:16px 0}
+.roomEditor b{display:block;font-size:14px;padding-top:12px}
+.savedProject .savedItem{min-width:0}
+.savedProject .savedItem small{display:block;font-size:13px;margin-top:4px}
+.savedProject .toolBody>label{display:grid;gap:6px}
+.businessSummary{font-size:15px;font-weight:600;margin:16px 0 24px}
+body:not(:has([data-customer="zakelijk"][aria-pressed=true])) :is(.bizWorkspace,.businessSummary,.businessHint,[data-quote],[data-sync],.bizActions+.bizPanel){display:none}
+.planActions{font-size:14px}
+.planActions .removeProject{display:block;color:#763f31}
+@media(max-width:600px){
+  .roomEditor .roomFields{grid-template-columns:minmax(0,1fr) 76px}
+  .roomEditor .roomFields label:first-child{grid-column:1/-1}
+  .savedProject h2{font-size:24px}
+  .savedProject .cta{justify-content:center;width:100%}
+  .savedProject .toolActions>*{flex:1 0 45%;justify-content:center}
+}
+.savedItem small{display:block;text-transform:none}
+.savedProject .addToHome{display:inline-flex;align-items:center;font-size:14px;min-height:44px;margin-inline:16px}
+.savedProject .savedItem img{border-radius:6px;background:#faf9f5}
+.savedProject .savedItem:last-of-type{margin-bottom:12px}
+.savedComparison select{appearance:none;padding:10px 28px 10px 10px;border:1px solid #c8d1c9;border-radius:6px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23314536'/%3E%3C/svg%3E") right 10px center no-repeat}
+.projectTools [hidden]{display:none!important}
+@media(max-width:600px){.savedProject .addToHome{display:flex;justify-content:center}}

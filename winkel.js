@@ -156,7 +156,16 @@ function previousOrders(){
     const link=document.createElement('a');
     link.href='projecten.html#keuze='+encodeRows(order.rows);
     link.textContent='Opnieuw samenstellen';
-    row.append(link);panel.append(row);
+    const reorder=document.createElement('button');reorder.type='button';reorder.textContent='Nabestellen';
+    reorder.onclick=async()=>{
+      reorder.disabled=true;
+      try{
+        const items=await priceProject(order.rows);
+        if(writeCart([...basket(),...items]))location.href='winkelwagen.html';
+      }catch{reorder.textContent='Prijzen niet beschikbaar. Probeer opnieuw.';}
+      finally{reorder.disabled=false;}
+    };
+    row.append(link,reorder);panel.append(row);
   }
   const remove=document.createElement('button');
   remove.textContent='Geschiedenis wissen';
@@ -196,9 +205,9 @@ function addReminder(panel){
     checkbox.onchange=()=>{
       if(!storeData('rura-reminder-'+id,checkbox.checked?Date.now()+172800000:0))checkbox.checked=false;
     };
-    panel.append(consent);
+    (panel.querySelector('.planActions')||panel).append(consent);
   }
-  panel.append(button);
+  (panel.querySelector('.planActions')||panel).append(button);
 }
 
 function trackShop(event,params){
@@ -259,7 +268,7 @@ if(page==='projecten'&&query.has('offerte')){
   entry?.scrollIntoView({block:'center'});
 }
 analytics();
-if(['index','product','projecten'].includes(page))showResume();
+if(['index','product'].includes(page))showResume();
 if(page==='product'&&$('orderForm')?.classList.contains('originalConfig')){
   const p=byId(query.get('id')),form=$('orderForm');
   installDraft(p,form);

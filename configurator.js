@@ -308,7 +308,7 @@ function configureModel(p){
     if(quotePending){submitWhenReady=true;$('next').disabled=true;return;}
     if(localPrice && unitCents===null){error.textContent='Er is nog geen maatwerkprijs. De prijs wordt opnieuw opgehaald.';scheduleQuote();return;}
     const rows=basket(), line=editing?.line || crypto.randomUUID();
-    const row={id:p.id,line,qty:Number(form.elements.qty.value),values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery,discount};
+    const row={id:p.id,line,floor:editing?.floor,room:editing?.room,qty:Number(form.elements.qty.value),values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery,discount};
     const at=rows.findIndex(r=>r.line===line);
     if(at>=0)rows[at]=row;else rows.push(row);
     if(writeCart(rows)){form.dispatchEvent(new Event('rura-added'));location.href='winkelwagen.html';}

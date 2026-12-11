@@ -184,8 +184,8 @@ function installSavedComparison(parent){
     result.append(pictures,table);
     if(identical.length)result.append(show);
     if(first&&second){
-      const diff=second*b.qty-first*a.qty;
-      status.textContent=diff?'B is in totaal '+money(Math.abs(diff))+(diff>0?' duurder':' goedkoper')+' dan A.':'Beide uitvoeringen hebben dezelfde totaalprijs.';
+      const diff=second-first;
+      status.textContent=diff?'B is per stuk '+money(Math.abs(diff))+(diff>0?' duurder':' goedkoper')+' dan A.':'Beide uitvoeringen hebben dezelfde stukprijs.';
     }else status.textContent='Prijsverschil op aanvraag. Voor minstens één uitvoering ontbreekt een gecontroleerde prijs.';
   }
   box.ontoggle=()=>{version++;if(box.open)load();};
