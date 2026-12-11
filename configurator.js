@@ -157,8 +157,14 @@ function configureModel(p){
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17H2V5h13v12H9m6-9h4l3 5v4h-1m-6 0h2"/><circle cx="6" cy="17" r="2.5"/><circle cx="19" cy="17" r="2.5"/></svg>
       <b>Verwachte levering</b><span class="arrival"></span>
     </div>`;
-  const gallery=form.parentElement.querySelector('.productGallery');
-  gallery.querySelector('.productPhoto').after(priceCard);
+  priceCard.querySelector('.unitValue').setAttribute('aria-live','polite');
+  priceCard.addEventListener('input',event=>event.stopPropagation());
+  priceCard.addEventListener('keydown',event=>{
+    if(event.key==='Enter'&&event.target.matches('#saveChoices input')){
+      event.preventDefault();
+      priceCard.querySelector('[data-save]').click();
+    }
+  });
   function syncPrice(){
     const priced=Number.isSafeInteger(unitCents)&&unitCents>0;
     priceCard.querySelector('strong').textContent=priced?money(unitCents):quotePending?'Prijs ophalen…':$('quotePrice').textContent;
@@ -182,6 +188,7 @@ function configureModel(p){
     if(at>=0)rows[at]=row;else rows.push(row);
     if(writeCart(rows))location.href='winkelwagen.html';
   });
+  form.querySelector('.wizardActions').before(priceCard);
   projectTools(priceCard,()=>{
     if(quotePending||!form.checkValidity()||(localPrice&&!unitCents))return [];
     return [{id:p.id,qty:form.elements.qty.valueAsNumber,values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery}];

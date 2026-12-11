@@ -90,13 +90,13 @@ function installVisualTools(product,controls,form){
     const rows=[...form.querySelectorAll('.originalRow[data-phase="'+phase+'"]')];
     if(!rows.length)continue;
     const heading=document.createElement('h3');
-    heading.className='sectionTitle';heading.textContent=stepNames[phase];
+    heading.className='sectionTitle';heading.hidden=true;heading.textContent=stepNames[phase];
     marker.before(heading);
     if(phase===1)marker.before(dimensions);
     if(phase===0)marker.before(form.querySelector('.modelChoice'));
     for(const row of rows)if(!dimensions.contains(row))marker.before(row);
   }
-  const end=document.createElement('h3');end.className='sectionTitle';end.textContent='Overzicht';marker.before(end);
+  const end=document.createElement('h3');end.className='sectionTitle';end.hidden=true;end.textContent='Overzicht';marker.before(end);
   const color=controls.get('prod_color_profile_exterior')||controls.get('aluminum_product_extirior_color');
   if(color){
     const sample=document.createElement('a');sample.className='sampleRequest textLink';sample.textContent='Gratis kleurstaal aanvragen';
@@ -233,7 +233,8 @@ function improveChoices(form,controls){
     }
     for(const option of options){
       const button=document.createElement('button');button.type='button';
-      button.textContent=option.value;
+      button.textContent=key==='product_scale'&&['Ja','Nee'].includes(option.value)
+        ?(option.value==='Ja'?'Met aanslag':'Zonder aanslag'):option.value;
       button.onclick=()=>{c.selectedIndex=option.index;c.dispatchEvent(new Event('input',{bubbles:true}));};
       group.append(button);
     }

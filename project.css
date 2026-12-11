@@ -54,7 +54,7 @@
   .purchaseBar .cta{font-size:13px;padding:10px 8px;max-width:45%}
   .purchaseBar .purchaseAmount{min-width:0}.purchaseAmount small{white-space:normal}
 }
-.productGallery .priceSnapshot{margin:16px 0 0;padding:0;border:1px solid #dedfd8;background:#fff;border-radius:10px;overflow:hidden;text-align:left;container-type:inline-size}
+.configurator .priceSnapshot{margin:16px 0 0;padding:0;border:1px solid #dedfd8;background:#fff;border-radius:10px;overflow:hidden;text-align:left;container-type:inline-size}
 .priceSummary{padding:20px 24px 16px}
 .unitHeading,.unitValue,.priceDelivery{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .unitHeading{justify-content:space-between;font-size:14px;font-weight:600}
@@ -66,7 +66,7 @@
 .priceSnapshot .priceDelivery{margin:0 24px;padding:14px 0;border-top:1px solid #e6e8e2;font-size:13px}
 .priceDelivery b{font-weight:600}
 .priceDelivery .arrival{margin-left:auto;font-size:13px;font-weight:500;color:#46554c}
-.productGallery .priceSnapshot .projectTools{margin:0;padding:0;background:#f8f8f4;border:0;border-top:1px solid #e6e8e2}
+.configurator .priceSnapshot .projectTools{margin:0;padding:0;background:#f8f8f4;border:0;border-top:1px solid #e6e8e2}
 .quickTools{display:grid;grid-template-columns:1fr 1fr 1.2fr;padding:6px 0}
 .quickTools button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:transparent;color:#253b2d;padding:4px;border:0;font:600 13px Inter,Arial,sans-serif}
 .quickTools button+button{border-left:1px solid #dedfd8}

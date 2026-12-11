@@ -119,3 +119,21 @@
   #orderForm .wizardActions{padding-top:12px;margin-top:12px}
   #orderForm .wizardActions button{scroll-margin-bottom:96px}
 }
+
+#orderForm #quotePrice,#orderForm #quoteInfo,#orderForm #quoteDelivery{display:none}
+#orderForm .orderBottom{border:0;justify-content:space-between;margin:16px 0;padding:0}
+#orderForm .orderBottom::before{content:"Aantal";font-size:14px;font-weight:600}
+#orderForm .priceSnapshot{margin:20px 0 0;background:#f8f9f6}
+#orderForm .priceSummary{padding:16px 18px 12px}
+#orderForm .unitValue strong{font-size:clamp(23px,6cqw,30px)}
+#orderForm .priceDelivery{margin:0 18px;padding:12px 0}
+#orderForm .priceSnapshot .projectTools{background:white}
+#orderForm .wizardActions{border-top:0;padding-top:0;margin-top:16px}
+#orderForm .quickTools button{font-size:12px}
+@container editor (max-width:375px){
+  #orderForm .priceSummary{padding:12px}
+  #orderForm .priceDelivery{margin-inline:12px}
+  #orderForm .unitHeading{gap:4px;font-size:13px}
+  #orderForm .priceSnapshot .saving{font-size:10px}
+  #orderForm .quickTools button{font-size:11px}
+}

@@ -149,6 +149,8 @@ function installSteps(product,form,fields,controls,choices,accept){
     box.querySelector('.stepMeta').textContent='Stap '+(index+1)+' van '+stages.length;
     box.querySelector('h2').textContent=allFields?'Stel uw uitvoering samen':['Model en profiel','Maat en uitvoering','Kleur en afwerking','Extra opties','Beglazing','Uw samenstelling'][phase];
     [...rail.children].forEach((b,i)=>{b.disabled=false;b.classList.toggle('passed',i===index||completed.has(i));if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+    for(const heading of form.querySelectorAll('.sectionTitle'))heading.hidden=!allFields;
+    panel.hidden=!last;
     form.classList.toggle('showTotal',last);
     form.classList.toggle('showAll',allFields);
     error.textContent='';
