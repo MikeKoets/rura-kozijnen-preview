@@ -34,6 +34,7 @@
   }
   window.addEventListener('pageshow',showRecent);
   if(page==='index'){
+    setupCarousel($('benefits'));
     const slider=$('facadeSlider');
     slider.oninput=()=>slider.parentElement.style.setProperty('--split',slider.value+'%');
     slider.oninput();

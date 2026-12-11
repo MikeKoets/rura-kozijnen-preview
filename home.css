@@ -21,7 +21,7 @@
 .heroCopy p { max-width: 32ch; color: #fff; font-size: 16px; }
 .heroCopy .cta { margin-top: 24px; padding: 13px 22px; background: #f6efdf; color: #27382f; border-color: transparent; }
 .heroCopy .cta:hover { background: white; }
-#assortiment { padding-block: clamp(40px,5.6vw,80px) 32px; scroll-margin-top: 112px; }
+#assortiment { padding-block: clamp(36px,4vw,58px) 32px; scroll-margin-top: 112px; }
 .rangeHeading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 24px; }
 .rangeHeading h2 { margin: 0; font-size: clamp(32px,3.8vw,54px); }
 .rangeHeading a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
@@ -50,7 +50,7 @@
   .architectureHero h1 { font-size: clamp(44px,13.4vw,76px); margin-bottom: 12px; }
   .heroCopy p { font-size: 15px; }
   .heroCopy .cta { margin-top: 16px; }
-  #assortiment { padding-block: 32px 24px; }
+  #assortiment { padding-block: 16px 24px; }
   .rangeHeading { margin-bottom: 12px; gap: 0 16px; }
   #cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
   #cards .collection:nth-child(-n+2) { grid-column: auto; }
@@ -77,13 +77,26 @@
 
 @media(max-width:720px){.rangeHeading h2{font-size:clamp(21px,6vw,32px)}.homeProducts .relatedHeading h2{font-size:clamp(25px,7vw,32px)}}
 .assurances{border-bottom:1px solid var(--line);background:#fff}
-.assurances .wrap,.businessHome{display:flex;align-items:center;justify-content:space-between;gap:14px}
-.assurances .wrap{padding-block:15px;font-size:14px;font-weight:550}
-.assurances .wrap>*:before{content:"";display:inline-block;width:11px;height:6px;border:solid #947337;border-width:0 0 2px 2px;transform:translateY(-3px) rotate(-45deg);margin-right:10px}
-#modelzoeker{margin:clamp(22px,3vw,42px) auto 0;padding:clamp(16px,2.4vw,36px);gap:20px;grid-template-columns:1fr 2fr}
+.assurances .wrap{position:relative}
+#benefits,.businessHome{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#benefits{padding-block:16px;font-size:14px;font-weight:400}
+#benefits a{display:flex;align-items:center;gap:9px}
+#benefits a::before{content:"";flex:none;width:13px;height:7px;border:solid #258050;border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
+#benefits strong{font-weight:700}
+.assurances .shelfControls{position:absolute;inset:0;justify-content:space-between;align-items:center;pointer-events:none}
+.assurances button{pointer-events:auto;min-width:44px;padding:0;border:0;color:var(--ink);display:grid;place-items:center}
+.assurances button::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(-45deg)}
+.assurances button:first-child::before{transform:rotate(135deg)}
+@media(max-width:760px){
+  #benefits{display:flex;gap:0;padding:0;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;font-size:clamp(12px,3.55vw,14px)}
+  #benefits::-webkit-scrollbar{display:none}
+  #benefits a{flex:0 0 100%;box-sizing:border-box;min-height:52px;padding:8px 44px;justify-content:center;text-align:center;line-height:1.35;scroll-snap-align:start;scroll-snap-stop:always;outline-offset:-3px}
+  .assurances .shelfControls{inset-inline:-8px}
+  .assurances button{background:transparent}
+}
+#modelzoeker{margin:0 auto;padding:clamp(16px,2.4vw,36px);gap:20px;grid-template-columns:1fr 2fr}
 #modelzoeker p{margin:0}
 #modelzoeker h2{font-size:clamp(24px,2.3vw,34px)}
-#assortiment{padding-top:clamp(36px,4vw,58px)}
 .homeScene,.orderSteps,.homeLooks{margin-block:clamp(48px,6vw,88px)}
 .orderSteps>div,.lookGrid,.homeScene{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(16px,2.4vw,34px)}
 .orderSteps a{padding:22px 0 0;border-top:1px solid #c9c4b8}
@@ -112,5 +125,6 @@
 .businessHome p{max-width:60ch;margin:0}
 .businessHome>div+div{display:grid;gap:12px;text-align:center;font-size:14px}
 .businessHome .cta{color:#24372c;background:#f6efdf;justify-content:center}
-@media(max-width:1050px){#modelzoeker{grid-template-columns:1fr}.assurances .wrap,.orderSteps>div{display:grid;grid-template-columns:repeat(2,1fr)}#modelzoeker p{max-width:none}}
-@media(max-width:760px){.assurances .wrap{font-size:12px;gap:9px 5px}.assurances .wrap>*:before{margin-right:6px;width:8px}.homeScene,.lookGrid,.businessHome{display:grid;grid-template-columns:1fr;gap:24px}.homeScene>div+div{padding:0 20px 24px}.facadeSplit{min-height:0;height:auto}.orderSteps span,.lookGrid .textLink{font-size:14px}.orderSteps strong{font-size:16px}.businessHome>div+div{justify-self:start}}
+@media(min-width:761px) and (max-width:1050px){#benefits{display:grid;grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1050px){#modelzoeker{grid-template-columns:1fr}.orderSteps>div{display:grid;grid-template-columns:repeat(2,1fr)}#modelzoeker p{max-width:none}}
+@media(max-width:760px){.homeScene,.lookGrid,.businessHome{display:grid;grid-template-columns:1fr;gap:24px}.homeScene>div+div{padding:0 20px 24px}.facadeSplit{min-height:0;height:auto}.orderSteps span,.lookGrid .textLink{font-size:14px}.orderSteps strong{font-size:16px}.businessHome>div+div{justify-self:start}}
