@@ -13,12 +13,14 @@ function formRow(product,form){
 }
 function installDraft(product,form){
   if(query.has('bewerken')||query.has('project'))return;
-  form.addEventListener('input',()=>{
+  function remember(){
     if(!form.checkValidity())return;
     const row=formRow(product,form);
     const code=encodeRows([row]);
-    if(decodeRows(code).length)storeData(draftKey,{id:product.id,code});
-  });
+    if(decodeRows(code).length)storeData(draftKey,{id:product.id,code,step:form.dataset.currentStep});
+  }
+  form.addEventListener('input',remember);
+  form.addEventListener('rura-step',remember);
   const onAdded=()=>{
     if(read(draftKey,{})?.id===product.id)try{localStorage.removeItem(draftKey);}catch{}
     trackShop('add_to_cart',{model_id:product.id});
@@ -37,7 +39,7 @@ function showResume(){
   const link=document.createElement('a');
   link.id='resumeDesign';
   link.textContent='Verder met uw ontwerp · '+byId(draft.id).name;
-  link.href=itemUrl(draft.id)+'&hervatten=1#keuze='+draft.code;
+  link.href=itemUrl(draft.id)+'&hervatten=1&stap='+(Number(draft.step)||0)+'#keuze='+draft.code;
   const remove=document.createElement('button');
   remove.textContent='Vergeten';
   remove.onclick=()=>{try{localStorage.removeItem(draftKey);}catch{}panel.remove()};
@@ -77,6 +79,10 @@ function shippingBox(parent,getRows){
     link.href='mailto:info@rurakozijnen.nl?subject=Bezorging%20'+encodeURIComponent(code)+'&body='+encodeURIComponent(body);
     if(!tariff)out.append(link);
   };
+  if(!window.ruraTransport?.length){
+    box.querySelector('button').textContent='Maak bezorgaanvraag';
+    box.querySelector('summary').textContent='Transportkosten opvragen';
+  }
   parent.append(box);
 }
 
@@ -84,6 +90,23 @@ function checkoutExtras(){
   const summary=screen.querySelector('.summary');
   if(!summary||summary.querySelector('.shippingBox'))return;
   shippingBox(summary,basket);
+  if(page==='winkelwagen'){
+    const check=document.createElement('details');
+    check.className='orderAdvice';
+    check.innerHTML='<summary>Uw bestelling laten controleren?</summary><p>Vraag Rura om uw maten, draairichting en opties na te kijken. U verstuurt zelf de aanvraag. Wacht op antwoord voordat u bestelt.</p>';
+    const rows=basket();
+    const mail=document.createElement('a');
+    mail.textContent='Vraag controle aan per e-mail';
+    try{
+      const body='Beste Rura, kunt u mijn bestelling nakijken en aangeven of er nog gegevens ontbreken?\n'+shareUrl(rows);
+      mail.href='mailto:info@rurakozijnen.nl?subject=Controle%20voor%20bestelling&body='+encodeURIComponent(body);
+      if(mail.href.length>1900)throw Error();
+    }catch{
+      mail.href='mailto:info@rurakozijnen.nl?subject=Controle%20voor%20bestelling';
+      mail.textContent='Mail Rura en voeg uw offerte als PDF toe';
+    }
+    check.append(mail);summary.querySelector('.shippingBox').before(check);
+  }
   const payment=document.createElement('small');
   payment.className='methodNote';
   payment.textContent='Bij Rura kunt u afhankelijk van uw bestelling betalen met '+paymentMethods+'. In deze preview vindt geen betaling plaats.';

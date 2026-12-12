@@ -230,7 +230,7 @@ function projectTools(parent,getRows,existing){
   };
   panel.querySelector('[data-wa]').href='https://wa.me/';
   panel.querySelector('[data-wa]').onclick=event=>{
-    try{event.currentTarget.href='https://wa.me/?text='+encodeURIComponent('Bekijk mijn samenstelling bij Rura Kozijnen '+shareUrl(rows()));}
+    try{event.currentTarget.href='https://wa.me/?text='+encodeURIComponent('Kunt u mij adviseren over deze samenstelling bij Rura Kozijnen? '+shareUrl(rows()));}
     catch(error){event.preventDefault();message(error.message);}
   };
   panel.querySelector('[data-pdf]').onclick=async event=>{

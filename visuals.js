@@ -114,11 +114,40 @@ function installVisualTools(product,controls,form){
   const end=document.createElement('h3');end.className='sectionTitle';end.hidden=true;end.textContent='Overzicht';marker.before(end);
   const color=controls.get('prod_color_profile_exterior')||controls.get('aluminum_product_extirior_color');
   if(color){
-    const sample=document.createElement('a');sample.className='sampleRequest textLink';sample.textContent='Kleurstaal aanvragen';
-    function updateSample(){
-      sample.href='mailto:info@rurakozijnen.nl?subject='+encodeURIComponent('Aanvraag kleurstaal – '+product.name)+'&body='+encodeURIComponent('Beste Rura,\n\nKunt u mij laten weten of u een gratis kleurstaal kunt opsturen voor '+product.name+'?\nBinnenzijde: '+(controls.get('prod_color_inside')?.value||controls.get('aluminum_product_interior_color')?.value||'in overleg')+'\nBuitenzijde: '+color.value+(controls.has('prod_color_moving_part_profile_exterior')?'\nVleugel: '+controls.get('prod_color_moving_part_profile_exterior').value:'')+'\n\nMijn naam en adres zijn:\n');
+    const sample=document.createElement('details');
+    sample.className='samplePicker';
+    sample.innerHTML='<summary>Kleurstalen aanvragen</summary><p>Kies maximaal drie buitenkleuren. Rura kan u vertellen welke stalen beschikbaar zijn en of ze gratis zijn.</p><div></div><a class="textLink">Vraag stalen aan per e-mail</a>';
+    const link=sample.querySelector('a');
+    const chosen=new Set();
+    const buttons=[];
+    for(const option of color.options){
+      const name=option.value, hue=profileColor(name);
+      if(!hue||option.disabled)continue;
+      const button=document.createElement('button');
+      button.type='button';button.textContent=name;button.style.setProperty('--tone',hue);
+      button.onclick=()=>{
+        if(chosen.has(name))chosen.delete(name);
+        else if(chosen.size<3)chosen.add(name);
+        sync();
+      };
+      buttons.push(button);sample.querySelector('div').append(button);
     }
-    updateSample();form.addEventListener('input',updateSample);color.closest('.originalRow').append(sample);
+    function sync(){
+      for(const b of buttons){
+        const picked=chosen.has(b.textContent);
+        b.disabled=!picked&&chosen.size>=3;
+        b.setAttribute('aria-pressed',String(picked));
+      }
+      link.hidden=!chosen.size;
+      link.textContent='Vraag '+chosen.size+(chosen.size===1?' kleurstaal':' kleurstalen')+' aan per e-mail';
+      link.href='mailto:info@rurakozijnen.nl?subject=Kleurstalen&body='+encodeURIComponent(
+        'Beste Rura,\n\nZijn de volgende kleurstalen voor '+product.name+' beschikbaar en kunt u deze gratis opsturen?\n'+[...chosen].join('\n')+'\n\nMijn naam en adres zijn: ');
+    }
+    sample.ontoggle=()=>{
+      if(sample.open&&!chosen.size&&buttons.some(b=>b.textContent===color.value))chosen.add(color.value);
+      sync();
+    };
+    if(buttons.length)color.closest('.originalRow').append(sample);
   }
 }
 function setupDepth(product,controls,form,drawing,button,bar){

@@ -444,8 +444,20 @@ function deliveryText(delivery){
   const date=location.hostname==='127.0.0.1'&&location.port==='8786'&&delivery?.checked===deliveryDay()?delivery.date:'';
   return [period,date?'rond '+date:''].filter(Boolean).join(' · ')||'Op aanvraag';
 }
+function weekEstimate(delivery){
+  // ISO weeks are an indication from the quoted lead time, never an old delivery date.
+  const range=delivery?.period?.trim().match(/^(\d+)(?:\s*[-–]\s*(\d+))?\s*weken?$/i);
+  if(!range||delivery.date&&delivery.checked===deliveryDay()&&location.port==='8786')return '';
+  function week(offset){
+    const d=new Date(deliveryDay()+'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate()+7*offset+4-(d.getUTCDay()||7));
+    return Math.ceil(((d-Date.UTC(d.getUTCFullYear(),0,1))/86400000+1)/7);
+  }
+  const first=week(+range[1]),last=week(+(range[2]||range[1]));
+  return ' · circa week '+first+(first===last?'':first>last?' t/m '+last:'–'+last);
+}
 function deliveryLine(delivery){
-  return '<p class="deliveryLine"><b>Verwachte levering</b> '+escapeText(deliveryText(delivery))+'</p>';
+  return '<p class="deliveryLine"><b>Verwachte levering</b> '+escapeText(deliveryText(delivery)+weekEstimate(delivery))+'</p>';
 }
 function empty(){return '<p class="emptyCart">Uw winkelwagen is leeg.</p><a class="cta" href="assortiment.html">Bekijk het assortiment</a>';}
 function summary(rows){

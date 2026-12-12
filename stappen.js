@@ -127,7 +127,8 @@ function installSteps(product,form,fields,controls,choices,accept){
     });
   }
   updateChecks();
-  review.after(checklist);
+  const contents=deliveryContents(product,fields,controls,form);
+  review.after(contents,checklist);
   const error=document.createElement('p');error.className='inputError';error.setAttribute('role','alert');panel.before(error);
   const actions=document.createElement('div');actions.className='wizardActions';
   actions.innerHTML='<button type="button" class="backStep">Terug</button><button type="button" class="cta forwardStep"></button>';
@@ -160,6 +161,28 @@ function installSteps(product,form,fields,controls,choices,accept){
   modeSwitch.lastElementChild.onclick=()=>{editingReview=false;allFields=false;show(0,false);};
   form.addEventListener('input',()=>{if(allFields)updateReview();});
 
+  const recapBox=document.createElement('details');
+  recapBox.className='stepRecap';
+  recapBox.innerHTML='<summary>Uw eerdere keuzes</summary><div></div>';
+  box.querySelector('h2').before(recapBox);
+  function recap(){
+    const list=recapBox.lastElementChild;
+    list.replaceChildren();
+    for(let i=0;i<current;i++){
+      if(!completed.has(i))continue;
+      const stage=stages[i];
+      const options=fields.filter(f=>stepOf(f.key)===stage.i).map(f=>controls.get(f.key)).filter(c=>!c.disabled&&c.value);
+      const summary=options.map(c=>c.value).join(' · ');
+      if(!summary)continue;
+      const b=document.createElement('button');
+      b.type='button';
+      b.innerHTML='<b>'+stage.name+'</b><span>'+escapeText(summary)+'</span><u>Wijzig</u>';
+      b.onclick=()=>{editingReview=false;show(i,true)};
+      list.append(b);
+    }
+    recapBox.hidden=allFields||current===stages.length-1||!list.children.length;
+    recapBox.open=false;
+  }
   const rail=box.querySelector('.stepRail');
   stages.forEach(({name},i)=>{const b=document.createElement('button');b.type='button';b.title=name;
     const label={Afmetingen:'Maat',Afwerking:'Kleur',Overzicht:'Check'}[name]||name;
@@ -172,7 +195,10 @@ function installSteps(product,form,fields,controls,choices,accept){
     box.classList.toggle('allFields',allFields);
     
     for(const row of form.querySelectorAll('[data-phase]'))row.classList.toggle('otherStep',!allFields && Number(row.dataset.phase)!==phase);
-    model.hidden=!allFields && phase!==0;review.hidden=!last;checklist.hidden=!last;
+    model.hidden=!allFields && phase!==0;review.hidden=contents.hidden=checklist.hidden=!last;
+    recap();
+    form.dataset.currentStep=String(current);
+    if(focus)form.dispatchEvent(new Event('rura-step'));
     if(last)updateReview();
     panel.querySelector('.quantityControls').hidden=!last;form.querySelector('.montage').hidden=!last;
     back.hidden=allFields||!index;next.hidden=last;submit.hidden=!last;
@@ -185,6 +211,8 @@ function installSteps(product,form,fields,controls,choices,accept){
     form.classList.toggle('showTotal',last);
     form.classList.toggle('showAll',allFields);
     error.textContent='';
+    if(focus&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      box.querySelector('h2').animate([{opacity:.4,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:190});
     if(focus){box.querySelector('h2').tabIndex=-1;box.querySelector('h2').focus({preventScroll:true});const header=document.querySelector('header');
       const inset=getComputedStyle(header).position==='sticky'?header.getBoundingClientRect().height:0;
       const top=window.scrollY+box.getBoundingClientRect().top;
@@ -207,5 +235,40 @@ function installSteps(product,form,fields,controls,choices,accept){
   form.addEventListener('input',e=>{e.target.removeAttribute('aria-invalid');error.textContent='';});
   back.onclick=()=>show(current-1,true);next.onclick=()=>{if(!validate(false))return;const target=editingReview?stages.length-1:current+1;editingReview=false;show(target,true);};
   form.onsubmit=e=>{e.preventDefault();if(e.submitter?.id!=='stickyPurchase' && !allFields && current<stages.length-1){next.click();return;}if(validate(true))accept(error);};
-  show(0,false);
+  const resume=query.has('hervatten')&&location.hash.startsWith('#keuze=')&&sharedRows().some(r=>r.id===product.id)?Number(query.get('stap')):0;
+  if(Number.isInteger(resume)&&stages[resume]){
+    for(let i=0;i<resume;i++)completed.add(i);
+    show(resume,false);
+  }else show(0,false);
+}
+
+// Use the actual, enabled choices. A drawing is not a packing slip.
+function deliveryContents(product,fields,controls,form){
+  const box=document.createElement('details');
+  box.className='deliveryContents';
+  box.innerHTML='<summary>Wat wordt er meegeleverd?</summary><div></div><p>Controleer het beslag en de losse onderdelen op de definitieve offerte. Transport en montage vraagt u apart aan.</p>';
+  const list=box.querySelector('div');
+  function line(label,description,src){
+    const row=document.createElement('div');
+    row.innerHTML=(src?'<img alt="" src="'+src+'">':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4l9 5v5"/></svg>')+
+      '<span><b>'+escapeText(label)+'</b>'+escapeText(description)+'</span>';
+    list.append(row);
+  }
+  function update(){
+    if(!box.open)return;
+    list.replaceChildren();
+    const size=dimensionKeys.map(k=>controls.get(k)?.value).join(' × ')+' mm';
+    line(product.name,size,productImage(product));
+    for(const f of fields){
+      const c=controls.get(f.key);
+      if(c.disabled||!c.value||/^(nee|geen|zonder)( |$)/i.test(c.value))continue;
+      if(f.key.endsWith('type_of_glass')){
+        const id=/triple/i.test(c.value)?2981:/HR\+\+/i.test(c.value)?2979:null;
+        line(f.label,c.value,id?productImage(byId(id)):null);
+      }else if(['prod_kruk','type_cilinder','prod_brievenbus','ventilation_grille','ventilation_grille_for_glass_products','prod_inzethor','onderdorpel_types','stangbediening_rooster','u_rubber_rooster'].includes(f.key))line(f.label,c.value);
+    }
+  }
+  box.ontoggle=update;
+  form.addEventListener('input',update);
+  return box;
 }

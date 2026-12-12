@@ -106,7 +106,7 @@ function configureModel(p){
   function showDelivery(value){
     delivery=value;
     $('quoteDelivery').innerHTML=deliveryLine(value);
-    priceCard.querySelector('.arrival').textContent=deliveryText(value);
+    priceCard.querySelector('.arrival').textContent=deliveryText(value)+weekEstimate(value);
   }
   // Only compare quotes that differ in one field, including dimensions and dependencies.
   const recordedPrices=(bronPrijzen[p.id]||[]).map(([pairs,cents])=>[Object.fromEntries(pairs),cents]);
@@ -292,6 +292,9 @@ function configureModel(p){
   });
   function syncPrice(){
     const priced=Number.isSafeInteger(unitCents)&&unitCents>0;
+    const amount=priceCard.querySelector('.unitValue strong');
+    if(priced&&amount.textContent!==money(unitCents)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      amount.animate([{opacity:.45},{opacity:1}],{duration:240});
     priceCard.querySelector('strong').textContent=priced?money(unitCents):quotePending?'Prijs ophalen…':$('quotePrice').textContent;
     priceCard.querySelector('.unitValue span').hidden=!priced;
     priceCard.querySelector('.netValue').textContent=priced?money(netPrice)+' excl. btw':$('quoteInfo').textContent;
@@ -376,9 +379,7 @@ function configureModel(p){
   installMeasurements(form,p);
   for(const [key,control] of controls)if(key.endsWith('type_of_glass'))installGlassAdvice(p,control);
   if(localPrice)installPriceChecks();
-  const sample=form.querySelector('.sampleRequest');
-  if(sample)sample.textContent='Kleurstaal aanvragen per e-mail';
   const whatsapp=form.querySelector('[data-wa]');
-  whatsapp.textContent='Delen via WhatsApp';
+  whatsapp.textContent='Advies via WhatsApp · kies ontvanger';
   refresh();scheduleQuote();
 }
