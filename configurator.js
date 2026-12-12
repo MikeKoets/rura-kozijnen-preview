@@ -4,6 +4,20 @@ function configureModel(p){
   const editing=basket().find(row=>row.line && row.line===query.get('bewerken') && row.id===p.id);
   const shared=sharedRows().find(row=>row.id===p.id);
   const old=editing?.values||shared?.values||{};
+  let styleNotice='';
+  if(!editing&&!shared&&!query.has('buitenkleur')&&architecture(p)){
+    let pending;
+    try{pending=sessionStorage.getItem('rura-volgend-project');}catch{}
+    const plan=pending&&projects().find(item=>item.id===pending);
+    const template=plan&&plan.rows.find(row=>row.values?.prod_color_profile_exterior);
+    if(template&&fields.some(f=>f.key===buiten)){
+      const values=Object.fromEntries(fields.map(f=>[f.key,String(f.value)]));
+      dimensions.forEach((key,i)=>values[key]=String(measurement(i?'hoogte':'breedte')||values[key]));
+      const result=metStijl({id:p.id,values},template.values);
+      for(const key of stijlVelden)if(result.row.values[key])old[key]=result.row.values[key];
+      styleNotice='Stijl van '+plan.name+' overgenomen.'+(result.skipped.length?' Controleer de afwijkende keuzes voor '+result.skipped.join(', ')+'.':'');
+    }
+  }
   const controls=new Map();
   const records=ruraOriginal.models[p.id];
   const rowsHtml=records.map(([html,help],index)=>{
@@ -14,6 +28,11 @@ function configureModel(p){
   }).join('');
   screen.innerHTML='<h1 class="productTitle">'+escapeText(p.id===1181?'Draaikiepkozijn':p.name)+'</h1><div class="productLayout configurator"><aside class="productGallery"><figure class="productPhoto"><div class="drawing'+(p.cat==='glas'?' studioPhoto':'')+'"><img src="'+productImage(p)+'" alt="'+escapeText(p.name)+'"></div><figcaption id="measures"></figcaption></figure></aside><form id="orderForm" class="originalConfig">'+rowsHtml+'<div class="orderBottom"><div class="quantityControls"><button type="button" id="minus" aria-label="Aantal verlagen">−</button><input type="number" aria-label="Productaantal" name="qty" value="'+(editing?.qty||shared?.qty||1)+'" min="1" max="99" required><button type="button" id="plus" aria-label="Aantal verhogen">+</button></div><strong id="quotePrice">Vanaf '+money(p.price)+'</strong></div><div id="quoteDelivery" aria-live="polite"></div><p id="quoteInfo">Catalogusprijs. De definitieve maatwerkprijs wordt bij Rura berekend.</p><button class="cta" id="next" type="submit">'+(editing?'Wijzigingen bewaren':'In winkelwagen')+'</button><p class="montage">Montage nodig? <a href="https://rurakozijnen.nl/montage-formulier/">Vul dit formulier in</a></p></form></div>';
   const form=$('orderForm');
+  if(styleNotice){
+    const info=document.createElement('p');info.className='returnPlan';info.textContent=styleNotice;
+    const reset=document.createElement('a');reset.href=location.href;reset.textContent='Opnieuw zonder projectstijl';
+    info.append(reset);screen.querySelector('h1').after(info);
+  }
   if(location.hash.startsWith('#keuze=')&&!shared)form.insertAdjacentHTML('beforebegin','<p role="alert">Deze gedeelde link is onvolledig. U ziet de standaarduitvoering.</p>');
   for(const [index,f] of fields.entries()){
     const control=form.elements.namedItem(f.key);
@@ -368,7 +387,7 @@ function configureModel(p){
   specs.className='technicalDetails';specs.open=true;
   specs.innerHTML='<summary>Uw uitvoering en technische gegevens</summary><dl class="currentSpecs"></dl>';
   const links=document.createElement('div');links.className='specLinks';
-  if(architecture(p))links.innerHTML='<a href="assets/meetblad.pdf" download>Meetblad (PDF)</a>';
+  if(architecture(p))links.innerHTML='<a href="assets/meetblad.pdf" download>Meetblad (PDF)</a><a href="advies.html#montage">Montage in beeld</a>';
   if(controls.has('prod_profile_types'))links.insertAdjacentHTML('beforeend','<a href="assets/profielen.pdf" download>Profieldoorsneden (PDF)</a>');
   const exportButton=document.createElement('button');exportButton.type='button';exportButton.textContent='Specificaties downloaden';
   exportButton.onclick=()=>{

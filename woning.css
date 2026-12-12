@@ -32,3 +32,24 @@
 .paletteStart button[aria-pressed=true]{border:2px solid #274332;background:#f2f5ef;font-weight:600}
 .paletteStart button:before{content:'';display:inline-block;width:14px;height:14px;border-radius:50%;background:#ebe9e0;vertical-align:-2px;margin-right:8px;border:1px solid #dcded7}
 .paletteStart button+button:before{background:#394045}
+.lightStudy,.buildStudy{margin:12px 0;font-size:14px}
+.lightStudy>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lightStudy figure{margin:0;text-align:center;min-width:0}
+.lightStudy figcaption{font-size:clamp(11px,3vw,13px);padding-top:6px;overflow-wrap:anywhere}
+.lightStudy i{display:block;position:relative;overflow:hidden;border-radius:6px;background:linear-gradient(125deg,#fff3,transparent 58%,#0002),var(--coat);aspect-ratio:1.45;box-shadow:inset 0 0 0 1px #0001}
+.lightStudy i:before{content:'';position:absolute;inset:30% -10% -10% 27%;background:linear-gradient(130deg,#dbe4e9,#839891);box-shadow:0 0 0 2px #313c37,0 0 0 6px var(--coat),0 0 0 7px #0002,2px 3px 6px 6px #0002}
+.lightStudy .grain i:after{content:'';position:absolute;inset:0 80% 0 0;background:repeating-linear-gradient(89deg,transparent 0 2px,#0001 3px 4px)}
+.lightStudy figure:nth-child(2) i{filter:brightness(.68) saturate(.85);background-image:linear-gradient(#445e8330,#35548520)}
+.lightStudy figure:nth-child(3) i{background-image:linear-gradient(125deg,#ffb34a63,#9b531117);filter:brightness(.91)}
+.lightStudy p,.buildStudy p{font-size:13px;line-height:1.55}
+.buildStudy svg{display:block;width:min(100%,480px);margin:0 auto 14px;border-radius:10px}
+.buildStudy>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.buildStudy button{padding:10px 12px;border:1px solid #d5dad6;color:#28392e;font:inherit;background:white;min-height:44px;border-radius:6px;cursor:pointer}
+.buildStudy button[aria-pressed=true]{color:white;background:#2c4033}
+.buildStudy[data-step="0"] .fitting{transform:translateY(-42px)}
+.buildStudy:not([data-step="2"]) .lip,.buildStudy[data-step="0"] .vMeasure,.buildStudy[data-step="1"] .hMeasure{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .buildStudy svg *{transition:transform .65s ease,opacity .45s}
+ .buildStudy[data-step="0"] .hMeasure,.buildStudy[data-step="1"] .vMeasure{animation:meetlijn 1.6s ease-out}
+ @keyframes meetlijn{from{stroke-dasharray:0 580}to{stroke-dasharray:580 580}}
+}

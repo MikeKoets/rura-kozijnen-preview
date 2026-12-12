@@ -114,6 +114,7 @@ function installVisualTools(product,controls,form){
   const end=document.createElement('h3');end.className='sectionTitle';end.hidden=true;end.textContent='Overzicht';marker.before(end);
   const color=controls.get('prod_color_profile_exterior')||controls.get('aluminum_product_extirior_color');
   if(color){
+    lichtVergelijking(color);
     const sample=document.createElement('details');
     sample.className='samplePicker';
     sample.innerHTML='<summary>Kleurstalen aanvragen</summary><p>Kies maximaal drie buitenkleuren. Rura kan u vertellen welke stalen beschikbaar zijn en of ze gratis zijn.</p><div></div><a class="textLink">Vraag stalen aan per e-mail</a>';
