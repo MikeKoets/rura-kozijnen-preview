@@ -1,0 +1,34 @@
+.villa{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(16px,3vw,48px);align-items:center;margin:32px 0}
+.villa small,.planBar small,.returnPlan small{display:block;color:#546358;font-size:13px;margin-top:8px}
+.elevation{position:relative;overflow:hidden;border-radius:12px}
+.elevation svg{display:block;width:100%;height:auto}
+.elevation button{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;padding:5px;width:46px;height:46px;display:grid;place-items:center;isolation:isolate;color:#203229;font:700 14px Inter,sans-serif;cursor:pointer}
+.elevation button:before{content:'';position:absolute;inset:6px;border:2px solid white;border-radius:50%;background:#fffcf6;box-shadow:0 3px 14px #0005;z-index:-1;transition:transform .18s}
+.elevation button[aria-pressed=true]:before,.elevation button:hover:before{background:#243c31;transform:scale(1.15)}
+.elevation button[aria-pressed=true],.elevation button:hover{color:white}
+.slot{background:white;border:1px solid #deded5;padding:clamp(16px,2.4vw,36px);border-radius:12px}
+.slot h2{margin:8px 0 16px;font-size:clamp(22px,2vw,32px);overflow-wrap:anywhere}
+.slot p{margin:8px 0 16px;line-height:1.55}
+.slot .villaPrice{font-weight:700;color:#284435}
+.slot summary,.roomsPlan summary,.lightStudy summary{font-weight:600;cursor:pointer;padding:14px 0}
+.slot details{margin-top:16px;border-top:1px solid #ddd}
+.slot .textLink{margin:8px 0}
+.planBar,.returnPlan{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:20px;background:#eeede5;border-radius:10px;margin-bottom:24px;justify-content:space-between}
+.returnPlan{justify-content:flex-start;font-size:14px;padding:12px 16px}
+.returnPlan button{background:#273c31;color:white;border:0;border-radius:6px;padding:12px 16px;font-weight:600;cursor:pointer}
+.returnPlan small:empty{display:none}
+.roomsPlan>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:12px;margin:12px 0 24px}
+.roomsPlan a{background:#f6f5f0;padding:12px;border-radius:8px;font-size:13px;overflow-wrap:anywhere}
+.roomsPlan strong{display:block;margin:10px 0 4px}
+.roomsPlan img{display:block;object-fit:contain;width:100%;height:100px}
+.villaLink{display:inline-block;margin:12px 0}
+@media(max-width:840px){.villa{grid-template-columns:1fr;margin:16px 0}.planBar .cta,.slot .cta{width:100%;justify-content:center}.returnPlan{gap:10px;font-size:12px}}
+.slot button.textLink,.returnPlan button,.slot button.cta{font-family:inherit}
+.slot button.textLink{background:none;border:none;cursor:pointer;text-underline-offset:4px;padding:12px 4px;font-weight:600;font-size:14px}
+.villa small,.planBar small,.returnPlan small{font-weight:400;text-transform:none;letter-spacing:normal;line-height:1.55}
+.slot .cta{margin-right:8px}
+.slot .paletteStart{display:flex;gap:8px;margin-bottom:12px}
+.paletteStart button{border:1px solid #dcded7;background:white;color:#24382e;min-height:44px;font:inherit;font-size:14px;border-radius:7px;flex:1;cursor:pointer}
+.paletteStart button[aria-pressed=true]{border:2px solid #274332;background:#f2f5ef;font-weight:600}
+.paletteStart button:before{content:'';display:inline-block;width:14px;height:14px;border-radius:50%;background:#ebe9e0;vertical-align:-2px;margin-right:8px;border:1px solid #dcded7}
+.paletteStart button+button:before{background:#394045}

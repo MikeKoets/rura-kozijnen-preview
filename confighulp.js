@@ -151,6 +151,10 @@ function installSavedComparison(parent){
     }
     line('Model',byId(a.id).name,byId(b.id).name);
     line('Per stuk incl. btw',first?money(first):'Op aanvraag',second?money(second):'Op aanvraag');
+    if(first&&second){
+      const difference=second*b.qty-first*a.qty;
+      line('Verschil totaal', 'Basis',difference?(difference>0?'+ ':'− ')+money(Math.abs(difference)):'Gelijk');
+    }
     line('Aantal',a.qty,b.qty);
     line('Totaal incl. btw',first?money(first*a.qty):'Op aanvraag',second?money(second*b.qty):'Op aanvraag');
     const labels=new Map([...maatwerk.models[a.id],...maatwerk.models[b.id]].map(index=>{
@@ -173,7 +177,7 @@ function installSavedComparison(parent){
     }
     const show=document.createElement('button');
     show.type='button';show.className='textLink';
-    const identical=[...body.rows].slice(4).filter(tr=>!tr.classList.contains('different'));
+    const identical=[...body.rows].slice(first&&second?5:4).filter(tr=>!tr.classList.contains('different'));
     function toggle(all){
       identical.forEach(tr=>tr.hidden=!all);
       show.textContent=all?'Alleen verschillen tonen':'Alle kenmerken tonen';

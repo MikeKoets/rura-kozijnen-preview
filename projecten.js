@@ -205,7 +205,7 @@ function projectTools(parent,getRows,existing){
       if(target==='edit'){
         const i=Number(query.get('item'));
         if(project.rows[i]?.id!==items[0].id)throw Error('Open het project opnieuw om uw wijziging te bewaren.');
-        project.rows[i]=items[0];
+        project.rows[i]={...project.rows[i],...items[0]};
       }else if(target)project.rows.push(...items);
       else if(existing&&project){project.name=name;project.rows=items;}
       else data.push({id:crypto.randomUUID(),name,rows:items});
@@ -275,6 +275,7 @@ async function priceProject(rows){
 function renderProjects(){
   const incoming=sharedRows(),saved=projects();
   screen.innerHTML=crumbs('Mijn projecten')+'<h1>Mijn projecten</h1><p>Open een uitvoering om deze aan te passen. Uw projecten blijven in deze browser tot u ze zelf deelt.</p>';
+  screen.insertAdjacentHTML('beforeend','<a class="textLink villaLink" href="woning.html">Start met een voorbeeldwoning</a>');
   if(saved.length){
     const dashboard=document.createElement('div');dashboard.className='businessSummary';
     const count=saved.reduce((n,p)=>n+p.rows.reduce((a,r)=>a+r.qty,0),0);
@@ -289,6 +290,7 @@ function renderProjects(){
     const group=document.createElement('section');group.className='savedProject';screen.append(group);
     const heading=document.createElement('h2');heading.textContent=entry.name;group.append(heading);
     projectOverview(group,entry,heading);
+    woningOverzicht(group,entry,heading);
     const spaces=new Map();
     for(const [i,row] of entry.rows.entries()){
       const place=roomName(row);
@@ -338,6 +340,7 @@ function renderProjects(){
 }
 function renderInspiration(){
   screen.innerHTML=crumbs('Wooninspiratie')+'<h1>Wooninspiratie</h1><p>Verken vier woonstijlen. De beelden zijn ter inspiratie. U kunt het bijpassende model zelf aanpassen.</p>';
+  screen.insertAdjacentHTML('beforeend','<section class="storyBand"><img src="assets/gevel.webp" alt="Moderne woning met terras"><div><small>Interactieve voorbeeldwoning</small><h2>Eén stijl voor uw woning</h2><p>Kies een lichte of donkere basis en pas de vijf openingen per ruimte aan.</p><a class="cta" href="woning.html">Stel de woning samen</a></div></section>');
   const stories=[
     ['schuifpuien','Een woonkamer aan de tuin','Een brede schuifpui houdt de looproute naar buiten vrij. Kies de verdeling op basis van de plek waar u het terras op wilt stappen.','assets/avondgevel.jpg'],
     ['kozijnen','Licht in een bakstenen gevel','Een licht profiel geeft het raam een duidelijke omlijsting. Combineer vast glas met een draaikiepraam voor ventilatie.'],
@@ -456,7 +459,7 @@ async function downloadQuote(rows,name,brand,cover){
 // A team copy only contains configurations. Never transfer local cost prices or logos.
 let teamState;
 function saveCopy(name,rows,origin){
-  const copy={id:crypto.randomUUID(),name:name.slice(0,60),rows:rows.map(r=>({...r,...(r.values?{line:crypto.randomUUID()}:{})})),origin};
+  const copy={woning:gevelPlan.every((_,i)=>rows.some(r=>r.positie===i)),id:crypto.randomUUID(),name:name.slice(0,60),rows:rows.map(r=>({...r,...(r.values?{line:crypto.randomUUID()}:{})})),origin};
   if(!storeData(projectKey,[copy,...projects()]))return;
   renderProjects();
   document.querySelector('.savedProject[data-local]')?.scrollIntoView({block:'start'});

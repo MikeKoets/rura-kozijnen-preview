@@ -317,10 +317,14 @@ function configureModel(p){
     if(writeCart(rows)){form.dispatchEvent(new Event('rura-added'));location.href='winkelwagen.html';}
   });
   form.querySelector('.wizardActions').before(priceCard);
-  projectTools(priceCard,()=>{
+  const projectRows=()=>{
     if(quotePending||!form.checkValidity()||(localPrice&&!unitCents))return [];
     return [{id:p.id,qty:form.elements.qty.valueAsNumber,values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery,discount}];
-  });
+  };
+  projectTools(priceCard,projectRows);
+  const source=projects().find(plan=>plan.woning&&plan.id===query.get('project'));
+  const original=source?.rows[Number(query.get('item'))];
+  if(original&&shared&&encodeRows([original])===encodeRows([shared])&&original.positie!=null)gebruikWoning(form,source,projectRows);
   if(studioModel(p.id)){
     const row=priceCard.querySelector('.quickTools'),nav=form.querySelector('.wizardActions');
     const share=row.querySelector('[aria-controls=shareChoices]');
