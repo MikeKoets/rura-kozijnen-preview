@@ -17,7 +17,7 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
     <label><input type="checkbox"> Ik geef toestemming om deze foto en het gekozen model voor de bewerking naar OpenAI te sturen.</label>
     <small>Gebruik een foto zonder herkenbare personen. Elke bewerking kost API-tegoed.</small>
     <button class="cta" type="button" disabled>Genereer mijn nieuwe gevel</button>`;
-  find('#finishChoice').parentElement.after(actions);
+  find('.finishComparison').after(actions);
   const consent = actions.querySelector('input'), generate = actions.querySelector('button');
   const controls = [find('#houseModel'), find('#finishChoice'), find('.photoChange'), consent];
   if(privateTest){
@@ -57,11 +57,64 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
   picker.innerHTML='<button type="button">Nog een raam</button><button type="button">Laatste verwijderen</button><span role="status"></span>';
   stage.after(picker);
   const [more,undo]=picker.querySelectorAll('button'),hint=picker.querySelector('span');
+  const adjustTarget=document.createElement('button');
+  adjustTarget.type='button';adjustTarget.className='adjustTarget';adjustTarget.textContent='Andere opening kiezen';
+  adjustTarget.onclick=()=>{reset();dialog.scrollTop=0};
+  picker.after(adjustTarget);
   const cover=document.createElement('button');
   cover.type='button';cover.className='saveFacade';
   cover.textContent='Offerte met gevelfoto (PDF)';
   save.after(cover);
+  const variants=document.createElement('div');
+  variants.className='photoVariants';
+  variants.setAttribute('role','group');
+  variants.setAttribute('aria-label','Vergelijk uw gevelbeelden');
+  slider.parentElement.after(variants);
   let targets=[], adding=false, url, busy = false, checking = false;
+  const history=[];
+  function clearHistory(){
+    for(const variant of history)URL.revokeObjectURL(variant.url);
+    history.length=0;variants.replaceChildren();variants.hidden=true;
+  }
+  function showVariant(variant){
+    url=variant.url;
+    output.src=save.href=url;
+    output.hidden=false;
+    save.before(status);
+    save.download='Rura-AI-'+variant.model+'.jpg';
+    slider.value='100';
+    stage.style.setProperty('--originalShare','0%');
+    for(const [i,b] of [...variants.children].entries())b.setAttribute('aria-pressed',String(history[i]===variant));
+    refresh();
+  }
+  function rememberVariant(next,model,name,color){
+    const variant={url:next,model,color,targets:targets.slice(),code:encodeRows([getDesign().row])};
+    history.push(variant);
+    const b=document.createElement('button');
+    b.type='button';
+    const img=new Image();img.src=next;img.alt='';
+    b.append(img,name+' · '+color);
+    b.onclick=()=>{
+      if(busy||checking)return;
+      const modelField=find('#houseModel'),finish=find('#finishChoice');
+      if(![...modelField.options].some(o=>o.value===String(model)))return;
+      modelField.value=model;modelField.onchange();
+      finish.value=color;finish.onchange();
+      if(variant.code!==encodeRows([getDesign().row])){
+        status.textContent='Deze samenstelling is gewijzigd. Maak een nieuw beeld.';return;
+      }
+      targets=variant.targets.slice();adding=false;
+      showVariant(variant);
+      status.textContent='Eerder gemaakte impressie geselecteerd.';
+      dialog.scrollTop=0;
+    };
+    variants.append(b);
+    if(history.length>3){
+      URL.revokeObjectURL(history.shift().url);
+      variants.firstChild.remove();
+    }
+    showVariant(variant);
+  }
   more.onclick=()=>{adding=!adding;refresh();};
   undo.onclick=()=>{targets.pop();adding=false;reset();};
   cover.onclick=async()=>{
@@ -84,6 +137,7 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
     generate.disabled = checking || busy || photo.hidden || !consent.checked || !targets.length || adding;
     generate.textContent = busy ? 'Uw gevel wordt bewerkt…' : 'Afbeelding maken';
     controls.forEach(control => control.disabled = busy || checking);
+    find('.finishComparison').inert=busy||checking;
     instructions.hidden = !output.hidden;
     find('#useDesign').hidden = output.hidden;
     find('.houseHeading button').disabled = busy;
@@ -92,6 +146,7 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
     marker.hidden=true;
     stage.querySelectorAll('.extraPoint').forEach(el=>el.remove());
     picker.hidden=photo.hidden||!output.hidden;
+    adjustTarget.hidden=output.hidden;
     cover.hidden=output.hidden;
     more.hidden=targets.length>=6;
     more.disabled=undo.disabled=busy||checking;
@@ -106,11 +161,15 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
       dot.textContent=targets.length>1?i+1:'';
       stage.append(dot);
     });
+    actions.hidden=!output.hidden;
     save.hidden = output.hidden;
+    variants.hidden=!history.length||(history.length===1&&!output.hidden);
+    find('.keepDesign').disabled=busy||checking;
+    for(const b of variants.children)b.disabled=busy||checking;
   }
   function reset() {
-    if (url) URL.revokeObjectURL(url);
     url = null;
+    for(const b of variants.children)b.setAttribute('aria-pressed','false');
     output.hidden = true;
     output.removeAttribute('src');
     save.removeAttribute('href');
@@ -143,7 +202,7 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
     return canvas.toDataURL('image/jpeg',.91);
   }
   generate.onclick = async () => {
-    if (generate.disabled) return;
+    if (generate.disabled || !output.hidden) return;
     busy = true;
     refresh();
     actions.append(status);
@@ -173,14 +232,7 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
       const check = new Image();
       check.src = next;
       try { await check.decode(); } catch(error) { URL.revokeObjectURL(next); throw error; }
-      if (url) URL.revokeObjectURL(url);
-      url = next;
-      output.src = save.href = url;
-      output.hidden = false;
-      save.download = 'Rura-AI-'+model+'.jpg';
-      slider.value = '100';
-      stage.style.setProperty('--originalShare','0%');
-      save.before(status);
+      rememberVariant(next,model,name,color);
       status.textContent = 'AI-impressie klaar. Vergelijk met de originele foto en controleer de raamverdeling.';
       if (dialog.open) dialog.scrollTop = 0;
     } catch {
@@ -202,11 +254,11 @@ function installPhotoEdit(dialog, getDesign, privateTest=false, connection=null)
     }
   };
   dialog.addEventListener('cancel',e=>{ if(busy)e.preventDefault(); });
-  dialog.addEventListener('close',()=>{ consent.checked = false; refresh(); });
+  dialog.addEventListener('close',()=>{ consent.checked = false; clearHistory();reset(); });
   refresh();
   return {
     load() { targets=[];adding=false;consent.checked = false; select(.5,.5); },
-    clear() { targets=[];adding=false; consent.checked = false; reset(); },
+    clear() { clearHistory();targets=[];adding=false; consent.checked = false; reset(); },
     reset, get busy(){ return busy; }
   };
 }

@@ -97,3 +97,16 @@ body:has(.houseStudio[open]){overflow:hidden}
 .orderAdvice{border-top:1px solid var(--line);margin-top:16px;font:400 14px/1.5 Inter,sans-serif}
 .orderAdvice summary{padding:14px 0;font-weight:600;cursor:pointer}
 .orderAdvice a{display:inline-block;text-decoration:underline;text-underline-offset:3px;padding-bottom:12px}
+
+.finishComparison summary,.keepDesign{font:600 14px/1.5 Inter,sans-serif;cursor:pointer;padding:10px 0;color:#31523d}
+.keepDesign{border:0;background:transparent;text-decoration:underline;text-underline-offset:3px}
+.finishComparison>div,.photoVariants{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.finishComparison button,.photoVariants button{padding:5px;border:1px solid #d5dad3;background:white;border-radius:8px;font:550 12px/1.4 Inter,sans-serif;color:#31493b;overflow-wrap:anywhere;cursor:pointer}
+.finishComparison svg,.photoVariants img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#f4f3ec;border-radius:4px;margin-bottom:6px}
+.finishComparison button[aria-pressed=true],.photoVariants button[aria-pressed=true]{border-color:#355943;box-shadow:inset 0 0 0 1px #355943;background:#f1f6ef}
+.keepDesign+span a{text-decoration:underline}
+.houseStudio.aiEdit .editActions[hidden]{display:none}
+.adjustTarget{display:block;background:none;border:0;text-decoration:underline;text-underline-offset:3px;margin:0 auto;padding:10px;color:#31493b;font-size:13px;cursor:pointer}
+@media(max-width:720px){
+  .houseStudio .houseHeading{position:sticky;top:-16px;z-index:5;background:white;padding-block:6px;margin-block:-6px}
+}

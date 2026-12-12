@@ -31,7 +31,7 @@ function installFacade(product,form){
       </div>
       <label class="photoCompare">Voor<input type="range" min="0" max="100" value="100" aria-label="Voor en na" id="compareHouse">Na</label>
     </div><div class="houseOptions">
-      <p>Kies een foto met het raam in het midden. De AI zoekt het kozijn op uw apparaat. U kunt ook een ander raam aantikken.</p>
+      <p>Kies een foto met het raam in het midden. Het raam wordt op uw apparaat gezocht. U kunt ook een ander raam aantikken.</p>
       <button type="button" class="photoChange" hidden>Andere foto kiezen</button>
       <input hidden id="housePhoto" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Gevelafbeelding">
       <span role="alert"></span><span class="fitStatus" role="status"></span>
@@ -244,7 +244,74 @@ function installFacade(product,form){
     };
     img.src=objectUrl;picker.value='';
   };
+  // Previews stay in this dialog. Saving a project writes only configuration data.
+  const compare=document.createElement('details');
+  compare.className='finishComparison';
+  compare.innerHTML='<summary>Vergelijk drie kleuren</summary><div></div><small>Modelweergave op basis van uw maat. Een kleur kiezen start geen fotobewerking.</small>';
+  const favourite=document.createElement('button');
+  favourite.type='button';favourite.className='keepDesign';favourite.textContent='Als favoriet bewaren';
+  const notice=document.createElement('span');notice.setAttribute('role','status');
+  color.parentElement.after(compare);
+  $('useDesign').after(favourite,notice);
+  function designRow(){
+    const row={id:selected.id,qty:form.elements.qty.valueAsNumber,values:{...values}};
+    const codes=codedSelection(row);
+    if(!codes.ventilation_grille_for_glass_products?.includes('_ral_'))delete row.values.ventilation_grille_ral_color;
+    if(!codes.ventilation_grille_for_glass_products||codes.ventilation_grille_for_glass_products==='nee'){
+      delete row.values.stangbediening_rooster;delete row.values.u_rubber_rooster;
+    }
+    if(codes.door_types&&!['buren','hattem','urk','workum'].includes(codes.door_types))delete row.values.prod_brievenbus;
+    return row;
+  }
+  favourite.onclick=async()=>{
+    if(ai?.busy)return;
+    const rows=decodeRows(encodeRows([designRow()]));
+    if(!rows.length){notice.textContent='Controleer eerst de maten en opties van dit model.';return;}
+    const name=selected.name+' · '+color.value;
+    favourite.disabled=true;
+    try{
+      const priced=await priceProject(rows);
+      const saved=projects();
+      if(!saved.some(p=>encodeRows(p.rows)===encodeRows(rows))){
+        saved.push({id:crypto.randomUUID(),name,rows:priced});
+        if(!storeData(projectKey,saved))throw Error('Opslaan in deze browser lukt niet.');
+      }
+      notice.innerHTML='Uitvoering bewaard zonder foto. <a href="projecten.html">Mijn projecten</a>';
+    }catch(error){notice.textContent=error.message}
+    finally{favourite.disabled=false}
+  };
+  function showFinishes(){
+    if(!compare.open)return;
+    const list=compare.querySelector('div');
+    list.replaceChildren();
+    const available=[...color.options].map(opt=>opt.value);
+    const names=[/wit/i,/antraciet/i,/zwart/i].map(re=>available.find(n=>re.test(n)&&!/nerf|zwart grijs/i.test(n))||available.find(n=>re.test(n))).filter(Boolean);
+    if(!names.includes(color.value)&&profileColor(color.value)){
+      const match=names.findIndex(n=>profileColor(n)===profileColor(color.value));
+      names[match<0?2:match]=color.value;
+    }
+    for(const [index,name] of [...new Set(names)].entries()){
+      const row=designRow(),controls=new Map();
+      for(const field of fields(selected)){
+        const key=field.key;
+        let value=row.values[key];
+        if(exterior.includes(key)||(key===leaf&&value===color.value&&field.options.includes(name)))value=name;
+        controls.set(key,{value,options:[{value:field.options?.[0]}]});
+      }
+      const button=document.createElement('button');
+      button.type='button';button.setAttribute('aria-pressed',String(color.value===name));
+      button.innerHTML=configuredImage(selected,controls,'studio','try'+index)+'<span>'+escapeText(name)+'</span>';
+      button.onclick=()=>{
+        if(color.disabled)return;
+        color.value=name;render();
+        list.children[index]?.focus({preventScroll:true});
+      };
+      list.append(button);
+    }
+  }
+  compare.ontoggle=showFinishes;
   function render(){
+    notice.replaceChildren();
     const controls=new Map();
     for(const f of fields(selected)){
       if(exterior.includes(f.key))values[f.key]=color.value;
@@ -256,11 +323,12 @@ function installFacade(product,form){
       }
       controls.set(f.key,{value:values[f.key],options:[{value:f.options?.[0]}]});
     }
+    showFinishes();
     if(ai){
       reference=()=>({
         svg:new DOMParser().parseFromString(configuredImage(selected,controls,'studio','house'),'text/html').querySelector('svg'),
         model:selected.id,name:selected.name,color:color.value,
-        row:{id:selected.id,qty:form.elements.qty.valueAsNumber,values:{...values}}
+        row:designRow()
       });
       ai.reset();return;
     }
@@ -292,8 +360,9 @@ function installFacade(product,form){
   color.onchange=render;
   $('useDesign').onclick=()=>{
     if(selected!==product){
-      const params=new URLSearchParams({breedte:values[widthKey],hoogte:values[heightKey],buitenkleur:color.value});
-      location.href=itemUrl(selected.id)+'&'+params;
+      const encoded=encodeRows([designRow()]);
+      if(!decodeRows(encoded).length){notice.textContent='Controleer de maten bij dit model.';return;}
+      location.href=itemUrl(selected.id)+'#keuze='+encoded;
       return;
     }
     for(const key of [...exterior,leaf]){
@@ -343,7 +412,7 @@ function installFacade(product,form){
     }
     model.replaceChildren(...compatible.map(p=>new Option(p.name,p.id)));
     model.value=product.id;color.replaceChildren();changeModel();
-    dialog.showModal();
+    dialog.showModal();dialog.scrollTop=0;
   };
   if(location.hash==='#gevel')launch.click();
 }
