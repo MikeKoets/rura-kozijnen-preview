@@ -770,3 +770,32 @@ html:has(.withPurchaseBar){scroll-padding-bottom:calc(80px + env(safe-area-inset
   .searchSuggestions a:focus-visible,.searchSuggestions a:hover{color:#805f21}
   section[id]{scroll-margin-top:60px}
 }
+
+/* Category introduction and product photography */
+.shop .collectionBanner>div{align-self:center;padding:20px clamp(16px,3vw,32px);min-width:0}
+.shop .collectionBanner h1{padding:0}
+.shop .collectionBanner p{font-size:15px;line-height:1.55;margin-top:8px;max-width:56ch;color:#47534c}
+.shop .collectionBanner img{height:100%;min-height:132px}
+@media(max-width:720px){
+  .shop .collectionBanner{grid-template-columns:58% 42%}
+  .shop .collectionBanner>div{padding:14px}
+  .shop .collectionBanner p{font-size:13px;line-height:1.4;text-wrap:pretty}
+  .shop .collectionBanner h1{font-size:clamp(20px,5.6vw,26px)}
+}
+.model.materialCard{box-shadow:0 3px 12px #24372d08;isolation:isolate}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .model.materialCard{transition:box-shadow .3s,border-color .3s}
+  .model.materialCard:hover{box-shadow:0 9px 24px #24372d12;border-color:#bbc6bd}
+  .model.materialCard>img{transition:scale .45s ease,opacity .28s}
+  .model.materialCard:hover>img{scale:1.025}
+}
+#kennisbank{margin:40px 0;scroll-margin-top:90px}
+#kennisbank h2{margin-bottom:20px}
+#kennisbank details{border-top:1px solid var(--line);scroll-margin-top:80px}
+#kennisbank details:last-child{border-bottom:1px solid var(--line)}
+#kennisbank summary{display:flex;align-items:center;justify-content:space-between;font:600 16px/1.45 Inter,sans-serif;cursor:pointer;gap:12px;padding:18px 4px;list-style:none}
+#kennisbank summary::-webkit-details-marker{display:none}
+#kennisbank summary:after{content:"";flex:none;width:8px;height:8px;margin-right:6px;border:solid #375440;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#kennisbank details[open] summary:after{transform:rotate(225deg)}
+#kennisbank p{max-width:70ch;line-height:1.65;color:#425147;margin:0 4px 12px}
+#kennisbank a{display:inline-flex;align-items:center;min-height:44px;margin:0 4px 12px;font-weight:600;text-decoration:underline;text-underline-offset:4px}

@@ -337,14 +337,19 @@ function renderProjects(){
   screen.insertAdjacentHTML('beforeend','<p class="projectStart"><a class="textLink" href="assortiment.html">Kies een product voor uw project</a></p>');
 }
 function renderInspiration(){
-  screen.innerHTML=crumbs('Wooninspiratie')+'<h1>Wooninspiratie</h1><p>Verken de mogelijkheden met deze sfeerbeelden.</p>';
+  screen.innerHTML=crumbs('Wooninspiratie')+'<h1>Wooninspiratie</h1><p>Verken vier woonstijlen. De beelden zijn ter inspiratie. U kunt het bijpassende model zelf aanpassen.</p>';
   const stories=[
     ['schuifpuien','Een woonkamer aan de tuin','Een brede schuifpui houdt de looproute naar buiten vrij. Kies de verdeling op basis van de plek waar u het terras op wilt stappen.','assets/avondgevel.jpg'],
     ['kozijnen','Licht in een bakstenen gevel','Een licht profiel geeft het raam een duidelijke omlijsting. Combineer vast glas met een draaikiepraam voor ventilatie.'],
     ['deuren','Een rustige entree','Stem het deurblad af op de gevel en geef de hal daglicht met een zijlicht. Mat glas beperkt de inkijk.'],
     ['aluminium','Slanke lijnen in aluminium','Laat de stijlen van de ramen aansluiten op de verdeling van de pui. Kies binnen en buiten een eigen kleur.']
   ];
-  for(const [cat,title,text,photo] of stories)screen.insertAdjacentHTML('beforeend','<section class="storyBand"><img src="'+(photo||photoUrl(cat))+'" alt="'+title+'"><div><h2>'+title+'</h2><p>'+text+'</p><a class="textLink" href="'+catUrl(cat)+'">Bekijk '+groups[cat].toLowerCase()+'</a></div></section>');
+  const examples={schuifpuien:[1325,'Antraciet (Glad)'],kozijnen:[1181,'Wit glad'],deuren:[3621,'Donkergroen (Houtnerf)'],aluminium:[1701,'RAL 7016 (Antraciet grijs)']};
+  for(const [cat,title,text,photo] of stories){
+    const [id,finish]=examples[cat];
+    const url=itemUrl(id)+'&buitenkleur='+encodeURIComponent(finish);
+    screen.insertAdjacentHTML('beforeend','<section class="storyBand"><img loading="lazy" src="'+(photo||photoUrl(cat))+'" alt="'+title+'"><div><small>'+groups[cat]+'</small><h2>'+title+'</h2><p>'+text+'</p><a class="textLink" href="'+url+'">'+escapeText(byId(id).name)+' samenstellen</a></div></section>');
+  }
 }
 async function rasterDrawing(row,view='config'){
   const product=byId(row.id);

@@ -349,7 +349,15 @@ function assortment(){
   const toolbar='<div class="catalogTools" id="modellen"><div class="catalogControls">'+filter+sort+'</div>'+panel+resetLink+'<div class="catalogCount"><strong>'+matches.length+(matches.length===1?' product':' producten')+'</strong><span>Standaardprijzen incl. btw</span></div></div>';
   const subcategories=current?sectionLinks(current,true):'';
   const shelves=subcategories?'<section class="categoryCarousel" aria-label="Subcategorieën"><h2>Kies uw type</h2><div class="shelfControls" hidden><button type="button" aria-label="Vorige subcategorie" aria-controls="subcategories">'+carouselArrow+'</button><button type="button" aria-label="Volgende subcategorie" aria-controls="subcategories">'+carouselArrow+'</button></div><div class="shelves" id="subcategories">'+subcategories+'</div></section>':'';
-  const heading=current ? '<div class="collectionBanner"><img src="'+photoUrl(current)+'" alt=""><h1>'+escapeText(title)+'</h1></div>' : '<h1>'+escapeText(title)+'</h1>';
+  const leads={
+    kozijnen:'Kies vast glas voor vrij uitzicht of een raam dat u kunt openen.',
+    deuren:'Kies de draairichting en bepaal hoeveel licht u in de hal wilt.',
+    schuifpuien:'Schuivende delen houden de ruimte voor de pui vrij.',
+    aluminium:'Combineer slanke lijnen met een eigen kleur aan elke zijde.',
+    glas:'Vergelijk isolatie, lichtinval en privacy voor uw ruimte.',
+    zaagbladen:'Kies een blad dat past bij het materiaal dat u wilt zagen.'
+  };
+  const heading=current ? '<div class="collectionBanner"><img src="'+photoUrl(current)+'" alt=""><div><h1>'+escapeText(title)+'</h1><p>'+leads[current]+'</p></div></div>' : '<h1>'+escapeText(title)+'</h1>';
   screen.innerHTML=crumbs(section?.[1]||groups[current]||'Assortiment',section?current:null)+heading+(current?'':'<div class="chips"><a href="assortiment.html">Alles</a>'+categoryLinks+'</div>')+shelves+toolbar+'<div class="grid">'+matches.map(card).join('')+'</div>'+(!matches.length?'<div class="emptyResults"><h2>Geen passend model gevonden</h2><p>'+(sizeFilter?'Probeer een andere maat of wis uw filters.':'Probeer een kortere zoekterm, zoals ‘kozijn’ of ‘schuifpui’.')+'</p><a class="textLink" href="'+(sizeFilter?resetUrl:'assortiment.html')+'">'+(sizeFilter?'Wis filters':'Bekijk alle producten')+'</a></div>':'');
   if(matches.length)compareModels(matches);
   if(!term)catalogAdvice(current);
@@ -487,18 +495,41 @@ function receipt(){
 }
 if(page==='index'){
   const photos=document.querySelectorAll('.heroMedia img');
-  const selectors=document.querySelectorAll('.sceneNav button');
-  function chooseScene(index){
-    photos.forEach((photo,i)=>{photo.hidden=i!==index;selectors[i].setAttribute('aria-pressed',String(i===index));});
-  }
-  selectors.forEach((button,i)=>button.onclick=()=>chooseScene(i));
-  let startX;
+  const selectors=document.querySelectorAll('.sceneNav [aria-pressed]');
+  const pause=document.querySelector('.scenePause');
   const hero=document.querySelector('.architectureHero');
-  hero.addEventListener('touchstart',event=>{startX=event.touches[0].clientX;},{passive:true});
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let active=0,sceneTimer,inView=false,paused=false,startX;
+  function scheduleScene(){
+    clearTimeout(sceneTimer);
+    pause.hidden=motion.matches;
+    pause.setAttribute('aria-label',paused?'Diavoorstelling starten':'Diavoorstelling pauzeren');
+    pause.classList.toggle('paused',paused);
+    if(!paused&&inView&&!document.hidden&&!motion.matches)
+      sceneTimer=setTimeout(()=>chooseScene((active+1)%photos.length),8500);
+  }
+  function chooseScene(index){
+    active=index;
+    photos.forEach((photo,i)=>{
+      photo.hidden=false;
+      photo.setAttribute('aria-hidden',String(i!==index));
+      selectors[i].setAttribute('aria-pressed',String(i===index));
+    });
+    scheduleScene();
+  }
+  chooseScene(0);
+  pause.onclick=()=>{paused=!paused;scheduleScene()};
+  selectors.forEach((button,i)=>button.onclick=()=>chooseScene(i));
+  new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;scheduleScene()}).observe(hero);
+  document.addEventListener('visibilitychange',scheduleScene);
+  motion.addEventListener('change',scheduleScene);
+  hero.addEventListener('touchstart',event=>{clearTimeout(sceneTimer);startX=event.touches[0].clientX;},{passive:true});
   hero.addEventListener('touchend',event=>{
     const distance=event.changedTouches[0].clientX-startX;
-    if(Math.abs(distance)>60)chooseScene(([...photos].findIndex(photo=>!photo.hidden)+(distance<0?1:2))%3);
+    if(Math.abs(distance)>60)chooseScene((active+(distance<0?1:photos.length-1))%photos.length);
+    else scheduleScene();
   });
+  hero.addEventListener('touchcancel',scheduleScene);
   // WooCommerce Store API, Rura Kozijnen, orderby=popularity&order=desc, 2026-12-11.
   const bestsellers=popularModels.map(byId).filter(Boolean);
   productRail($('bestsellers'),'Meest verkochte producten');
@@ -533,6 +564,10 @@ if(page==='advies'){
     ['Draaikiep','Voor ruimtes waar u het raam wilt openen en in kiepstand wilt ventileren.','kozijnen','draaikiep',1181],
     ['Schuifpui','Voor toegang tot uw terras met panelen die langs elkaar schuiven.','schuifpuien','enkel',1325]
   ].map(([label,info,cat,sub,id])=>'<a href="'+catUrl(cat)+'&sub='+sub+'"><img alt="" src="'+productImage(byId(id))+'"><div><h2>'+label+'</h2><p>'+info+'</p><span>Bekijk modellen</span></div></a>').join('')+'</div><section class="adviceContact"><div><h2>Bespreek uw maten met Rura</h2><p>Houd het gewenste model, de buitenwerkse breedte en de hoogte in millimeters bij de hand. Bij elk model vindt u een meetinstructie onder de i-knop.</p></div><div><a class="cta" href="tel:0103030005">Bel 010 303 00 05</a><p><a class="textLink" href="mailto:info@rurakozijnen.nl">info@rurakozijnen.nl</a><br>Kaasmakerstraat 32, 3194 DJ Rotterdam</p></div></section>';
+  screen.querySelector('.adviceContact').before($('kennisbank'));
+  const article=$(location.hash.slice(1));
+  if(article?.matches('#kennisbank details'))article.open=true;
+  if(article?.closest('#kennisbank'))article.scrollIntoView();
 }
 window.addEventListener('pageshow',event=>{if(event.persisted){if(page==='winkelwagen')cart();if(page==='afrekenen')checkout();$('count').textContent=basket().reduce((n,r)=>n+r.qty,0);}});
 

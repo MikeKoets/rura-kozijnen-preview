@@ -128,3 +128,12 @@
 @media(min-width:761px) and (max-width:1050px){#benefits{display:grid;grid-template-columns:repeat(2,1fr)}}
 @media(max-width:1050px){#modelzoeker{grid-template-columns:1fr}.orderSteps>div{display:grid;grid-template-columns:repeat(2,1fr)}#modelzoeker p{max-width:none}}
 @media(max-width:760px){.homeScene,.lookGrid,.businessHome{display:grid;grid-template-columns:1fr;gap:24px}.homeScene>div+div{padding:0 20px 24px}.facadeSplit{min-height:0;height:auto}.orderSteps span,.lookGrid .textLink{font-size:14px}.orderSteps strong{font-size:16px}.businessHome>div+div{justify-self:start}}
+
+.heroMedia .facade[aria-hidden=true]{opacity:0}
+.sceneNav .scenePause{color:white;display:grid;place-items:center}
+.sceneNav .scenePause[hidden]{display:none}
+.sceneNav .scenePause::before{height:13px;width:5px;border-inline:3px solid currentColor;background:none}
+.sceneNav .scenePause.paused::before{width:0;height:0;border:7px solid transparent;border-left:11px solid currentColor}
+@media(prefers-reduced-motion:no-preference){
+  .heroMedia .facade{transition:opacity 1.15s ease-in-out}
+}
