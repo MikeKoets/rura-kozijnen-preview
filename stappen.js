@@ -172,11 +172,13 @@ function installSteps(product,form,fields,controls,choices,accept){
       if(!completed.has(i))continue;
       const stage=stages[i];
       const options=fields.filter(f=>stepOf(f.key)===stage.i).map(f=>controls.get(f.key)).filter(c=>!c.disabled&&c.value);
-      const summary=options.map(c=>c.value).join(' · ');
+      const summary=stage.i===1 ? dimensionKeys.map(k=>controls.get(k)?.value).join(' × ')+' mm' :
+        [...new Set(options.map(c=>c.value))].join(' · ');
       if(!summary)continue;
       const b=document.createElement('button');
       b.type='button';
       b.innerHTML='<b>'+stage.name+'</b><span>'+escapeText(summary)+'</span><u>Wijzig</u>';
+      b.title=options.map(c=>fields.find(f=>controls.get(f.key)===c).label+' · '+c.value).join('\n');
       b.onclick=()=>{editingReview=false;show(i,true)};
       list.append(b);
     }
