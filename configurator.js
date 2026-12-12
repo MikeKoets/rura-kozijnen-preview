@@ -370,7 +370,9 @@ function configureModel(p){
     const a=document.createElement('a');a.href=url;a.download='Rura-'+p.id+'-uitvoering.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
   };
   links.append(exportButton);specs.append(links);form.parentElement.after(specs);
-  installVisualTools(p,controls,form);installChoiceGuides(p,controls,form);
+  installVisualTools(p,controls,form);
+  // A failed illustration download must not interrupt pricing or measurement help.
+  if(typeof installChoiceGuides==='function')installChoiceGuides(p,controls,form);
   installMeasurements(form,p);
   for(const [key,control] of controls)if(key.endsWith('type_of_glass'))installGlassAdvice(p,control);
   if(localPrice)installPriceChecks();

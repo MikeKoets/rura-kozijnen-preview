@@ -46,14 +46,14 @@
   .studioModel #orderForm .form-row{margin-bottom:5px;gap:4px}
   .studioModel #orderForm .dimensionPair .form-row{margin-bottom:3px}
   .studioModel #orderForm .dimensionPair .input-text{min-height:44px;padding-block:8px}
-  .studioModel #orderForm .optionSet button{padding:8px;gap:6px;min-height:44px;font-size:12px}
+  .studioModel #orderForm .optionSet button{padding:8px;gap:2px 6px;min-height:44px;font-size:13px}
   .studioModel #orderForm .originalRow:not(.dimensionPair .originalRow){margin-bottom:10px}
   .studioModel #orderForm .fieldGuide{font-size:12px;line-height:1.4;margin:4px 0}
   .studioModel #orderForm .dimensionPair .fieldGuide{font-size:11px;margin:0}
   .studioModel #orderForm .priceSnapshot{margin-top:12px;background:#f6f7f3}
   .studioModel #orderForm .priceSummary{padding:5px 10px 6px}
   .studioModel #orderForm .unitHeading{gap:6px;font-size:12px}
-  .studioModel #orderForm .unitHeading button{font-size:0;gap:0;margin:-3px -6px -4px auto;padding:8px}
+  .studioModel #orderForm .unitHeading button{font-size:0;gap:0;margin:-3px 0 -4px auto;padding:8px 4px}
   .studioModel #orderForm .unitValue{margin:0;gap:5px;align-items:baseline}
   .studioModel #orderForm .unitValue strong{font-size:20px;line-height:1.15}
   .studioModel #orderForm .unitValue span{font-size:11px}
@@ -91,7 +91,6 @@
 @media(max-width:350px){
   .studioModel #orderForm .stepHeader .stepMeta{display:none}
   .studioModel #orderForm .stepHeader .formModes{margin-inline:auto}
-  .studioModel #orderForm .optionSet:not(.longOptions){grid-template-columns:repeat(2,minmax(0,1fr))}
   .studioModel #orderForm .swatches:not(:has(.allColors)){grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 
@@ -123,6 +122,16 @@
   .studioModel .galleryControls .viewerTools{gap:3px}
 }
 .studioModel .productPhoto .finishViews{margin-top:12px}
+@media(max-width:999px){
+  .studioModel .productPhoto .finishViews{margin-inline:10px;gap:8px}
+  .studioModel .productPhoto .galleryControls{margin-inline:12px}
+}
+@media(max-width:480px){
+  .studioModel .productPhoto .finishViews button{flex:1 0 calc((100% - 24px)/4);font-size:11px}
+}
+@media(max-width:359px){
+  .studioModel .productPhoto .finishViews button{flex-basis:calc((100% - 16px)/3)}
+}
 .studioModel .productPhoto .galleryControls{margin-block:8px 12px}
 /* Keep the visible outer frame at 2:1 within the square photo area. */
 .studioModel .fixedPhoto[src$="studio-2000.webp"]{transform:scaleY(1.15)}
@@ -161,7 +170,6 @@
 .purchaseBar .purchaseName{font-size:16px;font-weight:650;min-width:0}
 .purchaseBar:has(.dockNext:not([hidden])) #stickyPurchase{background:white;color:var(--ink);border:1px solid #c1cbc4}
 .purchaseBar .dockNext{min-width:180px}
-#orderForm .optionDelta{display:block;font:600 12px/1.35 Inter,sans-serif;color:#32513d}
 .technicalDetails{border:1px solid var(--line);border-radius:10px;background:white;margin-top:24px;padding:0 clamp(14px,2vw,28px)}
 .technicalDetails summary{font-weight:600;cursor:pointer;padding:18px 0}
 .currentSpecs{display:grid;grid-template-columns:1fr 1.4fr;margin:0;font-size:14px}

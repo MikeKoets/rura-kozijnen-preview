@@ -1,6 +1,8 @@
 #openFacade,.shippingBox,.resumePanel,.previousOrders,.remindQuote,.methodNote,.metricSettings,.houseStudio{font:500 14px/1.5 Inter,sans-serif;color:#26382e;text-align:left}
 #openFacade,.shippingBox,.previousOrders,.resumePanel{border:1px solid #deded5;border-radius:10px;background:white;padding:13px 16px;margin-block:12px}
 #openFacade{display:flex;gap:10px;justify-content:center;align-items:center;width:100%;background:#f5f3eb;font-weight:650;cursor:pointer}
+.productPhoto #openFacade{max-width:530px;margin-inline:auto;border-radius:8px}
+@media(max-width:999px){.productPhoto #openFacade{width:calc(100% - 24px)}}
 #openFacade:hover,.shippingBox button:hover{border-color:#847751}
 .shippingBox summary,.previousOrders summary{font-weight:650;cursor:pointer}
 .shippingBox label,.shippingBox small,.shippingBox output,.methodNote{display:block;margin:12px 0 0}
