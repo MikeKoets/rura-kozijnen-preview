@@ -34,8 +34,9 @@ function metStijl(row,source){
   return {row:{...row,values,choices,unitCents:null,delivery:null,discount:0},skipped};
 }
 function woningTekening(rows){
-  const openings=gevelPlan.map(([id,room,floor,x,y],i)=>{
+  const openings=gevelPlan.map(([baseId,,,x,y],i)=>{
     const row=rows.find(r=>r.positie===i);
+    const id=row?.id||baseId;
     const v=row?.values||{};
     const color=row?profileColor(v[buiten])||'#938e82':'#968977';
     const sash=profileColor(v.prod_color_moving_part_profile_exterior||'')||color;
@@ -100,7 +101,7 @@ function openWoning(){
     gevelPlan.forEach(([,room,,x,y],i)=>{
       const b=document.createElement('button');b.textContent=i+1;
       b.style.left=x/8+'%';b.style.top=y/4.86+'%';
-      b.setAttribute('aria-label',(i+1)+' · '+room);
+      b.setAttribute('aria-label',(i+1)+' · '+(rows.find(r=>r.positie===i)?.room||room));
       b.onclick=()=>select(i);facade.append(b);
     });
   }
@@ -110,7 +111,7 @@ function openWoning(){
     const index=rows.findIndex(r=>r.positie===i),r=rows[index];
     if(!r)return;
     const price=prices[index]?.unitCents;
-    const url=itemUrl(r.id)+(entry?'&project='+entry.id+'&item='+index+'&woning=1':'')+'#keuze='+encodeRows([r]);
+    const url=itemUrl(r.id)+(entry?'&project='+encodeURIComponent(entry.id)+'&item='+index+'&woning=1':'')+'#keuze='+encodeRows([r]);
     panel.innerHTML=`<small>${i+1} / 5 · ${escapeText(r.floor||'Woning')}</small><h2>${escapeText(r.room||gevelPlan[i][1])}</h2><strong>${escapeText(byId(r.id).name)}</strong><p>${maatTekst(r)} · ${escapeText(r.values[buiten])}<br>${escapeText(r.values.type_of_glass)}</p><p class="villaPrice">${price?money(price)+' per stuk incl. btw':prices.length?'Prijs op aanvraag':'Prijs controleren…'}</p>`;
     if(!entry){
       panel.insertAdjacentHTML('beforeend','<div class="paletteStart"><button>Wit</button><button>Antraciet</button></div><button class="cta">Start met deze woning</button><small>Bewaar dit voorbeeld in Mijn projecten en pas de maten aan.</small>');
@@ -126,7 +127,13 @@ function openWoning(){
       panel.querySelector('.cta').onclick=()=>startWoning(rows,dark,active);
       return;
     }
-    panel.insertAdjacentHTML('beforeend',`<a class="cta" href="${url}">Uitvoering aanpassen</a><details><summary>Stijl overnemen in de hele woning</summary><p></p><button class="textLink">Pas stijl toe</button></details><small role="status"></small>`);
+    panel.insertAdjacentHTML('beforeend',`<a class="cta" href="${escapeText(url)}">Uitvoering aanpassen</a><details><summary>Stijl overnemen in de hele woning</summary><p></p><button class="textLink">Pas stijl toe</button></details><small role="status"></small>`);
+    if(i<3)vergelijkRaam(r,panel,async replacement=>{
+      const updated=rows.slice();updated[index]=replacement;
+      if(!persist({rows:updated}))return;
+      rows.splice(0,rows.length,...updated);
+      await refreshPlan();
+    });
     const skipped=[],next=rows.map((target,j)=>{
       if(j===index||target.positie==null)return target;
       const result=metStijl(target,r.values);
@@ -134,7 +141,7 @@ function openWoning(){
       return result.row;
     });
     panel.querySelector('details p').textContent='Neem kleur, profiel en glas over bij de andere openingen. Maten blijven gelijk. '+(skipped.length?'Ongewijzigd wegens afwijkende opties bij '+skipped.join(' / '):'');
-    panel.querySelector('button').onclick=()=>{
+    panel.querySelector('details button').onclick=()=>{
       if(!persist({rows:next}))return;
       rows.splice(0,rows.length,...next);refreshPlan();
       panel.querySelector('[role=status]').textContent='Stijl toegepast waar beschikbaar.';
@@ -148,10 +155,12 @@ function openWoning(){
     prices=checked.map(s=>s.value?.[0]||{unitCents:null});
     const known=prices.filter(p=>p.unitCents);
     const totalLabel=known.length===prices.length?'Totaal '+money(total(known))+' incl. btw':(known.length?money(total(known))+' bekend incl. btw · ':'')+(prices.length-known.length)+' op aanvraag';
-    panel.querySelector('.villaPrice').textContent=prices[rows.findIndex(r=>r.positie===active)]?.unitCents?money(prices[rows.findIndex(r=>r.positie===active)].unitCents)+' per stuk incl. btw':'Prijs op aanvraag';
-    bar.innerHTML='<div><strong>'+totalLabel+'</strong><small>Exclusief montage en transport</small></div>'+(entry?'<a class="cta" href="projecten.html?bekijk='+entry.id+'">Naar project en offerte</a>':'<a class="textLink" href="projecten.html">Mijn projecten</a>');
+    const currentPrice=prices[rows.findIndex(r=>r.positie===active)]?.unitCents;
+    panel.querySelector('.villaPrice').textContent=currentPrice?money(currentPrice)+' per stuk incl. btw':'Prijs op aanvraag';
+    bar.innerHTML='<div><strong>'+totalLabel+'</strong><small>Exclusief montage en transport</small></div>'+(entry?'<a class="cta" href="projecten.html?bekijk='+encodeURIComponent(entry.id)+'">Naar project en offerte</a>':'<a class="textLink" href="projecten.html">Mijn projecten</a>');
   }
   refreshPlan();
+  window.addEventListener('pageshow',event=>{if(event.persisted&&entry)location.reload();});
 }
 function woningOverzicht(group,entry,heading){
   const area=document.createElement('details');area.className='roomsPlan';
@@ -185,7 +194,7 @@ function woningOverzicht(group,entry,heading){
     requestAnimationFrame(()=>heading.scrollIntoView({block:'start'}));
   }
 }
-function gebruikWoning(form,source,getRows){
+function gebruikWoning(source,getRows){
   const index=Number(query.get('item')),original=source.rows[index];
   const strip=document.createElement('div');strip.className='returnPlan';
   const save=document.createElement('button');save.type='button';save.textContent='Bewaar in woning';
@@ -200,5 +209,34 @@ function gebruikWoning(form,source,getRows){
     project.rows[index]={...original,...row};
     if(storeData(projectKey,data))location.href=cancel.href;
   };
+  return save;
 }
 if(document.body.dataset.page==='woning')openWoning();
+
+function vergelijkRaam(current,panel,apply){
+  const box=document.createElement('details');
+  box.innerHTML='<summary>Vast of draaikiep vergelijken</summary><p role="status"></p>';
+  panel.querySelector('[role=status]').before(box);
+  const status=box.querySelector('p');
+  box.ontoggle=async()=>{
+    if(!box.open||status.textContent)return;
+    const target=current.id===487?1181:487,v=current.values;
+    let base;
+    try{
+      base=defaultRow([target,current.qty,Number(v.prod_external_width_in_mm),Number(v.prod_external_height_in_mm)]);
+    }catch{status.textContent='Het andere model is niet beschikbaar in deze maat.';return;}
+    const {row,skipped}=metStijl(base,v);
+    Object.assign(row,{room:current.room,floor:current.floor,positie:current.positie});
+    const title=target===487?'Vast kozijn':'Draaikiepkozijn';
+    status.textContent='Prijzen controleren…';
+    let a,b;
+    try{[a,b]=await priceProject([current,row]);}catch{status.textContent='Prijzen controleren lukt nu niet. Sluit en open de vergelijking opnieuw.';box.addEventListener('toggle',()=>{status.textContent='';},{once:true});return;}
+    const diff=b.unitCents-a.unitCents;
+    status.textContent=title+' · '+(b.unitCents?money(b.unitCents)+' incl. btw per stuk':'Prijs op aanvraag')+'. '+
+      (a.unitCents&&b.unitCents?(diff?money(Math.abs(diff))+(diff>0?' duurder.':' goedkoper.'):'Dezelfde stukprijs.'):'Verschil op aanvraag.');
+    const note=document.createElement('p');
+    note.textContent='Bij wisselen blijft de maat gelijk. Controleer de standaardopties van het nieuwe model.'+(skipped.length?' Afwijkend: '+skipped.join(', ')+'.':'');
+    const btn=document.createElement('button');btn.className='textLink';btn.textContent='Wissel naar '+title.toLowerCase();
+    btn.onclick=()=>apply(row);box.append(note,btn);
+  };
+}

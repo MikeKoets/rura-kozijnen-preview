@@ -329,6 +329,7 @@ function configureModel(p){
   installSteps(p,form,fields,controls,choices,error=>{
     if(quotePending){submitWhenReady=true;$('next').disabled=true;return;}
     if(localPrice && unitCents===null){error.textContent='Er is nog geen maatwerkprijs. De prijs wordt opnieuw opgehaald.';scheduleQuote();return;}
+    if(saveToPlan){saveToPlan.click();return;}
     const rows=basket(), line=editing?.line || crypto.randomUUID();
     const row={id:p.id,line,floor:editing?.floor,room:editing?.room,qty:Number(form.elements.qty.value),values:Object.fromEntries(fields.filter(f=>!controls.get(f.key).disabled).map(f=>[f.key,val(f.key)])),choices:choices(),unitCents,delivery,discount};
     const at=rows.findIndex(r=>r.line===line);
@@ -343,7 +344,9 @@ function configureModel(p){
   projectTools(priceCard,projectRows);
   const source=projects().find(plan=>plan.woning&&plan.id===query.get('project'));
   const original=source?.rows[Number(query.get('item'))];
-  if(original&&shared&&encodeRows([original])===encodeRows([shared])&&original.positie!=null)gebruikWoning(form,source,projectRows);
+  const saveToPlan=original&&shared&&encodeRows([original])===encodeRows([shared])&&original.positie!=null
+    ?gebruikWoning(source,projectRows):null;
+  if(saveToPlan)$('next').textContent='Bewaar in woning';
   if(studioModel(p.id)){
     const row=priceCard.querySelector('.quickTools'),nav=form.querySelector('.wizardActions');
     const share=row.querySelector('[aria-controls=shareChoices]');
@@ -365,7 +368,7 @@ function configureModel(p){
     form.querySelector('.stepHeader').prepend(back);
     nav.hidden=true;
   }
-  const updateBar=installPurchaseBar(p,editing?'Wijzigingen bewaren':'In winkelwagen');
+  const updateBar=installPurchaseBar(p,saveToPlan?'Bewaar in woning':editing?'Wijzigingen bewaren':'In winkelwagen');
   if(p.id===1181){
     const outside=controls.get('prod_color_profile_exterior');
     const sash=controls.get('prod_color_moving_part_profile_exterior');

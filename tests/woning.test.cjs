@@ -1,0 +1,67 @@
+const {webkit,chromium}=require('playwright-core');
+const assert=require('node:assert/strict');
+const base=process.argv[2]||'http://127.0.0.1:8846/';
+async function check(width){
+ const b=width<721?await webkit.launch():await chromium.launch({channel:'chrome'});
+ try{
+  const p=await b.newPage({viewport:{width,height:820},reducedMotion:'reduce'}),errors=[];
+  p.setDefaultTimeout(7500);
+  p.on('pageerror',e=>errors.push(e.message));
+  p.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base))errors.push(r.url())});
+  const el=s=>p.locator(s);
+  const fit=async name=>{
+   assert.deepEqual(errors,[]);
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,name);
+   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/villa'+width+name+'.png'});
+  };
+  await p.goto(base+'woning.html');
+  await el('.elevation button').first().waitFor();
+  await fit('start');
+  const white=await el('.planBar strong').innerText();
+  assert.match(white,/6.446,57/);
+  await el('.paletteStart button').last().click();
+  assert.match(await el('.slot').innerText(),/Antraciet/);
+  await el('.paletteStart button').first().click();
+  await el('.elevation button').nth(1).click();
+  await el('.slot .cta').click();
+  await el('.slot details summary').last().click();
+  await el('.slot details:last-of-type button').waitFor();
+  assert.match(await el('.slot details').last().innerText(),/132,72 duurder/);
+  await el('.slot details:last-of-type button').click();
+  assert.match(await el('.slot').innerText(),/Draaikiep/);
+  await el('.slot details summary').last().click();
+  await el('.slot details:last-of-type button').click();
+  await el('.slot a.cta').click();
+  await el('.returnPlan button').waitFor();
+  await fit('edit');
+  await el('[name=prod_external_width_in_mm]').fill('1200');
+  await el('.returnPlan button').click();
+  await el('.slot a.cta').waitFor();
+  assert.match(await el('.slot').innerText(),/1200/);
+  await el('.slot summary').first().click();await el('.slot details button').first().click();
+  await fit('styled');
+  await el('.planBar .cta').click();
+  await el('.roomsPlan[open]').waitFor();
+  await fit('rooms');
+  const tools=el('.savedProject .projectTools').first();
+  await tools.locator('summary').first().click();
+  const pdf=p.waitForEvent('download',{timeout:15000});
+  await tools.locator('[data-pdf]').first().click();
+  await (await pdf).saveAs('/tmp/woning-'+width+'.pdf');
+  await p.getByRole('button',{name:'Project in winkelwagen'}).first().click();
+  await el('.cartLine').first().waitFor();
+  assert.equal(await el('.cartLine').count(),5);
+  await fit('cart');
+  await p.goto(base+'advies.html#montage');
+  await el('#montage .buildStudy button').last().click();
+  await fit('montage');
+  await p.goto(base+'product.html?id=487');
+  await el('.forwardStep').click();await el('.forwardStep').click();
+  await el('.lightStudy summary').click();
+  await el('.lightStudy figure').first().waitFor();
+  await fit('colour');
+  assert.equal(await el('.lightStudy figure').count(),3);
+  assert.deepEqual(errors,[]);console.log(width,'OK');
+ }finally{await b.close()}
+}
+(async()=>{for(const width of [1440,375,320])await check(width)})().catch(err=>{console.error(err);process.exitCode=1});

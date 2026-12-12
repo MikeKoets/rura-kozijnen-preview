@@ -19,7 +19,7 @@ for(const width of [375,1440,320]){
   assert.equal(await el('#kennisbank details').count(),7);
   await el('#kosten summary').click();await check('advice');
   await p.goto(base+'inspiratie.html');
-  await el('.storyBand a').first().click();
+  await el('.storyBand a[href*="product.html"]').first().click();
   await el('#openFacade').waitFor();
   assert.equal(await el('[name=prod_color_profile_exterior]').inputValue(),'Antraciet (Glad)');
   await p.goto(base+'assortiment.html?cat=kozijnen');
