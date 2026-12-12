@@ -91,7 +91,7 @@
   #benefits{display:flex;gap:0;padding:0;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;font-size:clamp(12px,3.55vw,14px)}
   #benefits::-webkit-scrollbar{display:none}
   #benefits a{flex:0 0 100%;box-sizing:border-box;min-height:52px;padding:8px 44px;justify-content:center;text-align:center;line-height:1.35;scroll-snap-align:start;scroll-snap-stop:always;outline-offset:-3px}
-  .assurances .shelfControls{inset-inline:-8px}
+  .assurances .shelfControls{inset-inline:0}
   .assurances button{background:transparent}
 }
 #modelzoeker{margin:0 auto;padding:clamp(16px,2.4vw,36px);gap:20px;grid-template-columns:1fr 2fr}

@@ -22,7 +22,7 @@
 .savedProject h2{margin-top:0;font-size:32px}
 .savedItem{display:grid;grid-template-columns:70px 1fr auto;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .savedItem img{width:100%}.savedItem small{font-weight:400;letter-spacing:0}
-.projectStart{margin:32px 0}.cartLine .duplicate{display:flex;margin-top:12px}
+.projectStart{margin:32px 0}
 .visualOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 24px}
 .visualOptions button{display:grid;justify-items:center;align-content:start;gap:8px;min-width:0;background:#fff;color:inherit;padding:12px 8px;border:1px solid #ced1cb;border-radius:6px;font-size:13px;overflow-wrap:anywhere}
 .visualOptions button[aria-pressed=true]{border-color:#344b3b;background:#f6f7f3;box-shadow:0 0 0 1px #344b3b}

@@ -283,9 +283,9 @@ function matchesSearch(product,terms){
   const words=searchWords([product.name,groups[product.cat],...product.tags,...labels].join(' '));
   return terms.every(term=>words.some(word=>term.startsWith('hr+')?word===term:word.includes(term)));
 }
+const carouselArrow='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
 function productRail(block,title){
-  const arrow='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
-  block.innerHTML='<div class="relatedHeading"><h2 id="relatedTitle">' + title + '</h2><div class="shelfControls" hidden><button type="button" aria-label="Vorig product" aria-controls="relatedTrack">'+arrow+'</button><button type="button" aria-label="Volgend product" aria-controls="relatedTrack">'+arrow+'</button></div></div><div class="grid" id="relatedTrack"></div>';
+  block.innerHTML='<div class="relatedHeading"><h2 id="relatedTitle">' + title + '</h2><div class="shelfControls" hidden><button type="button" aria-label="Vorig product" aria-controls="relatedTrack">'+carouselArrow+'</button><button type="button" aria-label="Volgend product" aria-controls="relatedTrack">'+carouselArrow+'</button></div></div><div class="grid" id="relatedTrack"></div>';
 }
 function setupCarousel(track){
   let cards=Array.from(track.children);
@@ -348,7 +348,7 @@ function assortment(){
   const panel=filter?'<div class="catalogFilterPanel" id="sizeOptions" hidden><p>Filter op standaardprijs of vul uw maat in millimeters in.</p>'+finderForm()+'</div>':'';
   const toolbar='<div class="catalogTools" id="modellen"><div class="catalogControls">'+filter+sort+'</div>'+panel+resetLink+'<div class="catalogCount"><strong>'+matches.length+(matches.length===1?' product':' producten')+'</strong><span>Standaardprijzen incl. btw</span></div></div>';
   const subcategories=current?sectionLinks(current,true):'';
-  const shelves=subcategories?'<section class="categoryCarousel" aria-label="Subcategorieën"><h2>Kies uw type</h2><div class="shelfControls" hidden><button type="button" aria-label="Vorige subcategorie" aria-controls="subcategories">Vorige</button><button type="button" aria-label="Volgende subcategorie" aria-controls="subcategories">Volgende</button></div><div class="shelves" id="subcategories">'+subcategories+'</div></section>':'';
+  const shelves=subcategories?'<section class="categoryCarousel" aria-label="Subcategorieën"><h2>Kies uw type</h2><div class="shelfControls" hidden><button type="button" aria-label="Vorige subcategorie" aria-controls="subcategories">'+carouselArrow+'</button><button type="button" aria-label="Volgende subcategorie" aria-controls="subcategories">'+carouselArrow+'</button></div><div class="shelves" id="subcategories">'+subcategories+'</div></section>':'';
   const heading=current ? '<div class="collectionBanner"><img src="'+photoUrl(current)+'" alt=""><h1>'+escapeText(title)+'</h1></div>' : '<h1>'+escapeText(title)+'</h1>';
   screen.innerHTML=crumbs(section?.[1]||groups[current]||'Assortiment',section?current:null)+heading+(current?'':'<div class="chips"><a href="assortiment.html">Alles</a>'+categoryLinks+'</div>')+shelves+toolbar+'<div class="grid">'+matches.map(card).join('')+'</div>'+(!matches.length?'<div class="emptyResults"><h2>Geen passend model gevonden</h2><p>'+(sizeFilter?'Probeer een andere maat of wis uw filters.':'Probeer een kortere zoekterm, zoals ‘kozijn’ of ‘schuifpui’.')+'</p><a class="textLink" href="'+(sizeFilter?resetUrl:'assortiment.html')+'">'+(sizeFilter?'Wis filters':'Bekijk alle producten')+'</a></div>':'');
   if(matches.length)compareModels(matches);
@@ -439,7 +439,7 @@ function deliveryText(delivery){
 function deliveryLine(delivery){
   return '<p class="deliveryLine"><b>Verwachte levering</b> '+escapeText(deliveryText(delivery))+'</p>';
 }
-function empty(){return '<p>Uw winkelwagen is leeg.</p><a class="cta" href="assortiment.html">Bekijk het assortiment</a>';}
+function empty(){return '<p class="emptyCart">Uw winkelwagen is leeg.</p><a class="cta" href="assortiment.html">Bekijk het assortiment</a>';}
 function summary(rows){
   if(rows.some(row=>unitPrice(row)===null))return '<aside class="summary"><h3>Besteloverzicht</h3><div class="sum"><strong>Totaal</strong><b>Op aanvraag</b></div><p>Voor één of meer uitvoeringen is een maatwerkprijs nodig. Dit is een testbestelling.</p>';
   const gross=total(rows),net=Math.round(gross/1.21);
@@ -462,7 +462,7 @@ function cart(){
   const rows=basket();
   screen.innerHTML=crumbs('Winkelwagen')+'<h1>Uw winkelwagen</h1>'+(rows.length?'<div class="checkoutLayout"><div>'+rows.map((row,i)=>{
     const p=byId(row.id);
-    return '<article class="cartLine">'+cartImage(row,i)+'<div><a href="'+itemUrl(p.id)+'"><strong>'+escapeText(p.name)+'</strong></a>'+((row.floor||row.room)?'<p>'+escapeText([row.floor,row.room].filter(Boolean).join(' · '))+'</p>':'')+deliveryLine(row.delivery)+cartConfiguration(row)+(row.line?'<a class="textLink" href="'+itemUrl(p.id)+'&bewerken='+encodeURIComponent(row.line)+'">Configuratie wijzigen</a>':'')+'<button type="button" class="duplicate" data-copy="'+i+'">Dupliceren</button><label>Aantal<input aria-label="Aantal '+escapeText(p.name)+'" data-qty="'+i+'" type="number" required inputmode="numeric" min="1" max="99" value="'+row.qty+'"></label><button data-remove="'+i+'">Verwijderen</button></div><b>'+(unitPrice(row)===null?'Prijs op aanvraag':money(row.qty*unitPrice(row)))+'</b></article>';
+    return '<article class="cartLine">'+cartImage(row,i)+'<div><a href="'+itemUrl(p.id)+'"><strong>'+escapeText(p.name)+'</strong></a>'+((row.floor||row.room)?'<p>'+escapeText([row.floor,row.room].filter(Boolean).join(' · '))+'</p>':'')+deliveryLine(row.delivery)+cartConfiguration(row)+'<div class="cartActions">'+(row.line?'<a class="textLink" href="'+itemUrl(p.id)+'&bewerken='+encodeURIComponent(row.line)+'">Configuratie wijzigen</a>':'')+'<button type="button" class="duplicate" data-copy="'+i+'">Dupliceren</button></div><div class="cartQuantity"><label>Aantal<input aria-label="Aantal '+escapeText(p.name)+'" data-qty="'+i+'" type="number" required inputmode="numeric" min="1" max="99" value="'+row.qty+'"></label><button data-remove="'+i+'">Verwijderen</button></div></div><b>'+(unitPrice(row)===null?'Prijs op aanvraag':money(row.qty*unitPrice(row)))+'</b></article>';
   }).join('')+'<a class="textLink" href="assortiment.html">Verder winkelen</a></div>'+summary(rows)+'<a class="cta" href="afrekenen.html">Naar afrekenen</a></aside></div>':empty());
   if(rows.length)projectTools(screen.querySelector('.summary'),()=>basket());
 }
