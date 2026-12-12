@@ -390,6 +390,33 @@ async function pdfPicture(src){
   ctx.drawImage(image,(760-image.width*scale)/2,(760-image.height*scale)/2,image.width*scale,image.height*scale);
   return canvas.toDataURL('image/jpeg',.94);
 }
+async function quoteCover(rows){
+  if(gevelPlan.every((_,i)=>rows.some(row=>row.positie===i))){
+    return {src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(woningTekening(rows)),label:'Uw voorbeeldwoning · schematisch aanzicht'};
+  }
+  return {src:await rasterDrawing(rows[0],'studio'),label:rows.length>1?'Uitgelicht · '+byId(rows[0].id).name:byId(rows[0].id).name};
+}
+async function quoteCode(pdf,rows,x,y){
+  // Alleen modelgegevens in het fragment, nooit het adres, logo of de marge.
+  if(rows.length>100)return false;
+  const url=shareUrl(rows);
+  if(url.length>1150||decodeRows(url.split('#keuze=')[1]).length!==rows.length)return false;
+  await loadLibrary('assets/qrcode.js');
+  const code=window.qrcode(0,'M');
+  code.addData(url);code.make();
+  const count=code.getModuleCount(),canvas=document.createElement('canvas');
+  canvas.width=canvas.height=(count+8)*5;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#13241c';
+  for(let j=0;j<count;j++)for(let i=0;i<count;i++){
+    if(code.isDark(j,i))ctx.fillRect((i+4)*5,(j+4)*5,5,5);
+  }
+  const size=Math.max(32,(count+8)*.41);
+  pdf.addImage(canvas.toDataURL(),'PNG',x-size,y,size,size);
+  pdf.link(x-size,y,size,size,{url});
+  return true;
+}
 async function downloadQuote(rows,name,brand,cover){
   const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
   const day=new Date().toLocaleDateString('nl-NL');
@@ -410,6 +437,8 @@ async function downloadQuote(rows,name,brand,cover){
     text(brand?brand.company+'    ·    '+brand.contact:'Rura Kozijnen    ·    Kaasmakerstraat 32, Rotterdam    ·    010 303 00 05    ·    info@rurakozijnen.nl',17,282,9);
   }
   pdf.setProperties({title:'Conceptofferte – '+name});
+  cover=cover||await quoteCover(rows);
+  let separateCodes=false;
   if(cover){
     const photo=new Image();photo.src=cover.src;await photo.decode();
     header();
@@ -420,7 +449,10 @@ async function downloadQuote(rows,name,brand,cover){
     canvas.getContext('2d').drawImage(photo,0,0,canvas.width,canvas.height);
     pdf.addImage(canvas.toDataURL('image/jpeg',.91),'JPEG',(210-w)/2,52+(159-h)/2,w,h);
     text(cover.label,17,220,10,true);
-    text('De foto is een impressie. De specificaties op de volgende pagina’s zijn leidend.',17,228,9);
+    text('Impressie. Raadpleeg de specificaties op de volgende pagina’s.',17,228,9);
+    separateCodes=!await quoteCode(pdf,rows,193,213);
+    text(separateCodes?'Scan de codes per uitvoering.':'Scan of tik op de code voor de samenstelling.',17,236,9);
+    pdf.setDrawColor(169,142,84);pdf.line(17,241,140,241);
     const amount=brand?brand.gross:rows.every(r=>unitPrice(r)!==null)?total(rows):null;
     text('Aantal: '+rows.reduce((n,r)=>n+r.qty,0)+'     ·     Totaal incl. btw: '+(amount==null?'Op aanvraag':money(amount)),17,251,13,true);
     text('Exclusief montage en transport',17,260,10);
@@ -428,9 +460,11 @@ async function downloadQuote(rows,name,brand,cover){
   }
   for(const [index,row] of rows.entries()){
     if(index)pdf.addPage();header();
+    if(separateCodes)await quoteCode(pdf,[row],193,74);
     const p=byId(row.id);
     text(row.qty+' × '+p.name,17,54,12,true);
     if(row.floor||row.room)text([row.floor,row.room].filter(Boolean).join(' · ').slice(0,47),94,65,9,true);
+    if(row.values)text(maatTekst(row),17,132,9,true);
     pdf.addImage(await pdfPicture(await rasterDrawing(row)),'JPEG',17,59,68,68);
     const rate=brand?brand.rates[index]:unitPrice(row);
     text(brand?'Per stuk excl. btw':'Per stuk incl. btw',94,79,10);
