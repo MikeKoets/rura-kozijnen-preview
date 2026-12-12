@@ -36,6 +36,9 @@
   if(page==='index'){
     const benefits=$('benefits');
     setupCarousel(benefits);
+    const openDelivery=()=>{ $('levertijd').open=true; };
+    if(location.hash==='#levertijd')openDelivery();
+    benefits.querySelector('a[href="#levertijd"]').addEventListener('click',openDelivery);
     const bar=benefits.closest('.assurances');
     const rotate=matchMedia('(max-width:760px) and (prefers-reduced-motion:no-preference)');
     let timer, touching=false, hovering=false, visible=false;
